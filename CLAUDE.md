@@ -31,12 +31,13 @@ que-hay-ayacucho/
 - Fetch al backend **desde el servidor**, cacheado con una revalidación de unos 5 minutos en la home y la agenda.
 - **next/image** para todas las imágenes, **next/font** para las fuentes.
 - Librerías:
-  - `date-fns` + `@date-fns/tz` para las fechas
+  - fechas: sin librería, con `Intl` y aritmética de días en `lib/fechas.ts`. **No usar `TZDate` de `@date-fns/tz`**: su constructor llama a `new Date()` y rompe el prerender de Cache Components.
   - `lucide-react` para los íconos
   - los íconos de marca (Instagram, WhatsApp) son SVG propios en `components/ui/BrandIcons.tsx`
 - **SEO:** `generateMetadata` en cada página, Open Graph con la imagen del evento (para la vista previa en WhatsApp), JSON-LD `schema.org/Event` en la ficha de evento, `sitemap.xml` y `robots.txt` dinámicos (`app/sitemap.ts`, `app/robots.ts`).
 - **Variables de entorno:**
-  - `API_URL`: URL base del backend (solo servidor). Los endpoints cuelgan de `{API_URL}/api/v1`.
+  - `API_URL`: URL base del backend **incluyendo `/api/v1`** (ej. `http://localhost:8080/api/v1`). Solo servidor, se lee en runtime. Si falta, se usa `NEXT_PUBLIC_API_URL`.
+  - `MEDIA_URL`: origen **público** de las imágenes del backend (dev: `http://localhost:8080/media`). Acepta varios separados por comas. Se lee en el **build** para armar `images.remotePatterns`, así que en Docker va como build-arg. En `next dev` con localhost se activa `dangerouslyAllowLocalIP`.
   - `NEXT_PUBLIC_SITE_URL`: URL pública del sitio (canonical, OG, sitemap).
   - `USE_MOCKS=true`: la capa `lib/api` devuelve datos de prueba en lugar de llamar al backend.
 - Se desarrolla en **Windows**. Deploy en un **VPS con Dokploy**, con un Dockerfile y `output: "standalone"`.
@@ -96,40 +97,62 @@ app/
 └── admin/...                  Panel de moderación (más adelante)
 ```
 
-## Contrato de API del backend (base `{API_URL}/api/v1`)
+## Contrato de API del backend
+
+- **Fuente de verdad:** `../docs/prompt-frontend-api.md`, escrito por la sesión del backend. Los tipos están en `lib/api/types.ts`.
+- **Backend local:**
+  - Requiere Docker Desktop.
+  - Se levanta desde `backend/` con `.\mvnw.cmd spring-boot:run` (o desde IntelliJ).
+  - Swagger: `http://localhost:8080/swagger-ui.html`.
+- **No modificar nada fuera de `frontend/`**, con una excepción: las dudas sobre el contrato se anotan en `../docs/PREGUNTAS-BACKEND.md` (sin inventar campos). El backend responde en `../docs/respuestas-backend.md`.
 
 | Método | Endpoint | Respuesta |
 | --- | --- | --- |
-| GET | `/eventos?desde=&hasta=&categoria={slug}&gratis=&destacado=&q=&page=&size=` | `Pagina<EventoResumen>` |
-| GET | `/eventos/{slug}` | `EventoDetalle` |
-| POST | `/eventos/propuestas` (multipart: datos + imagen) | |
-| GET | `/lugares` · `/lugares/{slug}` (incluye próximos eventos) | |
-| GET | `/categorias` | |
-| GET | `/noticias?page=&size=` · `/noticias/{slug}` | |
-| POST | `/auth/login` → `{ token }` | (admin, más adelante) |
+| GET | `/eventos?desde=&hasta=&categoria=&gratis=&destacado=&q=&page=&size=` | `Pagina<EventoResumen>` (solo los que no terminaron) |
+| GET | `/eventos/{slug}` | `EventoDetalle` (404 si no existe; **los eventos pasados dan 200** → mostrar "Este evento ya pasó") |
+| GET | `/lugares` | `LugarResumen[]` (sin paginar, con `cantidadProximosEventos`) |
+| GET | `/lugares/{slug}` | `LugarDetalle` (con `proximosEventos`, máx. 20) |
+| GET | `/categorias` | `Categoria[]` |
+| GET | `/noticias?page=&size=` | `Pagina<NoticiaResumen>` |
+| GET | `/noticias/{slug}` | `NoticiaDetalle` |
+| GET | `/sitemap` | `Sitemap` (`{ eventos, lugares, noticias }` con `slug` y `actualizadoEn`; incluye eventos pasados) |
+| POST | `/eventos/propuestas` | **todavía no existe** (etapa 4 del backend); multipart + lugar con Google Places |
+| POST | `/auth/login` y `/admin/...` | **todavía no existen** (etapa 5 del backend) |
 
-**Formas:**
+Detalles del contrato:
 
-```ts
-EventoResumen = { id, slug, titulo, fechaInicio, fechaFin, precio, gratis, imagenUrl, destacado,
-                  categoria: { slug, nombre, icono }, lugar: { slug, nombre } }
-EventoDetalle = EventoResumen & { descripcion, linkEntradas,
-                  lugar: { slug, nombre, direccion, latitud, longitud },
-                  organizador: { nombre, instagram } }
-Pagina<T>     = { content: T[], page, size, totalElements, totalPages }
-```
-
-- Los errores llegan como **ProblemDetail (RFC 7807)**.
-- Las fechas vienen en **ISO-8601 con offset**. Se muestran siempre en la zona **`America/Argentina/Buenos_Aires`** y en **español**, nunca con la zona horaria del servidor o del navegador.
+- **Paginación:** base 0.
+- **Filtros de fecha:** `desde` y `hasta` son días `yyyy-MM-dd` (inclusive).
+  - Un evento de **hasta 24 h** cuenta solo por el día en que empieza (una peña de 21:00 a 01:00 es del jueves).
+  - Uno de **más de 24 h** aparece en todos los días que abarca.
+- **`horaAConfirmar: true`:** `fechaInicio` es 00:00 y `fechaFin` 23:59. Mostrar solo la fecha + "Hora a confirmar", **nunca "00:00"**. Para eso están `horaEvento()` y `formatearRangoEvento()`.
+- **Instagram:** siempre el usuario solo, sin `@` ni URL. El link se arma con `urlInstagram()`.
+- **Imágenes:** `imagenUrl` es una URL absoluta, 1200×630 recomendado. El backend no las recorta, así que se muestran con `object-cover`, y con un placeholder si vienen en `null`.
+- **"Publicá tu evento" (etapa 6):** si el envío pasa por el servidor de Next, **reenviar la IP real del cliente en `X-Forwarded-For`**. El backend limita las propuestas por IP.
+- **Fechas:** ISO con offset `-03:00`. Se muestran siempre en `America/Argentina/Buenos_Aires` y en español.
+- **Campos que pueden venir en `null`** (la UI lo tiene que contemplar): `fechaFin`, `precio`, `imagenUrl` (hoy siempre es `null` en el backend → placeholder), `lugar` ("Lugar a confirmar"), `organizador`, `descripcion`, `linkEntradas`, coordenadas y `googleMapsUrl`.
+- **Íconos de categoría:** `icono` es un nombre de lucide (`music`, `drama`, `store`, `trophy`, `baby`, `utensils`).
+- **"Cómo llegar":** si hay `googleMapsUrl` se usa ese; si no, una búsqueda por coordenadas. Está resuelto en `urlComoLlegar()` de `lib/formato.ts`.
+- **Errores:** ProblemDetail con `detail` en español, listo para mostrar, y `errores` por campo en los 400.
 
 ## Capa de datos: `lib/api/`
 
-- Tipos TypeScript del contrato y funciones como `getEventos`, `getEvento`, `getLugares`, `getLugar`, `getCategorias`, `getNoticias`, `getNoticia` y `proponerEvento`.
-- Con `USE_MOCKS=true`, devuelven datos de prueba realistas de Ayacucho (Teatro Español, Bar La Estación, Centro Cultural Municipal, Plaza San Martín, etc.), con fechas entre hoy y las próximas 4 semanas, calculadas de forma relativa a la fecha actual.
-- Los componentes y las páginas **nunca** hacen `fetch` directo ni importan mocks: siempre pasan por `lib/api`. Cuando el backend esté listo, alcanza con cambiar la variable.
+- Las páginas importan **solo de `@/lib/api`**: `getEventos`, `getEventosCuando("hoy"|"finde"|"mes")`, `getEvento`, `getLugares`, `getLugar`, `getCategorias`, `getNoticias`, `getNoticia` y `getSitemap`.
+- Todas son **cacheadas**: `"use cache"` + `cacheLife({ revalidate: 300 })`, salvo las categorías, que usan `"days"`. Llevan `cacheTag` (`eventos`, `evento:{slug}`, `lugares`, `noticias`, `categorias`) para que más adelante el admin pueda invalidar con `revalidateTag`.
+- **Los 404 devuelven `null`, no se lanzan.** Un error lanzado dentro de `"use cache"` pierde su clase al serializarse. Patrón: `const e = await getEvento(slug); if (!e) notFound();`.
+- `getEventosCuando` calcula el rango de fechas **dentro** del scope cacheado, así la home puede ser estática.
+- **Mocks** (`USE_MOCKS=true`): `lib/api/mocks/` replica la semántica del backend.
+  - Fechas relativas a hoy, con varios eventos en el próximo finde.
+  - Hay un evento ya pasado (solo en el detalle y el sitemap) y uno con hora a confirmar (el torneo de fútbol).
+  - Las fotos son de Unsplash, y algunas imágenes van en `null` a propósito para probar el placeholder.
+- Página de diagnóstico: **`/dev/api`**, solo en desarrollo. Muestra qué devuelve cada función. Se borra en la etapa 7.
+- Helpers:
+  - `lib/fechas.ts`: `rangoCuando`, `partesBadge`, `horaEvento`, `yaPaso`, `formatearRangoEvento`, `formatearFechaLarga`, etc.
+  - `lib/formato.ts`: `formatearPrecio`, `urlComoLlegar`, `urlInstagram` y `normalizar`.
 
 ## Convenciones
 
+- En `eslint`, las variables con prefijo `_` se ignoran (descartes intencionales).
 - Nombres de dominio en español, igual que la API (`evento`, `lugar`, `fechaInicio`). El código de infraestructura puede ir en inglés.
 - Mobile-first: los estilos base son para mobile y se amplían con `sm:`, `md:` y `lg:`.
 - Los colores y la tipografía salen de los tokens de Tailwind; nada de hex sueltos en los componentes.

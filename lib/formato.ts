@@ -1,0 +1,41 @@
+// Formateo de valores que no son fechas (ver lib/fechas.ts para fechas).
+
+const numero = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+
+/**
+ * Texto de la etiqueta de precio: "Gratis", "$5.000", o null si no hay dato
+ * (precio null y no gratis → la UI decide, p. ej. no mostrar etiqueta).
+ */
+export function formatearPrecio(precio: number | null, gratis: boolean): string | null {
+  if (gratis) return "Gratis";
+  if (precio === null) return null;
+  return `$${numero.format(precio)}`;
+}
+
+/** "Cómo llegar": googleMapsUrl si existe; si no, búsqueda por coordenadas; si no, por dirección. */
+export function urlComoLlegar(lugar: {
+  nombre: string;
+  direccion: string | null;
+  latitud: number | null;
+  longitud: number | null;
+  googleMapsUrl: string | null;
+}): string | null {
+  if (lugar.googleMapsUrl) return lugar.googleMapsUrl;
+  const query =
+    lugar.latitud !== null && lugar.longitud !== null
+      ? `${lugar.latitud},${lugar.longitud}`
+      : lugar.direccion
+        ? `${lugar.nombre}, ${lugar.direccion}`
+        : null;
+  return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : null;
+}
+
+/** Link a un perfil de Instagram. El backend siempre manda el usuario solo, sin @ ni URL. */
+export function urlInstagram(usuario: string): string {
+  return `https://instagram.com/${usuario}`;
+}
+
+/** Normaliza texto para búsquedas: minúsculas y sin tildes. */
+export function normalizar(texto: string): string {
+  return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+}
