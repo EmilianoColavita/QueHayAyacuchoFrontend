@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  /* Fondos */
+  --color-crema: #fbf7f0;
+  --color-crema-200: #f4ecdf;
+  --color-linea: #e6ddcf;
+
+  /* Verde principal */
+  --color-bosque: #1f4d3a;
+  --color-bosque-900: #163a2b;
+  --color-bosque-claro: #dcebd9; /* fondo etiqueta "Gratis" */
+
+  /* Acento terracota */
+  --color-terracota: #e8622c;
+  --color-terracota-600: #cf5020; /* hover */
+  --color-terracota-claro: #fce3d5; /* fondo etiqueta de precio */
+
+  /* Texto */
+  --color-tinta: #1c1b19;
+  --color-tinta-suave: #5c5a55;
+
+  /* Tipografías (variables inyectadas por next/font en el layout) */
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Formas */
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(28 27 25 / 0.04), 0 8px 24px -8px rgb(28 27 25 / 0.12);
+  --shadow-card-hover: 0 2px 4px rgb(28 27 25 / 0.06), 0 16px 36px -10px rgb(28 27 25 / 0.2);
+}
+
+/*
+ * Tipografía display: Fraunces con el eje SOFT al máximo (terminaciones
+ * redondeadas, cálidas) y WONK activado (cursivas y letras con carácter).
+ * Usar en títulos, logo y números destacados.
+ */
+@utility font-display {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.015em;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-crema text-tinta font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-terracota;
+  }
+
+  ::selection {
+    @apply bg-terracota-claro text-tinta;
+  }
+}
