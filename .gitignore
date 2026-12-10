@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Charlas de trabajo frontend/backend: solo locales, no se suben
+docs/*.md

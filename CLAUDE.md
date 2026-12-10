@@ -105,6 +105,7 @@ app/
   - Se levanta desde `backend/` con `.\mvnw.cmd spring-boot:run` (o desde IntelliJ).
   - Swagger: `http://localhost:8080/swagger-ui.html`.
 - **No modificar nada fuera de `frontend/`**, con una excepción: las dudas sobre el contrato se anotan en `../docs/PREGUNTAS-BACKEND.md` (sin inventar campos). El backend responde en `../docs/respuestas-backend.md`.
+- **Los `.md` de `../docs/`** (contrato, preguntas y respuestas con el backend) son charlas de trabajo locales y **nunca se suben al repo**: `docs/*.md` está en `.gitignore`. Al repo del frontend solo va `docs/mockup-home.png`.
 
 | Método | Endpoint | Respuesta |
 | --- | --- | --- |
