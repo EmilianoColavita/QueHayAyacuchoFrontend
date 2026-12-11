@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evento · Que hay Ayacucho (maqueta)</title>
+  <meta name="description" content="Fecha, hora, lugar y precio del evento en Ayacucho.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <link rel="stylesheet" href="assets/evento.css">
+</head>
+<body>
+  <div data-header></div>
+
+  <main id="contenido">
+    <!-- Se completa desde el script: ficha del evento o estado 404 -->
+  </main>
+
+  <div data-footer></div>
+  <!-- Selector de casos: en esta pantalla cada botón navega a un slug de ejemplo (ver el script). -->
+  <div data-selector-estados="próximo,ya pasó,hora a confirmar,sin imagen ni lugar"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+  (function () {
+    const { eventos, proximos, yaPaso } = QH_DATOS;
+    const TZ = "America/Argentina/Buenos_Aires";
+    const esc = QH.esc;
+
+    // ── Casos de ejemplo para el revisor ──
+    // datos.js no trae un evento sin imagen y sin lugar a la vez: armamos uno sólo para esta página
+    // (copia de «Títeres en la plaza» sin imagen, lugar, organizador ni precio). Ver «Pedidos a la base».
+    const base = eventos.find((e) => e.slug === "titeres-en-la-plaza");
+    const ejemploSinNada = base && { ...base, id: 999, slug: "ejemplo-sin-imagen-ni-lugar", titulo: "Títeres en la plaza (ejemplo sin imagen ni lugar)",
+      imagenUrl: null, lugar: null, organizador: null, precio: null, gratis: false, linkEntradas: null };
+    const todos = ejemploSinNada ? [...eventos, ejemploSinNada] : eventos;
+
+    const CASOS = {
+      "próximo": "el-amor-es-un-cuento",
+      "ya pasó": "muestra-anual-de-danzas",
+      "hora a confirmar": "torneo-de-futbol-infantil",
+      "sin imagen ni lugar": "ejemplo-sin-imagen-ni-lugar",
+    };
+    const casoDe = (e) => yaPaso(e) ? "ya pasó" : e.horaAConfirmar ? "hora a confirmar" : !e.imagenUrl && !e.lugar ? "sin imagen ni lugar" : "próximo";
+
+    // Sin ?slug= abre el caso «próximo», para que el doble clic muestre algo.
+    const slug = QH.param("slug") || CASOS["próximo"];
+    const e = todos.find((x) => x.slug === slug);
+    const main = document.getElementById("contenido");
+    const meta = document.querySelector('meta[name="description"]');
+
+    // ── 404 ──
+    if (!e) {
+      document.title = "Evento no encontrado · Que hay Ayacucho (maqueta)";
+      meta.setAttribute("content", "No encontramos este evento. Mirá la agenda de Ayacucho para ver qué hay para hacer.");
+      main.innerHTML = `<section class="seccion"><div class="contenedor">
+        <div class="evento-404">
+          <div class="evento-404-icono" aria-hidden="true"><i data-lucide="calendar-search"></i></div>
+          <p class="evento-404-codigo">Error 404</p>
+          <h1>No encontramos <em>este evento</em></h1>
+          <p>Puede que el link esté mal escrito o que el evento ya no esté publicado. En la agenda vas a encontrar todo lo que se viene en Ayacucho.</p>
+          <div class="evento-404-acciones">
+            <a class="btn btn-primario" href="${QH.paginas.agenda}"><i data-lucide="calendar-days"></i>Ver la agenda</a>
+            <a class="btn btn-borde" href="${QH.paginas.home}">Ir al inicio</a>
+          </div>
+        </div>
+      </div></section>`;
+      QH.iniciar("agenda");
+      conectarSelector(null);
+      return;
+    }
+
+    const pasado = yaPaso(e);
+    const urlAgendaCategoria = `${QH.paginas.agenda}?categoria=${encodeURIComponent(e.categoria.slug)}`;
+
+    // ── Meta dinámica ──
+    const fechaCorta = QH.fechaLarga(e.fechaInicio).replace(",", "").toLowerCase();
+    document.title = `${e.titulo} · ${fechaCorta} en Ayacucho · Que hay Ayacucho (maqueta)`;
+    meta.setAttribute("content", [
+      `${e.titulo}: ${QH.rangoEvento(e)}`,
+      e.lugar ? `en ${e.lugar.nombre}, Ayacucho` : "en Ayacucho",
+      QH.precio(e) + ".",
+      e.descripcion || "",
+    ].join(" ").replace(/\s+/g, " ").trim().slice(0, 160));
+
+    // ── Fragmentos ──
+    const urlCompartir = `https://wa.me/?text=${encodeURIComponent(`${e.titulo} — ${QH.rangoEvento(e)}\n${location.href}`)}`;
+
+    const btnEntradas = (!pasado && e.linkEntradas)
+      ? `<a class="btn btn-primario" href="${esc(e.linkEntradas)}" target="_blank" rel="noopener">Comprar entradas <i data-lucide="arrow-up-right"></i></a>` : "";
+    const btnCalendario = !pasado
+      ? `<button type="button" class="btn btn-borde" data-ics><i data-lucide="calendar-plus"></i>Agregar al calendario</button>` : "";
+    const btnWhatsapp = `<a class="btn btn-whatsapp" href="${urlCompartir}" target="_blank" rel="noopener">${QH.iconoWhatsapp}Compartir por WhatsApp</a>`;
+
+    const filaLugar = e.lugar
+      ? `<li><i data-lucide="map-pin"></i><div>
+          <a class="dato-titulo enlace-lugar" href="${QH.urlLugar(e.lugar)}">${esc(e.lugar.nombre)}</a>
+          <span class="dato-sub">${esc(e.lugar.direccion)}</span>
+          <a class="como-llegar" href="${QH.urlComoLlegar(e.lugar)}" target="_blank" rel="noopener">Cómo llegar <i data-lucide="arrow-up-right"></i></a>
+        </div></li>`
+      : `<li><i data-lucide="map-pin"></i><div><span class="dato-titulo">Lugar a confirmar</span><span class="dato-sub">Lo vamos a publicar apenas el organizador lo confirme.</span></div></li>`;
+
+    const fecha = e.horaAConfirmar
+      ? `<span class="dato-titulo">${QH.fechaLarga(e.fechaInicio)}</span><span class="dato-sub dato-confirmar">Hora a confirmar</span>`
+      : `<span class="dato-titulo">${QH.rangoEvento(e).split(" · ")[0]}</span>${QH.rangoEvento(e).includes(" · ") ? `<span class="dato-sub">${QH.rangoEvento(e).split(" · ")[1]}</span>` : ""}`;
+
+    const tarjetaDatos = `<aside class="evento-lateral" aria-label="Datos del evento">
+      <div class="tarjeta evento-datos">
+        <div class="evento-datos-cabeza">${QH.badgeFecha(e.fechaInicio)}${QH.etiquetaPrecio(e)}</div>
+        <ul class="evento-lista-datos">
+          <li><i data-lucide="calendar"></i><div>${fecha}</div></li>
+          ${filaLugar}
+          <li><i data-lucide="ticket"></i><div><span class="dato-titulo">${QH.precio(e)}</span><span class="dato-sub">${e.gratis ? "Entrada libre y gratuita" : e.precio == null ? "Consultá el valor con el organizador" : "Entrada general"}</span></div></li>
+        </ul>
+        <div class="evento-botones">${btnEntradas}${btnCalendario}${btnWhatsapp}</div>
+      </div>
+    </aside>`;
+
+    const organizador = e.organizador ? `<section class="evento-bloque" aria-labelledby="t-organiza">
+        <h2 id="t-organiza" class="evento-subtitulo">Organiza</h2>
+        <div class="evento-organizador">
+          <span class="avatar" aria-hidden="true">${esc(e.organizador.nombre.charAt(0))}</span>
+          <div><p class="nombre">${esc(e.organizador.nombre)}</p>
+          ${e.organizador.instagram ? `<a class="instagram" href="${QH.urlInstagram(e.organizador.instagram)}" target="_blank" rel="noopener">${QH.iconoInstagram}@${esc(e.organizador.instagram)}</a>` : ""}</div>
+        </div></section>` : "";
+
+    const tieneCoords = e.lugar && e.lugar.latitud != null && e.lugar.longitud != null;
+    const mapa = tieneCoords ? (() => {
+      const { latitud: lat, longitud: lng } = e.lugar, d = 0.006;
+      const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d},${lat - d * 0.75},${lng + d},${lat + d * 0.75}&layer=mapnik&marker=${lat},${lng}`;
+      return `<section class="evento-bloque" aria-labelledby="t-mapa">
+        <h2 id="t-mapa" class="evento-subtitulo">Cómo llegar</h2>
+        <div class="evento-mapa"><iframe src="${src}" title="Mapa de ${esc(e.lugar.nombre)}" loading="lazy"></iframe></div>
+        <p class="evento-mapa-pie"><span><i data-lucide="map-pin"></i>${esc(e.lugar.direccion)}</span>
+          <a class="como-llegar" href="${QH.urlComoLlegar(e.lugar)}" target="_blank" rel="noopener">Abrir en Google Maps <i data-lucide="arrow-up-right"></i></a></p>
+      </section>`;
+    })() : "";
+
+    // Relacionados: primero el mismo lugar; si no hay, la misma categoría; si tampoco, lo próximo.
+    const otros = proximos.filter((x) => x.slug !== e.slug);
+    const delLugar = e.lugar ? otros.filter((x) => x.lugar && x.lugar.slug === e.lugar.slug) : [];
+    const deCategoria = otros.filter((x) => x.categoria.slug === e.categoria.slug);
+    const rel = delLugar.length ? { t: `Más eventos en <em>${esc(e.lugar.nombre)}</em>`, l: delLugar, url: QH.urlLugar(e.lugar) }
+      : deCategoria.length ? { t: `Otros eventos de <em>${esc(e.categoria.nombre.toLowerCase())}</em>`, l: deCategoria, url: urlAgendaCategoria }
+      : { t: `Lo que <em>se viene</em>`, l: otros, url: QH.paginas.agenda };
+    const relacionados = rel.l.length ? `<section class="seccion evento-relacionados" aria-label="Eventos relacionados"><div class="contenedor">
+      <div class="titulo-seccion"><h2>${rel.t}</h2><span class="linea"></span><a class="ver-mas" href="${rel.url}">Ver más <i data-lucide="arrow-right"></i></a></div>
+      <div class="grilla grilla-3">${rel.l.slice(0, 3).map(QH.tarjetaEvento).join("")}</div>
+    </div></section>` : "";
+
+    // Botón principal de la barra inferior (mobile)
+    const principal = pasado ? `<a class="btn btn-bosque" href="${QH.paginas.agenda}">Ver próximos eventos</a>`
+      : e.linkEntradas ? `<a class="btn btn-primario" href="${esc(e.linkEntradas)}" target="_blank" rel="noopener">Comprar entradas</a>`
+      : `<button type="button" class="btn btn-primario" data-ics><i data-lucide="calendar-plus"></i>Agendar</button>`;
+
+    // ── Página ──
+    main.innerHTML = `
+      <article class="evento ${pasado ? "es-pasado" : ""}">
+        <div class="contenedor">
+          <nav class="evento-migas" aria-label="Ubicación">
+            <a href="${QH.paginas.agenda}">Agenda</a><i data-lucide="chevron-right"></i><a href="${urlAgendaCategoria}">${esc(e.categoria.nombre)}</a>
+          </nav>
+          ${pasado ? `<div class="aviso aviso-pasado evento-aviso" role="status"><i data-lucide="history"></i>
+            <div><strong>Este evento ya pasó.</strong> Se hizo el ${QH.fechaLarga(e.fechaInicio).replace(",", "").toLowerCase()}. <a href="${QH.paginas.agenda}">Mirá lo que viene en la agenda</a>.</div></div>` : ""}
+
+          <figure class="evento-foto">
+            ${QH.imagen(e.imagenUrl, e.titulo)}
+            <figcaption class="evento-foto-etiquetas">
+              <a class="etiqueta etiqueta-categoria" href="${urlAgendaCategoria}"><i data-lucide="${e.categoria.icono}"></i>${esc(e.categoria.nombre)}</a>
+              ${e.destacado ? QH.etiquetaDestacado() : ""}
+            </figcaption>
+          </figure>
+
+          <div class="evento-grilla">
+            <header class="evento-cabeza">
+              <h1>${esc(e.titulo)}</h1>
+              <p class="evento-resumen"><i data-lucide="${e.horaAConfirmar ? "calendar" : "clock"}"></i>${QH.rangoEvento(e)}<span aria-hidden="true">·</span>${esc(QH.nombreLugar(e))}</p>
+            </header>
+            ${tarjetaDatos}
+            <div class="evento-cuerpo">
+              <section class="evento-bloque" aria-labelledby="t-desc">
+                <h2 id="t-desc" class="evento-subtitulo">Sobre el evento</h2>
+                ${e.descripcion ? `<p class="evento-descripcion">${esc(e.descripcion)}</p>` : `<p class="evento-sin-desc">El organizador todavía no cargó una descripción.</p>`}
+              </section>
+              ${organizador}
+              ${mapa}
+            </div>
+          </div>
+        </div>
+        <div class="evento-barra" role="region" aria-label="Acción principal">
+          <div class="evento-barra-precio"><span class="rotulo">${pasado ? "Ya pasó" : "Entrada"}</span><strong>${QH.precio(e)}</strong></div>
+          <a class="btn btn-icono evento-barra-compartir" href="${urlCompartir}" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp">${QH.iconoWhatsapp}</a>
+          ${principal}
+        </div>
+      </article>
+      ${relacionados}`;
+
+    // ── .ics (en hora de Argentina) ──
+    const partes = (d) => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
+      .formatToParts(d).map((p) => [p.type, p.value]));
+    const icsFecha = (d) => { const p = partes(d); return `${p.year}${p.month}${p.day}T${p.hour}${p.minute}${p.second}`; };
+    const icsDia = (d) => { const p = partes(d); return `${p.year}${p.month}${p.day}`; };
+    const icsTexto = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const ahoraUtc = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+    function descargarIcs() {
+      const lineas = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Que hay Ayacucho//Agenda//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        "BEGIN:VTIMEZONE", `TZID:${TZ}`, "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:-0300", "TZOFFSETTO:-0300", "TZNAME:-03", "END:STANDARD", "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        `UID:${e.slug}@quehayayacucho`,
+        `DTSTAMP:${ahoraUtc}`,
+      ];
+      if (e.horaAConfirmar) {
+        // Hora a confirmar: evento de día completo (nunca 00:00).
+        const sig = new Date(e.fechaInicio.getTime() + 36 * 36e5);
+        lineas.push(`DTSTART;VALUE=DATE:${icsDia(e.fechaInicio)}`, `DTEND;VALUE=DATE:${icsDia(sig)}`);
+      } else {
+        lineas.push(`DTSTART;TZID=${TZ}:${icsFecha(e.fechaInicio)}`);
+        if (e.fechaFin) lineas.push(`DTEND;TZID=${TZ}:${icsFecha(e.fechaFin)}`);
+      }
+      lineas.push(`SUMMARY:${icsTexto(e.titulo)}`);
+      if (e.lugar) lineas.push(`LOCATION:${icsTexto(`${e.lugar.nombre}, ${e.lugar.direccion}`)}`);
+      lineas.push(`DESCRIPTION:${icsTexto([e.descripcion, e.horaAConfirmar ? "Hora a confirmar." : "", location.href].filter(Boolean).join("\n\n"))}`);
+      lineas.push(`URL:${location.href}`, "END:VEVENT", "END:VCALENDAR");
+      const blob = new Blob([lineas.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${e.slug}.ics`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    document.addEventListener("click", (ev) => { if (ev.target.closest("[data-ics]")) descargarIcs(); });
+
+    QH.iniciar("agenda");
+    conectarSelector(e);
+
+    /** El selector compartido muestra bloques data-estado; acá cada caso es otro slug, así que navegamos. */
+    function conectarSelector(ev) {
+      const sel = document.querySelector(".maqueta-estados");
+      if (!sel) return;
+      const actual = ev ? casoDe(ev) : "";
+      sel.querySelectorAll("button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.ir === actual));
+        b.title = `Abre evento.html?slug=${CASOS[b.dataset.ir]}`;
+      });
+      sel.addEventListener("click", (x) => {
+        const b = x.target.closest("button"); if (!b || !CASOS[b.dataset.ir]) return;
+        location.href = `${QH.paginas.evento}?slug=${encodeURIComponent(CASOS[b.dataset.ir])}`;
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
