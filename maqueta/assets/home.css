@@ -1,0 +1,189 @@
+/* Que hay Ayacucho — Maqueta HTML · Home
+   Sólo lo propio de index.html. Tokens y componentes compartidos en estilos.css.
+   Colores sólo con var(--…). Mobile-first. */
+
+/* ───────────── 2. Hero ───────────── */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 34rem; height: calc(88svh - var(--header-alto)); max-height: 46rem;
+  display: flex; align-items: flex-end; color: var(--blanco);
+}
+.hero-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--tinta) 35%, transparent) 0%, color-mix(in srgb, var(--tinta) 15%, transparent) 30%, color-mix(in srgb, var(--tinta) 85%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bosque-900) 55%, transparent) 0%, transparent 70%);
+}
+.hero-contenido { padding-block: 2rem 2.25rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.hero-antetitulo {
+  margin: 0; display: inline-flex; align-items: center; gap: .6rem;
+  font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--crema);
+}
+.hero-antetitulo::before { content: ""; width: 1.75rem; height: 2px; background: var(--terracota); }
+.hero h1 {
+  color: var(--blanco); font-weight: 700; font-size: clamp(2.6rem, 11vw, 5.5rem); line-height: .98; max-width: 12ch;
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--tinta) 40%, transparent);
+}
+.hero h1 em { font-style: italic; font-weight: 600; color: var(--terracota); }
+
+.buscador {
+  position: relative; display: flex; align-items: center; width: 100%; max-width: 36rem;
+  background: var(--blanco); border-radius: var(--radius-pill); padding: .3rem .3rem .3rem 0;
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tinta) 60%, transparent);
+}
+.buscador:focus-within { outline: 3px solid var(--terracota); outline-offset: 2px; }
+.buscador-icono { width: 1.25rem; height: 1.25rem; margin-left: 1.1rem; color: var(--bosque); flex-shrink: 0; }
+.buscador input {
+  flex: 1; min-width: 0; min-height: 2.9rem; padding: 0 .75rem; border: 0; background: transparent; color: var(--tinta); font-size: 1rem;
+}
+.buscador input::placeholder { color: var(--tinta-suave); }
+.buscador input:focus { outline: none; }
+.buscador-boton { width: 2.9rem; min-height: 2.9rem; padding: 0; }
+.buscador-texto { display: none; }
+
+.hero-chips .chip { background: color-mix(in srgb, var(--blanco) 92%, transparent); border-color: transparent; }
+.hero-chips .chip:hover { background: var(--bosque); color: var(--crema); }
+.hero-chips .chip:first-child { background: var(--bosque); color: var(--crema); }
+.hero-chips .chip:first-child:hover { background: var(--bosque-900); }
+
+@media (min-width: 640px) {
+  .buscador-boton { width: auto; padding-inline: 1.3rem; }
+  .buscador-texto { display: inline; }
+}
+@media (min-width: 1024px) {
+  .hero { height: 70vh; min-height: 36rem; max-height: 52rem; align-items: center; }
+  .hero-contenido { padding-block: 4rem; gap: 1.4rem; }
+}
+
+/* ───────────── 3. Categorías ───────────── */
+.categorias-seccion { padding-block: 2rem 1rem; }
+.categorias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem .5rem; }
+.categoria { display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; border-radius: 1rem; padding: .25rem; }
+.categoria .circulo {
+  display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 50%; color: var(--crema);
+  box-shadow: var(--shadow-card); transition: transform .25s, box-shadow .25s;
+}
+.categoria.bosque .circulo { background: var(--bosque); }
+.categoria.terracota .circulo { background: var(--terracota); color: var(--blanco); }
+.categoria .circulo svg { width: 1.9rem; height: 1.9rem; stroke-width: 1.75; }
+.categoria .nombre { font-weight: 600; color: var(--bosque); font-size: .95rem; }
+.categoria:hover .circulo { transform: translateY(-3px) rotate(-4deg); box-shadow: var(--shadow-card-hover); }
+@media (min-width: 640px) {
+  .categorias { grid-template-columns: repeat(6, 1fr); }
+  .categoria .circulo { width: 5rem; height: 5rem; }
+  .categoria .circulo svg { width: 2.2rem; height: 2.2rem; }
+}
+@media (min-width: 1024px) {
+  .categorias-seccion { padding-block: 3rem 1rem; }
+  .categoria .circulo { width: 5.75rem; height: 5.75rem; }
+  .categoria .nombre { font-size: 1.05rem; }
+}
+
+/* Títulos con <em> en cursiva terracota */
+.titulo-seccion h2 em { font-style: italic; font-weight: 500; }
+.bajada { margin: -.6rem 0 1.25rem; color: var(--tinta-suave); }
+
+/* ───────────── 4. Este finde ───────────── */
+/* Carrusel con scroll snap en mobile; en desktop, grilla de 3 con tarjetas grandes. */
+.finde { margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; }
+.finde .tarjeta-poster { aspect-ratio: 3 / 4; }
+.finde .tarjeta-poster h3 { font-size: 1.5rem; line-height: 1.05; }
+.finde .tarjeta-poster .texto { padding: 1.25rem; gap: .5rem; }
+.finde .vacio { grid-column: 1 / -1; }
+@media (min-width: 640px) { .finde { margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .finde { margin-inline: 0; padding-inline: 0; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .finde .tarjeta-poster { aspect-ratio: 4 / 5; }
+  .finde .tarjeta-poster h3 { font-size: 1.85rem; }
+  .finde .tarjeta-poster .texto { padding: 1.6rem; }
+}
+
+/* ───────────── 5. Banner destacado (a sangre) ───────────── */
+.banner-destacado {
+  position: relative; isolation: isolate; overflow: hidden; margin-block: 1.5rem;
+  min-height: 26rem; display: flex; align-items: flex-end; color: var(--blanco); background: var(--bosque-900);
+}
+.banner-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.banner-destacado::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bosque-900) 20%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 92%, transparent) 75%);
+}
+.banner-contenido { padding-block: 2.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.banner-titulo { color: var(--blanco); font-weight: 700; font-size: clamp(2.4rem, 9vw, 4.75rem); line-height: .98; }
+.banner-linea {
+  display: block; margin-top: .3rem; font-style: italic; font-weight: 500; font-size: .5em; color: var(--terracota);
+}
+.banner-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; font-size: 1.05rem; color: var(--crema); }
+.banner-datos li { display: flex; align-items: center; gap: .55rem; }
+.banner-datos svg { width: 1.15rem; height: 1.15rem; color: var(--terracota); flex-shrink: 0; }
+.banner-boton { margin-top: .4rem; }
+@media (min-width: 900px) {
+  .banner-destacado { min-height: 30rem; align-items: center; margin-block: 2.5rem; }
+  .banner-destacado::before {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bosque-900) 95%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 70%, transparent) 45%, transparent 85%);
+  }
+  .banner-contenido { padding-block: 4rem; }
+  .banner-titulo, .banner-datos { max-width: 34rem; }
+  .banner-datos { flex-direction: row; flex-wrap: wrap; gap: .5rem 1.5rem; }
+}
+
+/* ───────────── 6. Lugares ───────────── */
+.lugares { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; }
+.tarjeta-lugar { display: flex; flex-direction: column; }
+.tarjeta-lugar .foto { aspect-ratio: 4 / 3; overflow: hidden; }
+.tarjeta-lugar .foto img, .tarjeta-lugar .foto .placeholder { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.tarjeta-lugar:hover .foto img { transform: scale(1.04); }
+.tarjeta-lugar .cuerpo { padding: .8rem .9rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
+.tarjeta-lugar h3 { font-size: 1.05rem; color: var(--tinta); }
+.tarjeta-lugar .meta { margin: 0; display: flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--tinta-suave); }
+.tarjeta-lugar .meta svg { width: .95rem; height: .95rem; color: var(--terracota); flex-shrink: 0; }
+@media (min-width: 1024px) {
+  .lugares { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .tarjeta-lugar .foto { aspect-ratio: 1 / 1; }
+  .tarjeta-lugar .cuerpo { padding: 1rem 1.1rem 1.2rem; }
+  .tarjeta-lugar h3 { font-size: 1.25rem; }
+  .tarjeta-lugar .meta { font-size: .95rem; }
+}
+
+/* ───────────── 7. Próximamente ───────────── */
+.proximamente { background: var(--crema-200); }
+.proximamente .titulo-seccion h2 { white-space: normal; }
+.ver-mas-desktop { display: none; }
+.proximamente-pie { display: flex; justify-content: center; margin-top: 1.75rem; }
+@media (min-width: 900px) {
+  .proximamente .titulo-seccion h2 { white-space: nowrap; }
+  .ver-mas-desktop { display: inline-flex; }
+}
+
+/* ───────────── 8. Barra naranja ───────────── */
+.barra-seccion { margin-top: 2.5rem; }
+.barra-whatsapp .parte > svg { width: 2rem; height: 2rem; flex-shrink: 0; }
+.barra-whatsapp .parte .lucide-chevron-right { display: none; }
+.barra-whatsapp .separador:first-of-type { display: none; }
+.btn-sumate { background: var(--bosque); color: var(--crema); align-self: flex-start; }
+.btn-sumate:hover { background: var(--bosque-900); }
+.wa-chico { display: inline-flex; }
+.wa-chico svg { width: 1.1rem; height: 1.1rem; }
+.barra-whatsapp a.subrayado:hover { text-decoration-thickness: 2px; }
+@media (min-width: 900px) {
+  .barra-whatsapp { gap: 1.25rem; }
+  .barra-whatsapp .separador:first-of-type { display: block; }
+  .barra-whatsapp .parte .lucide-chevron-right { display: block; width: 1.25rem; height: 1.25rem; }
+  .btn-sumate { align-self: center; }
+}
+
+/* Que el footer no se pegue a la barra */
+.home .footer { margin-top: 3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .categoria .circulo, .tarjeta-lugar .foto img { transition: none; }
+}
+
+/* Chips del hero en una sola línea (scroll horizontal si no entran) */
+.hero-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding: .2rem 1rem; }
+.hero-chips::-webkit-scrollbar { display: none; }
+@media (min-width: 640px) { .hero-chips { margin-inline: 0; padding-inline: 0; overflow: visible; } }
+
+/* Las <p class="meta"> de QH.tarjetaEvento traen el margen por defecto del navegador */
+.proximamente .tarjeta-evento .meta { margin: 0; }
