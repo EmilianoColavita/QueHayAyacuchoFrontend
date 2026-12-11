@@ -194,7 +194,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 
 /* Estado vacío */
 .vacio { text-align: center; padding: 3rem 1rem; color: var(--tinta-suave); }
-.vacio svg { width: 3rem; height: 3rem; color: var(--terracota); margin-bottom: .75rem; }
+.vacio > svg, .vacio > i > svg, .vacio > .icono-vacio { width: 3rem; height: 3rem; color: var(--terracota); margin-bottom: .75rem; }
 .vacio h3 { margin-bottom: .4rem; }
 
 /* Esqueleto (estado "cargando") */

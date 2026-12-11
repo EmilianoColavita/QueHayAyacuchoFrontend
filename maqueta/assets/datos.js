@@ -25,6 +25,9 @@
       descripcion: "El corazón de la ciudad. Escenario de ferias, fiestas populares y música al aire libre." },
     { id: 5, slug: "predio-ferial", nombre: "Predio Ferial", direccion: "Ruta 74, acceso a Ayacucho", latitud: -37.1601, longitud: -58.4692, imagenUrl: img("1553284965-83fd3e82fa5a"), googleMapsUrl: null, instagram: null,
       descripcion: "Sede de la Fiesta Nacional del Ternero y de las grandes celebraciones criollas." },
+    // Sin eventos próximos a propósito: sirve para probar el estado vacío del detalle de lugar.
+    { id: 6, slug: "biblioteca-popular", nombre: "Biblioteca Popular", direccion: "Calle de ejemplo 100, Ayacucho", latitud: -37.1523, longitud: -58.4879, imagenUrl: null, googleMapsUrl: null, instagram: null,
+      descripcion: "Biblioteca con sala de lectura, préstamo de libros y actividades culturales." },
   ];
 
   const cultura = { nombre: "Dirección de Cultura de Ayacucho", instagram: "culturaayacucho" };
