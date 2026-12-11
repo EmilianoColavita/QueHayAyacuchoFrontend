@@ -2,7 +2,8 @@
    - Pinta el header y el footer en <div data-header></div> y <div data-footer></div>.
    - Expone helpers de formato (fechas en hora de Argentina, precio) y de render (tarjetas).
    - Íconos: lucide (UMD, por CDN), con <i data-lucide="nombre"></i>; QH.iconos() los reemplaza.
-   - Selector de estados de la maqueta: elementos con data-estado="nombre" y un <div data-selector-estados="a,b,c">.
+   - Selector de estados de la maqueta: elementos con data-estado="nombre" (varios: "a|b"; los nombres pueden tener espacios)
+     y un <div data-selector-estados="a,b,c">.
    Sin módulos ES para que funcione abriendo el archivo con doble clic (file://). */
 (function () {
   const TZ = "America/Argentina/Buenos_Aires";
@@ -136,7 +137,7 @@
       cont.className = "maqueta-estados";
       cont.innerHTML = `<span>Estado:</span>` + estados.map((s) => `<button type="button" data-ir="${s}">${s}</button>`).join("");
       const mostrar = (est) => {
-        document.querySelectorAll("[data-estado]").forEach((el) => el.classList.toggle("estado-visible", el.dataset.estado.split(" ").includes(est)));
+        document.querySelectorAll("[data-estado]").forEach((el) => el.classList.toggle("estado-visible", el.dataset.estado.split("|").map((x) => x.trim()).includes(est)));
         cont.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ir === est)));
       };
       cont.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) mostrar(b.dataset.ir); });
