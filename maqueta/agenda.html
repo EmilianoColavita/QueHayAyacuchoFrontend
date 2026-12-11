@@ -7,7 +7,7 @@
   <meta name="description" content="Todos los eventos de Ayacucho en un solo lugar: música, teatro, ferias, deportes, actividades para chicos y gastronomía. Filtrá por hoy, este finde, este mes o sólo gratis.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/estilos.css">
   <link rel="stylesheet" href="assets/agenda.css">
 </head>
@@ -256,8 +256,7 @@
     $("bloque-vacio").innerHTML = vacioHTML();
 
     // ── Estados de la maqueta ──
-    // QH.selectorEstados() separa data-estado por espacios, así que "con resultados" no matchea:
-    // lo completamos acá comparando el valor entero (ver «Pedidos a la base» en el reporte).
+    // Muestra un estado sin pasar por el selector (p. ej., al reintentar).
     function mostrarEstado(est) {
       document.querySelectorAll("[data-estado]").forEach((el) => {
         if (el.dataset.estado === est) el.classList.add("estado-visible");

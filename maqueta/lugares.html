@@ -7,7 +7,7 @@
   <meta name="description" content="Teatros, bares, plazas y predios de Ayacucho donde pasan las cosas, con sus próximos eventos.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/estilos.css">
   <link rel="stylesheet" href="assets/lugares.css">
 </head>
@@ -35,14 +35,6 @@
   <script src="assets/datos.js"></script>
   <script src="assets/maqueta.js"></script>
   <script>
-    // Maqueta: datos.js no trae ningún lugar sin eventos próximos; sumamos uno para mostrar ese estado.
-    // (Misma semilla que en lugar.html. Ver «Pedidos a la base».)
-    if (!QH_DATOS.lugares.some((l) => l.slug === "biblioteca-popular")) {
-      QH_DATOS.lugares.push({ id: 6, slug: "biblioteca-popular", nombre: "Biblioteca Popular", direccion: "Rivadavia 1234, Ayacucho", latitud: -37.1527, longitud: -58.4879,
-        imagenUrl: null, googleMapsUrl: null, instagram: null, proximosEventos: [], cantidadProximosEventos: 0,
-        descripcion: "Libros, sala de lectura y talleres para todas las edades. Cada tanto, presentaciones y ciclos de cine." });
-    }
-
     (function () {
       const lugares = [...QH_DATOS.lugares].sort((a, b) => b.cantidadProximosEventos - a.cantidadProximosEventos);
 

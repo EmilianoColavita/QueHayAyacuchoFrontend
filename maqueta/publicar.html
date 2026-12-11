@@ -7,7 +7,7 @@
   <meta name="description" content="Sumá tu evento a la agenda cultural de Ayacucho: shows, ferias, teatro, deportes y actividades para chicos. Es gratis y lo revisamos antes de publicarlo.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/estilos.css">
   <link rel="stylesheet" href="assets/publicar.css">
 </head>
@@ -16,9 +16,7 @@
 
   <main id="contenido">
     <!-- ═══════════ Formulario (estados: formulario, con errores, enviando) ═══════════ -->
-    <!-- «con errores» tiene un espacio y QH.selectorEstados() separa data-estado por espacios:
-         el script de abajo muestra este bloque a mano para ese estado (ver aplicarEstado). -->
-    <div id="bloque-form" data-estado="formulario enviando">
+    <div id="bloque-form" data-estado="formulario|con errores|enviando">
       <header class="pub-cabecera"><div class="contenedor">
         <p class="pub-antetitulo"><i data-lucide="sparkles"></i>Agenda abierta a todos</p>
         <h1>Publicá tu <em>evento</em></h1>
@@ -445,7 +443,6 @@
       pintarErrores(validar(), false); pintarPrevia();
     }
     function aplicarEstado(est) {
-      if (est === "con errores") $("bloque-form").classList.add("estado-visible");
       ponerEnviando(est === "enviando");
       if (est === "formulario") pintarErrores({});
       if (est === "con errores") precargarErrores();
