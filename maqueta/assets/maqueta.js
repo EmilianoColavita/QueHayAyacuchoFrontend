@@ -35,6 +35,18 @@
       return `Del ${QH.fechaLarga(e.fechaInicio).toLowerCase()} al ${QH.fechaLarga(e.fechaFin).toLowerCase()}`;
     },
 
+    /** Eventos que caen entre dos días (Date, inclusive), con el criterio del backend:
+        hasta 24 h cuenta sólo el día de inicio; más de 24 h, todos los días que abarca. */
+    eventosEnRango(eventos, desde, hasta) {
+      const d0 = new Date(desde); d0.setHours(0, 0, 0, 0);
+      const d1 = new Date(hasta); d1.setHours(23, 59, 59, 999);
+      return eventos.filter((e) => {
+        const fin = e.fechaFin || e.fechaInicio;
+        const largo = (fin - e.fechaInicio) / 36e5 > 24;
+        return largo ? e.fechaInicio <= d1 && fin >= d0 : e.fechaInicio >= d0 && e.fechaInicio <= d1;
+      });
+    },
+
     // ── Formato ──
     precio(e) { return e.gratis ? "Gratis" : e.precio == null ? "Consultar" : "$" + e.precio.toLocaleString("es-AR"); },
     urlComoLlegar(l) { return l.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${l.latitud},${l.longitud}`; },
