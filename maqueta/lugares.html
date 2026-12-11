@@ -44,7 +44,7 @@
 
       const fechaCorta = (d) => {
         const p = QH.partesBadge(d);
-        return `<span class="fecha-corta" aria-label="${QH.fechaLarga(d)}"><span class="dia-semana">${p.diaSemana}</span><span class="numero">${p.numero}</span></span>`;
+        return `<time class="fecha-corta" datetime="${QH.diaISO(d)}"><span class="sr-only">${QH.fechaLarga(d)}</span><span class="dia-semana" aria-hidden="true">${p.diaSemana}</span><span class="numero" aria-hidden="true">${p.numero}</span></time>`;
       };
 
       const tarjeta = (l) => {
@@ -53,13 +53,14 @@
         const lista = proximos.length
           ? `<p class="rotulo">Se viene</p><ul>${proximos.map((e) => `<li>${fechaCorta(e.fechaInicio)}<span class="titulo-evento">${QH.esc(e.titulo)}</span></li>`).join("")}</ul>`
           : `<p class="rotulo">Se viene</p><p class="sin-proximos">Por ahora no hay eventos cargados acá.</p>`;
-        return `<a class="tarjeta tarjeta-lugar${n ? "" : " apagada"}" href="${QH.urlLugar(l)}">
+        // El link es sólo el nombre (así se anuncia corto) y con un ::after cubre toda la tarjeta.
+        return `<article class="tarjeta enlace tarjeta-lugar${n ? "" : " apagada"}">
           <div class="foto foto-oscura">${QH.imagen(l.imagenUrl, l.nombre)}${pildora(n)}
-            <div class="titulos"><h2>${QH.esc(l.nombre)}</h2>
+            <div class="titulos"><h2><a class="tarjeta-lugar-link" href="${QH.urlLugar(l)}">${QH.esc(l.nombre)}</a></h2>
               ${l.direccion ? `<p class="direccion"><i data-lucide="map-pin"></i>${QH.esc(l.direccion)}</p>` : ""}</div>
           </div>
-          <div class="proximos">${lista}<span class="ver-lugar">${n ? "Ver todos sus eventos" : "Conocé el lugar"} <i data-lucide="arrow-right"></i></span></div>
-        </a>`;
+          <div class="proximos">${lista}<span class="ver-lugar" aria-hidden="true">${n ? "Ver todos sus eventos" : "Conocé el lugar"} <i data-lucide="arrow-right"></i></span></div>
+        </article>`;
       };
 
       document.getElementById("lista").innerHTML = lugares.map(tarjeta).join("");

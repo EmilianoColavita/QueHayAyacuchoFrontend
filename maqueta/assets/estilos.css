@@ -133,8 +133,9 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 
 /* Tarjeta de evento (horizontal-vertical clásica, con foto arriba) */
 .tarjeta-evento { display: flex; flex-direction: column; height: 100%; }
-.tarjeta-evento .foto { position: relative; aspect-ratio: 16 / 10; }
-.tarjeta-evento .foto img, .tarjeta-evento .foto .placeholder { width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-evento .foto { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+/* La imagen va absoluta para que el alto lo fije el aspect-ratio y no el tamaño de cada foto. */
+.tarjeta-evento .foto img, .tarjeta-evento .foto .placeholder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tarjeta-evento .foto .badge-fecha { position: absolute; top: .75rem; left: .75rem; }
 .tarjeta-evento .foto .etiqueta-destacado { position: absolute; top: .75rem; right: .75rem; }
 .tarjeta-evento .cuerpo { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; flex: 1; }
@@ -203,7 +204,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 @keyframes brillo { to { background-position: -200% 0; } }
 
 /* ───────────── Header ───────────── */
-.header { position: sticky; top: 0; z-index: 40; background: rgb(251 247 240 / .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
+.header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--crema) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
 .header .contenedor { display: flex; align-items: center; justify-content: space-between; height: var(--header-alto); gap: 1rem; }
 .logo { display: inline-flex; align-items: flex-start; gap: .25rem; color: var(--bosque); }
 .logo .palabras { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.45rem; line-height: .92; }
@@ -222,6 +223,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 /* Menú mobile */
 .menu-mobile { position: fixed; inset: var(--header-alto) 0 0 0; z-index: 39; background: var(--crema); padding: 1.5rem 1rem; display: none; flex-direction: column; gap: .25rem; }
 .menu-mobile.abierto { display: flex; }
+body.menu-abierto { overflow: hidden; }
 .menu-mobile a.item { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.75rem; color: var(--bosque); padding: .6rem 0; border-bottom: 1px solid var(--linea); }
 .menu-mobile .btn { margin-top: 1.25rem; }
 
@@ -230,7 +232,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 .barra-whatsapp .parte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; }
 .barra-whatsapp .parte svg { width: 1.75rem; height: 1.75rem; }
 .barra-whatsapp a.subrayado { text-decoration: underline; text-underline-offset: 3px; }
-.barra-whatsapp .separador { height: 1px; background: rgb(255 255 255 / .35); }
+.barra-whatsapp .separador { height: 1px; background: color-mix(in srgb, var(--blanco) 35%, transparent); }
 @media (min-width: 900px) {
   .barra-whatsapp { flex-direction: row; align-items: center; justify-content: space-between; padding: 1rem 1.75rem; border-radius: 1rem; }
   .barra-whatsapp .separador { width: 1px; height: 2.25rem; }
@@ -243,15 +245,30 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 .footer nav a { opacity: .9; }
 .footer nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 .footer .redes { display: flex; align-items: center; gap: 1rem; }
-.footer .redes a { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1.5px solid rgb(251 247 240 / .4); }
+.footer .redes a { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--crema) 40%, transparent); }
 .footer .redes svg { width: 1.2rem; height: 1.2rem; }
 .footer .hecho { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; opacity: .9; }
 .footer .hecho svg { width: 1rem; height: 1rem; color: var(--terracota); fill: var(--terracota); }
 @media (min-width: 900px) { .footer .contenedor { flex-direction: row; align-items: center; justify-content: space-between; } }
 
-/* ───────────── Selector de estados (sólo maqueta) ───────────── */
-.maqueta-estados { position: fixed; bottom: 1rem; right: 1rem; z-index: 60; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 2rem); padding: .45rem; border-radius: var(--radius-pill); background: var(--tinta); box-shadow: var(--shadow-card-hover); font-size: .8rem; }
+/* ───────────── Selector de estados (sólo maqueta) ─────────────
+   En mobile se pliega en el botón «Estados»; desde 640 px se ve siempre desplegado.
+   Cada pantalla puede subirlo con --estados-abajo (p. ej., si tiene una barra fija). */
+.maqueta-estados-toggle {
+  position: fixed; bottom: var(--estados-abajo, 1rem); right: 1rem; z-index: 60;
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: .3rem .85rem;
+  border: 0; border-radius: var(--radius-pill); background: var(--tinta); color: var(--crema);
+  box-shadow: var(--shadow-card-hover); font-size: .8rem; cursor: pointer;
+}
+.maqueta-estados-toggle svg { width: .95rem; height: .95rem; }
+.maqueta-estados-toggle[aria-expanded="true"] { background: var(--terracota); }
+.maqueta-estados:not(.abierto) { display: none; }
+.maqueta-estados { position: fixed; bottom: calc(var(--estados-abajo, 1rem) + 2.75rem); right: 1rem; z-index: 60; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 2rem); padding: .45rem; border-radius: var(--radius-pill); background: var(--tinta); box-shadow: var(--shadow-card-hover); font-size: .8rem; }
 .maqueta-estados span { color: var(--crema); padding: .3rem .5rem; opacity: .7; }
 .maqueta-estados button { border: 0; border-radius: var(--radius-pill); padding: .3rem .7rem; background: transparent; color: var(--crema); cursor: pointer; }
 .maqueta-estados button[aria-pressed="true"] { background: var(--terracota); }
+@media (min-width: 640px) {
+  .maqueta-estados-toggle { display: none; }
+  .maqueta-estados, .maqueta-estados:not(.abierto) { display: flex; bottom: var(--estados-abajo, 1rem); }
+}
 [data-estado]:not(.estado-visible) { display: none !important; }

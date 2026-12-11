@@ -146,7 +146,7 @@
                 <label for="precio">Precio de la entrada <span class="opcional">(opcional)</span></label>
                 <div class="input-icono input-prefijo">
                   <span aria-hidden="true">$</span>
-                  <input class="input" id="precio" name="precio" type="number" inputmode="numeric" min="1" step="1" placeholder="5000" aria-describedby="precio-ayuda precio-error">
+                  <input class="input" id="precio" name="precio" type="text" inputmode="numeric" autocomplete="off" placeholder="5.000" aria-describedby="precio-ayuda precio-error">
                 </div>
                 <p class="ayuda" id="precio-ayuda">Si lo dejás vacío, aparece «Consultar».</p>
                 <p class="error" id="precio-error" hidden></p>
@@ -259,6 +259,14 @@
     $("fechaInicio").min = hoyISO();
     const aFecha = (dia, hora) => (dia ? new Date(`${dia}T${hora || "00:00"}:00-03:00`) : null);
     /** Acepta «@usuario», «instagram.com/usuario/» o la URL completa y devuelve sólo el usuario. */
+    /** Precio en pesos enteros: acepta «5000» o «5.000» (punto de miles). Devuelve el número, o un mensaje de error. */
+    const leerPrecio = (v) => {
+      const t = v.replace(/[\s$]/g, "");
+      if (/,/.test(t) || /^\d+\.\d{1,2}$/.test(t)) return { error: "Poné el precio en pesos enteros, sin centavos (ej.: 5.000)." };
+      if (!/^\d+$|^\d{1,3}(\.\d{3})+$/.test(t)) return { error: "Poné el precio sólo con números (ej.: 5.000)." };
+      const n = Number(t.replace(/\./g, ""));
+      return n > 0 ? { valor: n } : { error: "El precio tiene que ser mayor a cero. Si es sin cargo, marcá «Es gratis»." };
+    };
     const normalizarInstagram = (v) => v.trim()
       .replace(/^https?:\/\//i, "").replace(/^(www\.)?instagram\.com\//i, "")
       .replace(/^@+/, "").split(/[/?#]/)[0].trim();
@@ -275,8 +283,7 @@
         fin = aFecha(v("fechaFin") || v("fechaInicio"), v("horaFin") || "23:59");
         if (!v("fechaFin") && fin <= inicio) fin = new Date(fin.getTime() + 864e5); // cruza medianoche
       }
-      const n = Number(v("precio"));
-      const precio = $("gratis").checked || v("precio") === "" || !Number.isInteger(n) || n <= 0 ? null : n; // inválido → «Consultar»
+      const precio = $("gratis").checked || v("precio") === "" ? null : leerPrecio(v("precio")).valor ?? null; // inválido → «Consultar»
       return {
         slug: "vista-previa", titulo: v("titulo"), categoria: cat || null, descripcion: v("descripcion") || null,
         fechaInicio: inicio, fechaFin: fin, horaAConfirmar: aConfirmar,
@@ -300,8 +307,8 @@
       document.querySelectorAll("[data-previa]").forEach((cont) => {
         cont.innerHTML = QH.tarjetaPoster(datos) + ficha;
         const a = cont.querySelector(".tarjeta-poster");
-        a.removeAttribute("href"); a.setAttribute("aria-label", "Vista previa de la tarjeta del evento"); // no navega
-        if (!e.fechaInicio) cont.querySelector(".badge-fecha").outerHTML = `<span class="badge-fecha badge-vacio" aria-label="Sin fecha"><span class="dia-semana">Día</span><span class="numero">–</span><span class="mes">Mes</span></span>`;
+        a.removeAttribute("href"); // no navega; el bloque ya se rotula con su título «Vista previa»
+        if (!e.fechaInicio) cont.querySelector(".badge-fecha").outerHTML = `<span class="badge-fecha badge-vacio"><span class="sr-only">Sin fecha</span><span class="dia-semana" aria-hidden="true">Día</span><span class="numero" aria-hidden="true">–</span><span class="mes" aria-hidden="true">Mes</span></span>`;
         if (!e.titulo) a.querySelector("h3").classList.add("titulo-vacio");
       });
       QH.iconos();
@@ -379,8 +386,8 @@
       if (!v("lugar")) err.lugar = "Contanos dónde es. Si todavía no lo sabés, poné «A confirmar».";
 
       if (!$("gratis").checked && v("precio") !== "") {
-        const p = Number(v("precio"));
-        if (!Number.isInteger(p) || p <= 0) err.precio = "Poné un precio en pesos, sin puntos ni centavos (ej.: 5000).";
+        const p = leerPrecio(v("precio"));
+        if (p.error) err.precio = p.error;
       }
       if (v("linkEntradas") && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(v("linkEntradas"))) err.linkEntradas = "El link tiene que empezar con https:// (ej.: https://entradas.com/mi-evento).";
 

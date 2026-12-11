@@ -84,7 +84,11 @@
 }
 /* En desktop los filtros entran: pasan a varias líneas sin scroll. */
 @media (min-width: 1024px) {
-  .filtros-fila { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; padding-block: .9rem; }
+  .filtros-fila { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; padding-block: .9rem; row-gap: .75rem; }
+  /* Primera línea: cuándo | sólo gratis (y limpiar); las categorías van completas en la segunda.
+     Así «Sólo gratis» no cae suelto a otra línea ni queda un separador colgando. */
+  #filtro-categoria { order: 1; flex-basis: 100%; flex-wrap: wrap; }
+  #filtro-categoria + .filtros-sep { display: none; }
 }
 
 /* ───────────── Resultados ───────────── */

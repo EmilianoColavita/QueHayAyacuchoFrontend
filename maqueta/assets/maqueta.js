@@ -32,9 +32,21 @@
       if (!e.fechaFin) return `${ini} · ${QH.hora(e.fechaInicio)} h`;
       const mismoDia = fmt({ dateStyle: "short" }).format(e.fechaInicio) === fmt({ dateStyle: "short" }).format(e.fechaFin);
       const durHoras = (e.fechaFin - e.fechaInicio) / 36e5;
-      if (mismoDia || durHoras <= 24) return `${ini} · ${QH.hora(e.fechaInicio)} a ${QH.hora(e.fechaFin)} h`;
-      return `Del ${QH.fechaLarga(e.fechaInicio).toLowerCase()} al ${QH.fechaLarga(e.fechaFin).toLowerCase()}`;
+      const horario = `${QH.hora(e.fechaInicio)} a ${QH.hora(e.fechaFin)} h`;
+      if (mismoDia) return `${ini} · ${horario}`;
+      // Hasta 24 h cuenta como un solo día, pero si cruza la medianoche se aclara cuándo termina.
+      if (durHoras <= 24) return `${ini} · ${horario} (termina el ${fmt({ weekday: "long" }).format(e.fechaFin)})`;
+      return `${QH.rangoDias(e.fechaInicio, e.fechaFin)} · de ${horario}`;
     },
+    /** «Del lunes 21 al miércoles 23 de diciembre» (o «… de diciembre al viernes 1 de enero»), sin comas. */
+    rangoDias(a, b) {
+      const p = (d) => Object.fromEntries(fmt({ weekday: "long", day: "numeric", month: "long" }).formatToParts(d).map((x) => [x.type, x.value]));
+      const x = p(a), y = p(b);
+      const desde = x.month === y.month ? `${x.weekday} ${x.day}` : `${x.weekday} ${x.day} de ${x.month}`;
+      return `Del ${desde} al ${y.weekday} ${y.day} de ${y.month}`;
+    },
+    /** yyyy-MM-dd en hora de Argentina, para <time datetime>. */
+    diaISO(d) { const o = Object.fromEntries(fmt({ year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).map((x) => [x.type, x.value])); return `${o.year}-${o.month}-${o.day}`; },
 
     /** Eventos que caen entre dos días (Date, inclusive), con el criterio del backend:
         hasta 24 h cuenta sólo el día de inicio; más de 24 h, todos los días que abarca. */
@@ -65,7 +77,7 @@
     },
     badgeFecha(d) {
       const p = QH.partesBadge(d);
-      return `<span class="badge-fecha" aria-label="${QH.fechaLarga(d)}"><span class="dia-semana">${p.diaSemana}</span><span class="numero">${p.numero}</span><span class="mes">${p.mes}</span></span>`;
+      return `<time class="badge-fecha" datetime="${QH.diaISO(d)}"><span class="sr-only">${QH.fechaLarga(d)}</span><span class="dia-semana" aria-hidden="true">${p.diaSemana}</span><span class="numero" aria-hidden="true">${p.numero}</span><span class="mes" aria-hidden="true">${p.mes}</span></time>`;
     },
     etiquetaPrecio(e) { return `<span class="etiqueta ${e.gratis ? "etiqueta-gratis" : "etiqueta-precio"}">${QH.precio(e)}</span>`; },
     etiquetaDestacado() { return `<span class="etiqueta etiqueta-destacado"><i data-lucide="star"></i>Destacado</span>`; },
@@ -126,7 +138,8 @@
       </div></footer>`;
     },
 
-    iconos() { if (window.lucide) window.lucide.createIcons(); },
+    // Los íconos son decorativos: el texto o el aria-label del botón ya dicen qué son.
+    iconos() { if (window.lucide) window.lucide.createIcons({ attrs: { "aria-hidden": "true" } }); },
 
     /** Selector flotante para ver cada estado de la pantalla (vacío, cargando, error, éxito…). */
     selectorEstados() {
@@ -135,12 +148,19 @@
       const estados = cont.dataset.selectorEstados.split(",").map((s) => s.trim());
       const inicial = QH.param("estado") || estados[0];
       cont.className = "maqueta-estados";
+      cont.id = "maqueta-estados";
       cont.innerHTML = `<span>Estado:</span>` + estados.map((s) => `<button type="button" data-ir="${s}">${s}</button>`).join("");
+      // En mobile el selector se pliega en un botón «Estados» (va afuera para no mezclarse con los data-ir de cada página).
+      cont.insertAdjacentHTML("beforebegin", `<button type="button" class="maqueta-estados-toggle" aria-expanded="false" aria-controls="maqueta-estados"><i data-lucide="layers"></i>Estados</button>`);
+      const toggle = cont.previousElementSibling;
+      const plegar = (abierto) => { cont.classList.toggle("abierto", abierto); toggle.setAttribute("aria-expanded", String(abierto)); };
+      toggle.addEventListener("click", () => plegar(!cont.classList.contains("abierto")));
+      cont.addEventListener("click", (ev) => { if (ev.target.closest("[data-ir]")) plegar(false); });
       const mostrar = (est) => {
         document.querySelectorAll("[data-estado]").forEach((el) => el.classList.toggle("estado-visible", el.dataset.estado.split("|").map((x) => x.trim()).includes(est)));
         cont.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ir === est)));
       };
-      cont.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) mostrar(b.dataset.ir); });
+      cont.addEventListener("click", (ev) => { const b = ev.target.closest("[data-ir]"); if (b) mostrar(b.dataset.ir); });
       mostrar(inicial);
     },
 
@@ -149,11 +169,20 @@
       const h = document.querySelector("[data-header]"); if (h) h.outerHTML = QH.header(activa);
       const f = document.querySelector("[data-footer]"); if (f) f.outerHTML = QH.footer();
       const btn = document.querySelector(".btn-menu"), menu = document.getElementById("menu-mobile");
-      if (btn && menu) btn.addEventListener("click", () => {
-        const abierto = menu.classList.toggle("abierto");
-        btn.setAttribute("aria-expanded", String(abierto));
-        btn.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
-      });
+      if (btn && menu) {
+        const abrir = (abierto) => {
+          menu.classList.toggle("abierto", abierto);
+          document.body.classList.toggle("menu-abierto", abierto); // bloquea el scroll de atrás
+          btn.setAttribute("aria-expanded", String(abierto));
+          btn.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+        };
+        btn.addEventListener("click", () => abrir(!menu.classList.contains("abierto")));
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "Escape" && menu.classList.contains("abierto")) { abrir(false); btn.focus(); }
+        });
+        // Si se agranda la ventana con el menú abierto, que no quede el scroll bloqueado.
+        matchMedia("(min-width: 900px)").addEventListener("change", (mq) => { if (mq.matches) abrir(false); });
+      }
       QH.selectorEstados();
       QH.iconos();
     },

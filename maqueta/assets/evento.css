@@ -1,7 +1,7 @@
 /* Que hay Ayacucho — Maqueta HTML · Ficha de evento (evento.html)
    Sólo lo propio de la pantalla. Colores con var(--…), mobile-first. */
 
-.evento { padding-top: 1rem; padding-bottom: 6.5rem; }
+.evento { padding-top: 1rem; padding-bottom: 1rem; }
 
 /* Migas */
 .evento-migas { display: flex; align-items: center; gap: .3rem; margin-bottom: 1rem; font-size: .9rem; color: var(--tinta-suave); }
@@ -106,8 +106,9 @@ a.enlace-lugar:hover { color: var(--bosque); text-decoration: underline; text-un
 .evento-barra-precio strong { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.35rem; color: var(--bosque); }
 .evento-barra-compartir { border: 1.5px solid var(--linea); }
 .evento-barra-compartir svg { width: 1.25rem; height: 1.25rem; }
-/* Que el selector de estados de la maqueta no tape la barra. */
-body:has(.evento-barra) .maqueta-estados { bottom: 5.25rem; }
+/* La barra es fija: se reserva su alto al final de la página para que no tape el footer,
+   y el selector de estados de la maqueta se sube para no taparla. */
+body:has(.evento-barra) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); --estados-abajo: 5.25rem; }
 
 /* ───────────── 404 ───────────── */
 .evento-404 {
@@ -134,5 +135,5 @@ body:has(.evento-barra) .maqueta-estados { bottom: 5.25rem; }
   .evento-lateral { grid-column: 2; grid-row: 1 / span 2; }
   .evento-datos { position: sticky; top: calc(var(--header-alto) + 1.5rem); margin-top: -6rem; padding: 1.75rem; }
   .evento-barra { display: none; }
-  body:has(.evento-barra) .maqueta-estados { bottom: 1rem; }
+  body:has(.evento-barra) { padding-bottom: 0; --estados-abajo: 1rem; }
 }

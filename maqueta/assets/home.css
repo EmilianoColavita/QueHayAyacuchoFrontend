@@ -149,11 +149,13 @@
 /* ───────────── 7. Próximamente ───────────── */
 .proximamente { background: var(--crema-200); }
 .proximamente .titulo-seccion h2 { white-space: normal; }
-.ver-mas-desktop { display: none; }
-.proximamente-pie { display: flex; justify-content: center; margin-top: 1.75rem; }
+/* En mobile «Ver agenda completa» no entra al lado del título: baja a su propia línea. */
+.proximamente .titulo-seccion { flex-wrap: wrap; row-gap: .5rem; }
+.proximamente .titulo-seccion .linea { display: none; }
 @media (min-width: 900px) {
+  .proximamente .titulo-seccion { flex-wrap: nowrap; }
+  .proximamente .titulo-seccion .linea { display: block; }
   .proximamente .titulo-seccion h2 { white-space: nowrap; }
-  .ver-mas-desktop { display: inline-flex; }
 }
 
 /* ───────────── 8. Barra naranja ───────────── */
