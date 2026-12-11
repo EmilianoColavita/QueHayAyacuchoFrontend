@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pantalla · Que hay Ayacucho (maqueta)</title>
+  <meta name="description" content="Descripción para SEO de la pantalla.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <!-- <link rel="stylesheet" href="assets/<pantalla>.css"> -->
+</head>
+<body>
+  <div data-header></div>
+
+  <main id="contenido">
+    <section class="seccion"><div class="contenedor">
+      <div class="titulo-seccion"><h2>Título</h2><span class="linea"></span><a class="ver-mas" href="#">Ver más <i data-lucide="arrow-right"></i></a></div>
+      <div class="grilla grilla-4" id="lista"></div>
+    </div></section>
+  </main>
+
+  <div data-footer></div>
+  <!-- <div data-selector-estados="con datos,vacío,cargando,error"></div> -->
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+    const { proximos } = QH_DATOS;
+    document.getElementById("lista").innerHTML = proximos.slice(0, 4).map(QH.tarjetaEvento).join("");
+    QH.iniciar(""); // "agenda" | "lugares" | "" — marca el link activo del menú
+  </script>
+</body>
+</html>
