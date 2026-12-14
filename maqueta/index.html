@@ -21,8 +21,30 @@
   <main id="contenido">
     <!-- 2. Hero -->
     <section class="hero" aria-labelledby="hero-titulo">
+      <!-- Fondo decorativo: la foto queda debajo como respaldo (si el video no carga o con movimiento reducido). -->
       <img class="hero-foto" src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=75"
-        alt="Público frente a un escenario iluminado durante un recital al aire libre" fetchpriority="high">
+        alt="" aria-hidden="true" fetchpriority="high">
+      <video class="hero-video" id="hero-video" autoplay muted loop playsinline disablepictureinpicture preload="auto"
+        poster="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=75"
+        aria-hidden="true" tabindex="-1">
+        <source src="assets/video/hero-ayacucho.mp4" type="video/mp4">
+      </video>
+      <script>
+        // Antes de que arranque: con movimiento reducido el video no se reproduce (queda la foto).
+        (function () {
+          const v = document.getElementById("hero-video");
+          const reducido = matchMedia("(prefers-reduced-motion: reduce)");
+          const aplicar = () => {
+            if (reducido.matches) { v.removeAttribute("autoplay"); v.pause(); }
+            else { v.play().catch(() => {}); }
+          };
+          const fallo = () => v.classList.add("hero-video-fallo");
+          v.querySelector("source").addEventListener("error", fallo);
+          v.addEventListener("error", fallo);
+          aplicar();
+          reducido.addEventListener("change", aplicar);
+        })();
+      </script>
       <div class="contenedor hero-contenido">
         <p class="hero-antetitulo">Agenda cultural de Ayacucho</p>
         <h1 id="hero-titulo">¿Qué hacemos en <em>Ayacucho</em>?</h1>
@@ -175,6 +197,18 @@
       $("wa-icono-boton").innerHTML = QH.iconoWhatsapp;
 
       QH.iniciar("");
+
+      // Aparición al hacer scroll de las secciones que siguen al hero (sin animar con movimiento reducido).
+      const secciones = document.querySelectorAll("#contenido > section:not(.hero)");
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("con-revelado");
+        const obs = new IntersectionObserver((entradas) => {
+          entradas.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add("revelado"); obs.unobserve(en.target); }
+          });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+        secciones.forEach((s) => { s.classList.add("revela"); obs.observe(s); });
+      }
     })();
   </script>
 </body>

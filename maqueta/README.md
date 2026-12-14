@@ -40,3 +40,9 @@ porque las fuentes, los íconos y las fotos vienen de afuera.
 | Íconos lucide (UMD) | unpkg.com/lucide | 0.469.0 |
 | Fotos de ejemplo | images.unsplash.com | — |
 | Mapa (ficha de evento y lugar) | Embed de OpenStreetMap | — |
+
+## Assets locales
+
+| Qué | Archivo | Notas |
+| --- | --- | --- |
+| Video de fondo del hero (Home) | `assets/video/hero-ayacucho.mp4` | Generado con IA (centro de Ayacucho). H.264 1280×720, 10 s, ~7,4 MB. Se reproduce `muted`/`loop`/`playsinline`, con la foto del hero como `poster` y respaldo. Con `prefers-reduced-motion` no se reproduce y queda la foto. |
