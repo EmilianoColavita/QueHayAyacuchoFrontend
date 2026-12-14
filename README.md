@@ -301,7 +301,7 @@ Reglas importantes:
 
 - [x] 1. Proyecto, design tokens, tipografías, layout con header y footer
 - [x] 2. Capa `lib/api` (tipos, cliente, mocks) y helpers de fechas
-- [ ] 3. Home completa y responsive
+- [x] 3. Home completa y responsive
 - [ ] 4. Agenda con filtros y ficha de evento con SEO completo (metadata, OG, JSON-LD)
 - [ ] 5. Lugares y noticias
 - [ ] 6. Formulario "Publicá tu evento"

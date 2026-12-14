@@ -29,6 +29,20 @@
   --radius-card: 1.25rem;
   --shadow-card: 0 1px 2px rgb(28 27 25 / 0.04), 0 8px 24px -8px rgb(28 27 25 / 0.12);
   --shadow-card-hover: 0 2px 4px rgb(28 27 25 / 0.06), 0 16px 36px -10px rgb(28 27 25 / 0.2);
+
+  /* Animaciones */
+  --animate-entra: entra 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 /*
@@ -57,5 +71,31 @@
 
   ::selection {
     @apply bg-terracota-claro text-tinta;
+  }
+}
+
+/* Scroll horizontal sin barra visible (carruseles y chips en mobile). */
+@utility sin-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Aparición al hacer scroll: <RevelarAlScroll /> marca con data-revela="oculto" las
+ * secciones [data-revela] que todavía no se ven y lo cambia a "visible" al entrar en
+ * pantalla. Sin JS o con movimiento reducido, todo queda visible desde el principio.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-revela] {
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-revela="oculto"] {
+    opacity: 0;
+    transform: translateY(1.5rem);
   }
 }

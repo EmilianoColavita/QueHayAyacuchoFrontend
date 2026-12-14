@@ -21,6 +21,7 @@ import {
 } from "./mocks";
 import type {
   Categoria,
+  DiaISO,
   EventoDetalle,
   EventoResumen,
   FiltrosEventos,
@@ -62,6 +63,19 @@ export async function getEventosCuando(
   cacheTag("eventos");
 
   return getEventos({ ...filtros, ...rangoCuando(cuando) });
+}
+
+/**
+ * Rango desde/hasta (días "yyyy-MM-dd") de hoy / este finde / este mes, calculado dentro
+ * de un scope cacheado para que lo puedan usar páginas estáticas (p. ej. la bajada
+ * "Del viernes… al domingo…" de la home). Se revalida con los eventos.
+ */
+export async function getRangoCuando(cuando: Cuando): Promise<{ desde: DiaISO; hasta: DiaISO }> {
+  "use cache";
+  cacheLife(CINCO_MINUTOS);
+  cacheTag("eventos");
+
+  return rangoCuando(cuando);
 }
 
 /** Detalle de un evento. Los eventos que ya pasaron también se devuelven (ver `yaPaso()` en lib/fechas). */
