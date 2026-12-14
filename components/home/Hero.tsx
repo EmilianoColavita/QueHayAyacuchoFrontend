@@ -6,7 +6,9 @@ import { HeroVideo } from "./HeroVideo";
 
 /** Foto de respaldo del hero (y lo único que se ve con movimiento reducido). */
 const FOTO_HERO = "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=75";
+/** Video de fondo: 1280×720 para escritorio y un recorte vertical liviano (480×720) para celular. */
 const VIDEO_HERO = "/video/hero-ayacucho.mp4";
+const VIDEO_HERO_MOVIL = "/video/hero-ayacucho-movil.mp4";
 
 const atajos = [
   { href: "/agenda?cuando=hoy", texto: "Hoy" },
@@ -34,7 +36,7 @@ export function Hero() {
         sizes="100vw"
         className="-z-30 object-cover object-[center_40%]"
       />
-      <HeroVideo src={VIDEO_HERO} className="absolute inset-0 -z-20 size-full object-cover object-[center_40%]" />
+      <HeroVideo srcMovil={VIDEO_HERO_MOVIL} srcEscritorio={VIDEO_HERO} className="absolute inset-0 -z-20 size-full object-cover object-[center_40%]" />
       {/* Velo: parejo arriba, más oscuro abajo (donde está el texto) y hacia la izquierda. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-tinta/45 via-tinta/30 via-35% to-tinta/88" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-bosque-900/60 to-bosque-900/15 to-75%" />
