@@ -1,0 +1,139 @@
+/* Que hay Ayacucho — Maqueta HTML · Ficha de evento (evento.html)
+   Sólo lo propio de la pantalla. Colores con var(--…), mobile-first. */
+
+.evento { padding-top: 1rem; padding-bottom: 1rem; }
+
+/* Migas */
+.evento-migas { display: flex; align-items: center; gap: .3rem; margin-bottom: 1rem; font-size: .9rem; color: var(--tinta-suave); }
+.evento-migas a { font-weight: 600; color: var(--bosque); }
+.evento-migas a:hover { color: var(--terracota-600); text-decoration: underline; text-underline-offset: 3px; }
+.evento-migas svg { width: .95rem; height: .95rem; }
+
+/* Aviso «ya pasó» */
+.evento-aviso { margin-bottom: 1rem; }
+.evento-aviso a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ───────────── Foto protagonista ───────────── */
+/* En mobile va a sangre (de borde a borde); en desktop, redondeada y bien alta. */
+.evento-foto { position: relative; margin: 0 -1rem; aspect-ratio: 4 / 3; overflow: hidden; background: var(--crema-200); }
+.evento-foto img, .evento-foto .placeholder { width: 100%; height: 100%; object-fit: cover; }
+.evento-foto .placeholder svg { width: 3.5rem; height: 3.5rem; }
+.evento-foto-etiquetas { position: absolute; left: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.evento-foto-etiquetas .etiqueta { padding: .35rem .85rem; font-size: .9rem; box-shadow: var(--shadow-card); }
+.evento-foto-etiquetas .etiqueta-categoria { background: var(--blanco); }
+.evento-foto-etiquetas a.etiqueta-categoria:hover { background: var(--crema); }
+.es-pasado .evento-foto img { filter: grayscale(.55); }
+
+@media (min-width: 640px) {
+  .evento-foto { margin: 0; aspect-ratio: 16 / 9; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  .evento-foto-etiquetas { left: 1.25rem; bottom: 1.25rem; }
+}
+@media (min-width: 1024px) {
+  .evento-foto { aspect-ratio: auto; height: min(70vh, 40rem); }
+}
+
+/* ───────────── Grilla: contenido + lateral ───────────── */
+.evento-grilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+
+.evento-cabeza h1 { font-size: clamp(2.1rem, 8vw, 3.75rem); font-weight: 700; line-height: 1.02; color: var(--bosque); text-wrap: balance; }
+.evento-resumen { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .9rem 0 0; color: var(--tinta-suave); font-size: 1.05rem; }
+.evento-resumen svg { width: 1.1rem; height: 1.1rem; color: var(--terracota); }
+
+/* Tarjeta de datos (en mobile va en el flujo; en desktop, lateral sticky) */
+.evento-datos { padding: 1.25rem; }
+.evento-datos-cabeza { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.evento-datos-cabeza .badge-fecha { box-shadow: none; background: var(--crema-200); }
+.evento-datos-cabeza .etiqueta { font-size: .95rem; padding: .3rem .9rem; }
+
+.evento-lista-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.evento-lista-datos li { display: flex; gap: .8rem; padding-block: .85rem; border-top: 1px solid var(--linea); }
+.evento-lista-datos li > svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin-top: .15rem; color: var(--terracota); }
+.evento-lista-datos li > div { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.dato-titulo { font-weight: 600; color: var(--tinta); }
+a.enlace-lugar:hover { color: var(--bosque); text-decoration: underline; text-underline-offset: 3px; }
+.dato-sub { color: var(--tinta-suave); font-size: .92rem; }
+.dato-confirmar { display: inline-flex; width: fit-content; padding: .1rem .6rem; border-radius: var(--radius-pill); background: var(--terracota-claro); color: var(--terracota-600); font-weight: 600; }
+.como-llegar { display: inline-flex; align-items: center; gap: .2rem; width: fit-content; margin-top: .2rem; color: var(--terracota-600); font-weight: 600; font-size: .92rem; }
+.como-llegar svg { width: .95rem; height: .95rem; }
+.como-llegar:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+
+.evento-botones { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
+.evento-botones .btn { width: 100%; }
+.btn-whatsapp { background: var(--bosque); color: var(--crema); }
+.btn-whatsapp:hover { background: var(--bosque-900); }
+.btn-whatsapp svg { width: 1.2rem; height: 1.2rem; }
+
+/* Bloques del contenido */
+.evento-cuerpo { display: flex; flex-direction: column; gap: 2rem; }
+.evento-subtitulo { display: flex; align-items: center; gap: .75rem; margin-bottom: .9rem; font-size: 1.45rem; }
+.evento-subtitulo::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+.evento-descripcion { margin: 0; font-size: 1.12rem; line-height: 1.7; color: var(--tinta); max-width: 42rem; }
+.evento-descripcion::first-letter {
+  float: left; margin: .35rem .5rem 0 0; font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: 700; font-size: 3.4rem; line-height: .8; color: var(--terracota);
+}
+.evento-sin-desc { margin: 0; color: var(--tinta-suave); font-style: italic; }
+
+.evento-organizador { display: flex; align-items: center; gap: .9rem; }
+.evento-organizador .avatar {
+  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; flex-shrink: 0;
+  background: var(--bosque); color: var(--crema); font-family: var(--font-serif); font-weight: 700; font-size: 1.3rem;
+}
+.evento-organizador .nombre { margin: 0; font-weight: 600; }
+.evento-organizador .instagram { display: inline-flex; align-items: center; gap: .35rem; color: var(--terracota-600); font-weight: 600; font-size: .95rem; }
+.evento-organizador .instagram svg { width: 1.05rem; height: 1.05rem; }
+.evento-organizador .instagram:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+
+.evento-mapa { aspect-ratio: 16 / 10; max-height: 24rem; width: 100%; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); background: var(--crema-200); }
+.evento-mapa iframe { width: 100%; height: 100%; border: 0; display: block; }
+.evento-mapa-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: .75rem 0 0; color: var(--tinta-suave); font-size: .95rem; }
+.evento-mapa-pie > span { display: inline-flex; align-items: center; gap: .35rem; }
+.evento-mapa-pie > span svg { width: 1rem; height: 1rem; color: var(--terracota); }
+
+/* Relacionados */
+.evento-relacionados { padding-top: 1.5rem; }
+.evento-relacionados .titulo-seccion h2 { white-space: normal; }
+
+/* ───────────── Barra inferior fija (mobile) ───────────── */
+.evento-barra {
+  position: fixed; inset: auto 0 0 0; z-index: 45;
+  display: flex; align-items: center; gap: .6rem;
+  padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom));
+  background: var(--blanco); border-top: 1px solid var(--linea); box-shadow: var(--shadow-card-hover);
+}
+.evento-barra-precio { display: flex; flex-direction: column; line-height: 1.15; margin-right: auto; }
+.evento-barra-precio .rotulo { font-size: .75rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.evento-barra-precio strong { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.35rem; color: var(--bosque); }
+.evento-barra-compartir { border: 1.5px solid var(--linea); }
+.evento-barra-compartir svg { width: 1.25rem; height: 1.25rem; }
+/* La barra es fija: se reserva su alto al final de la página para que no tape el footer,
+   y el selector de estados de la maqueta se sube para no taparla. */
+body:has(.evento-barra) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); --estados-abajo: 5.25rem; }
+
+/* ───────────── 404 ───────────── */
+.evento-404 {
+  max-width: 38rem; margin: 1rem auto 0; padding: 2.5rem 1.25rem; text-align: center;
+  background: var(--blanco); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+}
+.evento-404-icono { display: inline-grid; place-items: center; width: 4.5rem; height: 4.5rem; margin-bottom: 1rem; border-radius: 50%; background: var(--terracota-claro); color: var(--terracota-600); }
+.evento-404-icono svg { width: 2.1rem; height: 2.1rem; }
+.evento-404-codigo { margin: 0 0 .4rem; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
+.evento-404 h1 { font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; }
+.evento-404 > p:not(.evento-404-codigo) { margin: 1rem auto 1.5rem; max-width: 30rem; color: var(--tinta-suave); }
+.evento-404-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+
+/* ───────────── Desktop ───────────── */
+@media (min-width: 640px) {
+  .evento-datos { padding: 1.5rem; }
+  .evento-404 { padding: 3.5rem 2.5rem; }
+}
+@media (min-width: 1024px) {
+  .evento { padding-top: 1.5rem; padding-bottom: 1rem; }
+  .evento-grilla { grid-template-columns: minmax(0, 1fr) 23rem; column-gap: 3.5rem; row-gap: 2.25rem; margin-top: 2.25rem; }
+  .evento-cabeza { grid-column: 1; grid-row: 1; }
+  .evento-cuerpo { grid-column: 1; grid-row: 2; }
+  .evento-lateral { grid-column: 2; grid-row: 1 / span 2; }
+  .evento-datos { position: sticky; top: calc(var(--header-alto) + 1.5rem); margin-top: -6rem; padding: 1.75rem; }
+  .evento-barra { display: none; }
+  body:has(.evento-barra) { padding-bottom: 0; --estados-abajo: 1rem; }
+}
