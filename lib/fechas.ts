@@ -109,6 +109,16 @@ export function formatearDia(fecha: FechaISO): string {
   return fmt(fecha, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
 }
 
+/** "2026" (año en hora de Ayacucho). */
+export function formatearAnio(fecha: FechaISO): string {
+  return fmt(fecha, { year: "numeric" });
+}
+
+/** "sábado 13 de diciembre" a partir de un día calendario "yyyy-MM-dd". */
+export function formatearDiaISO(dia: DiaISO): string {
+  return formatearDia(isoAyacucho(dia, "12:00"));
+}
+
 /** "12 de diciembre de 2026" (para noticias) */
 export function formatearFechaLarga(fecha: FechaISO): string {
   return fmt(fecha, { day: "numeric", month: "long", year: "numeric" });
