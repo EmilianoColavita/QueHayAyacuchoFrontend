@@ -45,4 +45,4 @@ porque las fuentes, los íconos y las fotos vienen de afuera.
 
 | Qué | Archivo | Notas |
 | --- | --- | --- |
-| Video de fondo del hero (Home) | `assets/video/hero-ayacucho.mp4` | Generado con IA (centro de Ayacucho). H.264 1280×720, 10 s, ~7,4 MB. Se reproduce `muted`/`loop`/`playsinline`, con la foto del hero como `poster` y respaldo. Con `prefers-reduced-motion` no se reproduce y queda la foto. |
+| Video de fondo del hero (Home) | `assets/video/hero-ayacucho.mp4` | Generado con IA (centro de Ayacucho). H.264 1280×720, ~20 s en loop ping-pong (ida y vuelta, sin costura), sin audio, ~6,9 MB. Se reproduce `muted`/`loop`/`playsinline`, con la foto del hero como `poster` y respaldo. Con `prefers-reduced-motion` no se reproduce y queda la foto. |
