@@ -74,12 +74,12 @@ Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagoni
 ### Home (de arriba hacia abajo)
 
 1. **Header:** logo; menú con Agenda, Lugares y Noticias; botón naranja "Publicá tu evento"; ícono de búsqueda. En mobile, menú hamburguesa.
-2. **Hero:** foto grande, título "¿Qué hacemos en Ayacucho?", buscador y chips Hoy / Este finde / Este mes / Gratis, que llevan a `/agenda` con el filtro aplicado.
+2. **Hero:** video de fondo en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos), título "¿Qué hacemos en Ayacucho?", buscador y chips Hoy / Este finde / Este mes / Gratis, que llevan a `/agenda` con el filtro aplicado.
 3. **Categorías:** íconos en círculos (Música, Teatro, Ferias, Deportes, Infantil, Gastronomía).
 4. **"Este finde":** tarjetas grandes de eventos y "Ver más →".
 5. **Banner** del evento destacado.
 6. **"Lugares":** tarjetas con foto y cantidad de próximos eventos.
-7. **"Noticias":** 3 tarjetas horizontales con miniatura, título y fecha.
+7. **"Próximamente en la agenda":** tarjetas de los eventos que vienen después del finde (reemplaza a "Noticias", según la maqueta aprobada en `maqueta/`).
 8. **Barra naranja:** "Recibí la agenda del finde por WhatsApp" con el botón "Sumate", y "¿Organizás un evento? Publicalo gratis".
 9. **Footer** verde oscuro: logo, links, Instagram, "Hecho en Ayacucho ♥".
 

@@ -1,55 +1,77 @@
-// Home provisoria (etapa 1): sirve para validar tipografías y design tokens.
-// Se reemplaza por la home completa en la etapa 3.
+import type { Metadata } from "next";
+import { sumarDias } from "@/lib/fechas";
+import { getCategorias, getEventos, getLugares, getRangoCuando, type EventoResumen } from "@/lib/api";
+import { Hero } from "@/components/home/Hero";
+import { Categorias } from "@/components/home/Categorias";
+import { EsteFinde } from "@/components/home/EsteFinde";
+import { BannerDestacado } from "@/components/home/BannerDestacado";
+import { LugaresHome } from "@/components/home/LugaresHome";
+import { Proximamente } from "@/components/home/Proximamente";
+import { BarraWhatsapp } from "@/components/home/BarraWhatsapp";
+import { RevelarAlScroll } from "@/components/ui/RevelarAlScroll";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: { absolute: "Qué hacer en Ayacucho hoy, este finde y este mes · Que hay Ayacucho" },
+  description:
+    "Qué hacer en Ayacucho hoy, este finde y este mes: shows, teatro, ferias, deportes, actividades para chicos y gastronomía. La agenda cultural de la ciudad, en un solo lugar.",
+  openGraph: {
+    title: "Qué hacer en Ayacucho hoy, este finde y este mes",
+    description: "La agenda cultural de Ayacucho: eventos, shows, ferias y más.",
+    url: "/",
+  },
+  alternates: { canonical: "/" },
+};
+
+const UN_DIA_MS = 24 * 60 * 60 * 1000;
+const duraMasDeUnDia = (e: EventoResumen) =>
+  e.fechaFin !== null && new Date(e.fechaFin).getTime() - new Date(e.fechaInicio).getTime() > UN_DIA_MS;
+
+/**
+ * Si el backend falla, la home igual se arma (sin esa sección) en vez de romperse entera.
+ * Los datos están cacheados 5 minutos: en la próxima revalidación se reintenta.
+ */
+async function seguro<T>(promesa: Promise<T>, respaldo: T, que: string): Promise<T> {
+  try {
+    return await promesa;
+  } catch (error) {
+    console.error(`[home] No se pudo cargar ${que}:`, error);
+    return respaldo;
+  }
+}
+
+const paginaVacia = { content: [] as EventoResumen[], page: 0, size: 0, totalElements: 0, totalPages: 0 };
+
+export default async function Home() {
+  const rangoFinde = await getRangoCuando("finde");
+
+  const [categorias, finde, destacados, despues, lugares] = await Promise.all([
+    seguro(getCategorias(), [], "las categorías"),
+    seguro(getEventos({ ...rangoFinde, size: 12 }), paginaVacia, "los eventos del finde"),
+    seguro(getEventos({ destacado: true, size: 10 }), paginaVacia, "los destacados"),
+    seguro(getEventos({ desde: sumarDias(rangoFinde.hasta, 1), size: 7 }), paginaVacia, "los próximos eventos"),
+    seguro(getLugares(), [], "los lugares"),
+  ]);
+
+  // Banner: el próximo destacado de varios días (una fiesta); si no hay, el próximo destacado.
+  const destacado = destacados.content.find(duraMasDeUnDia) ?? destacados.content[0] ?? null;
+
+  // Próximamente: lo que viene después del finde, sin repetir el evento del banner.
+  const proximos = despues.content.filter((e) => e.id !== destacado?.id).slice(0, 6);
+
+  const lugaresHome = [...lugares]
+    .sort((a, b) => b.cantidadProximosEventos - a.cantidadProximosEventos)
+    .slice(0, 4);
+
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8 lg:py-20">
-      <p className="text-sm font-semibold tracking-widest text-terracota uppercase">Muy pronto</p>
-      <h1 className="font-display mt-3 max-w-3xl text-5xl leading-[1.02] font-bold text-bosque sm:text-6xl lg:text-7xl">
-        ¿Qué hacemos en <em className="text-terracota">Ayacucho</em>?
-      </h1>
-      <p className="mt-6 max-w-xl text-lg text-tinta-suave">
-        Eventos, shows, ferias, teatro, deportes, actividades infantiles y gastronomía. Todo lo que pasa en
-        la ciudad, en un solo lugar.
-      </p>
-
-      <div className="mt-8 flex flex-wrap gap-2">
-        <span className="rounded-full bg-bosque px-4 py-2 font-medium text-crema">Hoy</span>
-        {["Este finde", "Este mes", "Gratis"].map((c) => (
-          <span key={c} className="rounded-full border border-linea bg-white px-4 py-2 font-medium">
-            {c}
-          </span>
-        ))}
-      </div>
-
-      <section aria-label="Muestra de componentes" className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="rounded-card bg-white p-6 shadow-card">
-          <div className="inline-flex flex-col items-center rounded-xl bg-white px-3 py-2 text-center shadow-card">
-            <span className="text-xs font-semibold">SÁB</span>
-            <span className="font-display text-3xl leading-none font-bold">13</span>
-            <span className="text-xs font-semibold">DIC</span>
-          </div>
-          <h2 className="font-display mt-4 text-2xl font-semibold">La Banda del Pueblo</h2>
-          <p className="mt-1 text-tinta-suave">Plaza San Martín</p>
-          <span className="mt-4 inline-block rounded-full bg-bosque-claro px-3 py-1 text-sm font-semibold text-bosque">
-            Gratis
-          </span>
-        </article>
-        <article className="rounded-card bg-white p-6 shadow-card">
-          <span className="inline-flex items-center gap-1 rounded-full bg-terracota px-3 py-1 text-sm font-semibold text-white">
-            ★ Destacado
-          </span>
-          <h2 className="font-display mt-4 text-2xl font-semibold">El amor es un cuento</h2>
-          <p className="mt-1 text-tinta-suave">Teatro Español</p>
-          <span className="mt-4 inline-block rounded-full bg-terracota-claro px-3 py-1 text-sm font-semibold text-terracota-600">
-            $5.000
-          </span>
-        </article>
-        <article className="rounded-card bg-bosque p-6 text-crema shadow-card">
-          <h2 className="font-display text-3xl font-bold italic">Fiesta de la Tradición</h2>
-          <p className="mt-2 text-crema/80">Así se ven los títulos en cursiva sobre fondo verde.</p>
-        </article>
-      </section>
+    <div className="pb-12">
+      <Hero />
+      <Categorias categorias={categorias} />
+      <EsteFinde eventos={finde.content} rango={rangoFinde} />
+      {destacado && <BannerDestacado evento={destacado} />}
+      <LugaresHome lugares={lugaresHome} />
+      <Proximamente eventos={proximos} />
+      <BarraWhatsapp />
+      <RevelarAlScroll />
     </div>
   );
 }
