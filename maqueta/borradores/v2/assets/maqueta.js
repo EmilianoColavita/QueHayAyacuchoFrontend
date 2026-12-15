@@ -115,13 +115,14 @@
     header(activa) {
       const nav = [["agenda", "Agenda"], ["lugares", "Lugares"]];
       const links = nav.map(([k, t]) => `<a href="${QH.paginas[k]}" ${activa === k ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+      // v2: la navegación va pegada al logo (izquierda) y las acciones agrupadas a la derecha: lupa + CTA.
       return `<a href="#contenido" class="sr-only">Saltar al contenido</a>
       <header class="header"><div class="contenedor">
         ${QH.logo()}
         <nav class="nav-principal" aria-label="Principal">${links}</nav>
         <div class="acciones">
-          <a class="btn btn-primario btn-publicar" href="${QH.paginas.publicar}">Publicá tu evento</a>
-          <a class="btn btn-icono" href="${QH.paginas.agenda}#buscar" aria-label="Buscar eventos"><i data-lucide="search"></i></a>
+          <a class="btn btn-icono btn-buscar" href="${QH.paginas.agenda}#buscar" aria-label="Buscar eventos"><i data-lucide="search"></i></a>
+          <a class="btn btn-primario btn-publicar" href="${QH.paginas.publicar}"><i data-lucide="plus"></i>Publicá tu evento</a>
           <button class="btn btn-icono btn-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-mobile"><i data-lucide="menu"></i></button>
         </div></div></header>
       <nav id="menu-mobile" class="menu-mobile" aria-label="Menú">

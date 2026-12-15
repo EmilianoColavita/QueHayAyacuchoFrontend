@@ -4,7 +4,7 @@
 
 /* ───────────── 2. Hero ───────────── */
 .hero {
-  position: relative; isolation: isolate; overflow: hidden;
+  position: relative; z-index: 2; isolation: isolate; overflow: clip visible;
   min-height: 34rem; height: calc(88svh - var(--header-alto)); max-height: 46rem;
   display: flex; align-items: flex-end; color: var(--blanco); background: var(--bosque-900);
 }
@@ -15,12 +15,11 @@
 .hero-foto { z-index: -3; }
 .hero-video { z-index: -2; pointer-events: none; }
 .hero-video-fallo { display: none; }
-/* El video se ve «un poco»: velo parejo + degradé abajo (donde está el texto) y a la izquierda. */
+/* v2: el video queda más limpio. En el celular el texto va abajo con un degradé que sólo oscurece la mitad
+   inferior; desde tablet el bloque se corre a la izquierda y el degradé va de izquierda a derecha. */
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--tinta) 45%, transparent) 0%, color-mix(in srgb, var(--tinta) 30%, transparent) 35%, color-mix(in srgb, var(--tinta) 88%, transparent) 100%),
-    linear-gradient(90deg, color-mix(in srgb, var(--bosque-900) 60%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 15%, transparent) 75%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tinta) 25%, transparent) 0%, transparent 25%, transparent 38%, color-mix(in srgb, var(--bosque-900) 70%, transparent) 62%, color-mix(in srgb, var(--bosque-900) 94%, transparent) 100%);
 }
 
 /* Entrada del hero: fade + desplazamiento corto, escalonado */
@@ -37,22 +36,24 @@
 /* Aparición al hacer scroll (la clase la pone el script de index.html sólo si no hay movimiento reducido) */
 .con-revelado .revela { opacity: 0; transform: translateY(1.5rem); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
 .con-revelado .revela.revelado { opacity: 1; transform: none; }
-.hero-contenido { padding-block: 2rem 2.25rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.hero-contenido { padding-block: 2rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
 .hero-antetitulo {
   margin: 0; display: inline-flex; align-items: center; gap: .6rem;
   font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--crema);
 }
 .hero-antetitulo::before { content: ""; width: 1.75rem; height: 2px; background: var(--terracota); }
 .hero h1 {
-  color: var(--blanco); font-weight: 700; font-size: clamp(2.6rem, 11vw, 5.5rem); line-height: .98; max-width: 12ch;
+  color: var(--blanco); font-weight: 700; font-size: clamp(2.4rem, 10vw, 4.5rem); line-height: .98; max-width: 12ch;
   text-shadow: 0 2px 24px color-mix(in srgb, var(--tinta) 40%, transparent);
 }
 .hero h1 em { font-style: italic; font-weight: 600; color: var(--terracota); }
 
+/* z-index: el panel de sugerencias tiene que quedar por encima de los chips (que se animan y crean su propia capa). */
 .buscador {
-  position: relative; display: flex; align-items: center; width: 100%; max-width: 36rem;
+  position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 36rem;
   background: var(--blanco); border-radius: var(--radius-pill); padding: .3rem .3rem .3rem 0;
   box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tinta) 60%, transparent);
+  scroll-margin-top: calc(var(--header-alto) + 1rem);
 }
 .buscador:focus-within { outline: 3px solid var(--terracota); outline-offset: 2px; }
 .buscador-icono { width: 1.25rem; height: 1.25rem; margin-left: 1.1rem; color: var(--bosque); flex-shrink: 0; }
@@ -64,42 +65,137 @@
 .buscador-boton { width: 2.9rem; min-height: 2.9rem; padding: 0; }
 .buscador-texto { display: none; }
 
-.hero-chips .chip { background: color-mix(in srgb, var(--blanco) 92%, transparent); border-color: transparent; }
-.hero-chips .chip:hover { background: var(--bosque); color: var(--crema); }
-.hero-chips .chip:first-child { background: var(--bosque); color: var(--crema); }
-.hero-chips .chip:first-child:hover { background: var(--bosque-900); }
+/* ── Búsqueda predictiva: panel de sugerencias (listbox) ── */
+.sugerencias {
+  position: absolute; left: 0; right: 0; top: calc(100% + .5rem); z-index: 5;
+  background: var(--blanco); color: var(--tinta); border-radius: 1.25rem; padding: .4rem;
+  box-shadow: 0 24px 48px -16px color-mix(in srgb, var(--tinta) 55%, transparent);
+  max-height: min(24rem, 60svh); overflow-y: auto; overscroll-behavior: contain;
+  animation: sugerencias-entra .18s ease-out both;
+}
+@keyframes sugerencias-entra { from { opacity: 0; transform: translateY(-.35rem); } to { opacity: 1; transform: none; } }
+.sugerencias-lista { list-style: none; margin: 0; padding: 0; }
+.sugerencia {
+  display: flex; align-items: center; gap: .75rem; padding: .55rem .65rem; border-radius: .85rem; cursor: pointer;
+}
+.sugerencia[aria-selected="true"] { background: var(--crema-200); box-shadow: inset 3px 0 0 var(--terracota); }
+.sugerencia-icono {
+  display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .7rem;
+  background: var(--bosque-claro); color: var(--bosque);
+}
+.sugerencia-lugar .sugerencia-icono { background: var(--terracota-claro); color: var(--terracota-600); }
+.sugerencia-todos { margin-top: .25rem; border-top: 1px solid var(--linea); border-radius: 0 0 .85rem .85rem; }
+.sugerencia-todos .sugerencia-icono { background: var(--bosque); color: var(--crema); }
+.sugerencia-icono svg { width: 1.1rem; height: 1.1rem; }
+.sugerencia-texto { display: flex; flex-direction: column; min-width: 0; }
+.sugerencia-titulo { font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugerencia-titulo mark { background: transparent; color: var(--bosque); text-decoration: underline 2px var(--terracota); text-underline-offset: 3px; }
+.sugerencia-detalle { font-size: .85rem; color: var(--tinta-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugerencias-vacio { margin: 0; padding: .75rem .85rem; font-size: .95rem; color: var(--tinta-suave); }
+.sugerencias-vacio a { color: var(--bosque); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Chips «de vidrio» sobre el degradé: texto blanco (AA sobre el verde oscuro) y blancos llenos al pasar el mouse. */
+.hero-chips .chip {
+  background: color-mix(in srgb, var(--bosque-900) 55%, transparent); border-color: color-mix(in srgb, var(--blanco) 55%, transparent);
+  color: var(--blanco); backdrop-filter: blur(6px);
+}
+.hero-chips .chip:hover { background: var(--blanco); border-color: var(--blanco); color: var(--bosque); }
 
 @media (min-width: 640px) {
   .buscador-boton { width: auto; padding-inline: 1.3rem; }
   .buscador-texto { display: inline; }
 }
+/* Tablet y escritorio: bloque angosto alineado a la izquierda; a la derecha el video se ve casi limpio. */
+@media (min-width: 768px) {
+  .hero { align-items: center; }
+  .hero::before {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--bosque-900) 92%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 78%, transparent) 30%, color-mix(in srgb, var(--bosque-900) 30%, transparent) 55%, transparent 75%),
+      linear-gradient(180deg, color-mix(in srgb, var(--tinta) 20%, transparent) 0%, transparent 30%);
+  }
+  .hero-contenido > * { max-width: 30rem; }
+  .hero-contenido { padding-block: 3rem; }
+}
 @media (min-width: 1024px) {
-  .hero { height: 70vh; min-height: 36rem; max-height: 52rem; align-items: center; }
-  .hero-contenido { padding-block: 4rem; gap: 1.4rem; }
+  .hero { height: 70vh; min-height: 36rem; max-height: 52rem; }
+  .hero-contenido { padding-block: 4rem; gap: 1.3rem; }
+  .hero-contenido > * { max-width: 31rem; }
 }
 
-/* ───────────── 3. Categorías ───────────── */
-.categorias-seccion { padding-block: 2rem 1rem; }
-.categorias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem .5rem; }
-.categoria { display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; border-radius: 1rem; padding: .25rem; }
-.categoria .circulo {
-  display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border-radius: 50%; color: var(--crema);
-  box-shadow: var(--shadow-card); transition: transform .25s, box-shadow .25s;
+/* ───────────── 3. Categorías: tarjetas con foto ───────────── */
+/* Mobile: carrusel horizontal con scroll snap. Tablet: 3 columnas. Escritorio: 6 columnas verticales. */
+.categorias-seccion { padding-block: 2.5rem 1rem; }
+.categorias {
+  list-style: none; margin: 0 -1rem; padding: .25rem 1rem 1rem; scroll-padding-inline: 1rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: .75rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
-.categoria.bosque .circulo { background: var(--bosque); }
-.categoria.terracota .circulo { background: var(--terracota); color: var(--blanco); }
-.categoria .circulo svg { width: 1.9rem; height: 1.9rem; stroke-width: 1.75; }
-.categoria .nombre { font-weight: 600; color: var(--bosque); font-size: .95rem; }
-.categoria:hover .circulo { transform: translateY(-3px) rotate(-4deg); box-shadow: var(--shadow-card-hover); }
+.categorias::-webkit-scrollbar { display: none; }
+.categorias > li { scroll-snap-align: start; min-width: 0; }
+.categoria {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 4 / 5; border-radius: var(--radius-card); color: var(--blanco); background: var(--bosque);
+  box-shadow: var(--shadow-card); transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s;
+}
+.categoria.terracota { background: var(--terracota-600); }
+.categoria-foto {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1), filter .4s;
+}
+/* Degradé para que el nombre en blanco tenga contraste AA sobre cualquier foto. */
+.categoria::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--tinta) 40%, transparent) 55%, color-mix(in srgb, var(--tinta) 88%, transparent) 100%);
+  transition: opacity .35s;
+}
+/* Al pasar el mouse, un velo del color de la tarjeta (verde o terracota) sube desde abajo. */
+.categoria::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s;
+  background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--bosque-900) 92%, transparent) 100%);
+}
+.categoria.terracota::after { background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--terracota-600) 30%, var(--tinta) 70%) 100%); }
+.categoria-icono {
+  position: absolute; top: .75rem; left: .75rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: var(--bosque); color: var(--crema); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--tinta) 70%, transparent);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.categoria.terracota .categoria-icono { background: var(--terracota); color: var(--blanco); }
+.categoria-icono svg { width: 1.25rem; height: 1.25rem; stroke-width: 2; }
+.categoria-texto { display: flex; flex-direction: column; gap: .15rem; padding: .9rem; }
+.categoria .nombre {
+  font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.2rem; line-height: 1.05; hyphens: auto; overflow-wrap: anywhere;
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--tinta) 50%, transparent);
+}
+.categoria .cantidad { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 500; color: var(--crema); }
+.categoria .cantidad svg { width: .95rem; height: .95rem; color: var(--terracota); transition: transform .3s; }
+.categoria:hover, .categoria:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+.categoria:hover .categoria-foto, .categoria:focus-visible .categoria-foto { transform: scale(1.08); }
+.categoria:hover::after, .categoria:focus-visible::after { opacity: 1; }
+.categoria:hover .categoria-icono, .categoria:focus-visible .categoria-icono { transform: rotate(-8deg) scale(1.08); }
+.categoria:hover .cantidad svg, .categoria:focus-visible .cantidad svg { transform: translateX(4px); }
+.categoria:focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+
+/* Entrada escalonada al aparecer la sección (la clase .con-revelado la pone el script sólo sin movimiento reducido). */
+.con-revelado .categorias-seccion.revela .categorias > li { opacity: 0; transform: translateY(1.75rem) scale(.96); }
+.con-revelado .categorias-seccion.revelado .categorias > li {
+  opacity: 1; transform: none;
+  transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
 @media (min-width: 640px) {
-  .categorias { grid-template-columns: repeat(6, 1fr); }
-  .categoria .circulo { width: 5rem; height: 5rem; }
-  .categoria .circulo svg { width: 2.2rem; height: 2.2rem; }
+  .categorias {
+    margin-inline: 0; padding: .25rem 0 0; overflow: visible; scroll-snap-type: none;
+    grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+  }
+  .categoria { aspect-ratio: 4 / 3; }
+  .categoria .nombre { font-size: 1.4rem; }
 }
 @media (min-width: 1024px) {
-  .categorias-seccion { padding-block: 3rem 1rem; }
-  .categoria .circulo { width: 5.75rem; height: 5.75rem; }
-  .categoria .nombre { font-size: 1.05rem; }
+  .categorias-seccion { padding-block: 3.5rem 1rem; }
+  .categorias { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.1rem; }
+  .categoria { aspect-ratio: 3 / 4; }
+  .categoria .nombre { font-size: clamp(1.1rem, 1.55vw, 1.45rem); }
+  .categoria-texto { padding: 1rem; }
 }
 
 /* Títulos con <em> en cursiva terracota */
@@ -201,7 +297,10 @@
 .home .footer { margin-top: 3rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .categoria .circulo, .tarjeta-lugar .foto img { transition: none; }
+  .categoria, .categoria-foto, .categoria::after, .categoria-icono, .categoria .cantidad svg, .tarjeta-lugar .foto img { transition: none; }
+  .categoria:hover, .categoria:focus-visible { transform: none; }
+  .categoria:hover .categoria-foto, .categoria:focus-visible .categoria-foto { transform: none; }
+  .sugerencias { animation: none; }
   /* Sin animaciones y sin video: queda la foto fija (el script además lo pausa). */
   .hero-contenido > * { animation: none; }
   .hero-video { display: none; }

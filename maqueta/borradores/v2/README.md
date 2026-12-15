@@ -3,6 +3,18 @@
 > **Borrador en curso.** Arrancó como copia exacta de la [v1](../../v1/) (tag git `maqueta-v1`). Acá se hacen los
 > cambios nuevos del rediseño del Home; la v1 no se toca. Ver [`maqueta/README.md`](../../README.md).
 
+## Qué cambió respecto de la v1
+
+| # | Cambio | Dónde |
+| --- | --- | --- |
+| 1 | **Búsqueda predictiva** en el buscador del hero: sugiere eventos próximos y lugares desde 2 letras (sin distinguir tildes ni mayúsculas), máximo 6 + «Ver todos los resultados» en la agenda, mensaje cuando no hay resultados. Combobox ARIA 1.2 (`aria-expanded`, `aria-activedescendant`, `role="listbox"`), con ↓/↑, Enter, Escape y Tab, y un `role="status"` que anuncia la cantidad. | `index.html`, `assets/home.js`, `assets/home.css` |
+| 2 | **Barra superior**: Agenda y Lugares van pegados al logo (con un separador fino) y la lupa + «Publicá tu evento» quedan agrupadas a la derecha. La página actual se marca con un punto terracota. Vale para todas las pantallas. | `assets/maqueta.js` (`QH.header`), `assets/estilos.css` |
+| 3 | Sin el atajo **«Gratis»** en el hero (quedan Hoy, Este finde y Este mes). El filtro sigue en la agenda. | `index.html` |
+| 4 | **Categorías con foto**: tarjetas verticales con imagen, ícono, nombre y cantidad de próximos eventos. Zoom y velo de color al pasar el mouse o con foco, y entrada escalonada al hacer scroll. Carrusel con scroll snap en el celular, 3 columnas en tablet y 6 en escritorio. Sin animaciones con `prefers-reduced-motion`. | `index.html`, `assets/home.css`, `assets/img/categorias/` |
+| 5 | **Hero**: el título, el buscador y los atajos van en un bloque angosto a la izquierda con un degradé suave de izquierda a derecha, así el video se ve limpio del centro a la derecha. En el celular el bloque queda abajo y el degradé sólo oscurece la mitad inferior. | `assets/home.css` |
+
+Capturas de antes (v1) y después (v2), en escritorio (1440 px) y celular (390 px): [`capturas/`](capturas/).
+
 Maqueta estática y navegable del front. Es la **referencia visual** para las etapas 3 a 6 del roadmap.
 No es código de producción: el front real se arma en Next.js con los componentes y los tokens de Tailwind.
 
@@ -41,7 +53,7 @@ porque las fuentes, los íconos y las fotos vienen de afuera.
 | --- | --- | --- |
 | Fraunces y Outfit | Google Fonts | — |
 | Íconos lucide (UMD) | unpkg.com/lucide | 0.469.0 |
-| Fotos de ejemplo | images.unsplash.com | — |
+| Fotos de ejemplo (eventos, lugares, hero) | images.unsplash.com | — |
 | Mapa (ficha de evento y lugar) | Embed de OpenStreetMap | — |
 
 ## Assets locales
@@ -49,3 +61,18 @@ porque las fuentes, los íconos y las fotos vienen de afuera.
 | Qué | Archivo | Notas |
 | --- | --- | --- |
 | Video de fondo del hero (Home) | `../../v1/assets/video/hero-ayacucho.mp4` | **Compartido con la v1** (no se duplica). Generado con IA (centro de Ayacucho). H.264 1280×720, ~20 s en loop ping-pong (ida y vuelta, sin costura), sin audio, ~6,9 MB. Se reproduce `muted`/`loop`/`playsinline`, con la foto del hero como `poster` y respaldo. Con `prefers-reduced-motion` no se reproduce y queda la foto. |
+| Fotos de las categorías (Home) | `assets/img/categorias/<slug>.webp` | 640×800, WebP calidad ~70, de 15 a 90 KB cada una (≈265 KB las seis). Descargadas de Unsplash y recortadas a 4:5. **Licencia [Unsplash](https://unsplash.com/license)**: uso libre, comercial incluido, sin atribución obligatoria (no se pueden vender sueltas ni armar un servicio de fotos con ellas). Fuentes abajo. |
+
+### Fuentes de las fotos de categorías
+
+Todas de Unsplash (licencia Unsplash). Son las mismas fotos que ya usaban los datos de ejemplo, ahora guardadas en el repo
+para no depender de enlaces externos en caliente.
+
+| Archivo | Foto original |
+| --- | --- |
+| `musica.webp` | `https://images.unsplash.com/photo-1501386761578-eac5c94b800a` |
+| `teatro.webp` | `https://images.unsplash.com/photo-1503095396549-807759245b35` |
+| `ferias.webp` | `https://images.unsplash.com/photo-1488459716781-31db52582fe9` |
+| `deportes.webp` | `https://images.unsplash.com/photo-1574629810360-7efbbe195018` |
+| `infantil.webp` | `https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9` |
+| `gastronomia.webp` | `https://images.unsplash.com/photo-1414235077428-338989a2e8c0` |
