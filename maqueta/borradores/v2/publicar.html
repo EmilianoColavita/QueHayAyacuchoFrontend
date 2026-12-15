@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publicá tu evento gratis · Que hay Ayacucho (maqueta)</title>
+  <meta name="description" content="Sumá tu evento a la agenda cultural de Ayacucho: shows, ferias, teatro, deportes y actividades para chicos. Es gratis y lo revisamos antes de publicarlo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <link rel="stylesheet" href="assets/publicar.css">
+</head>
+<body>
+  <div data-header></div>
+
+  <main id="contenido">
+    <!-- ═══════════ Formulario (estados: formulario, con errores, enviando) ═══════════ -->
+    <div id="bloque-form" data-estado="formulario|con errores|enviando">
+      <header class="pub-cabecera"><div class="contenedor">
+        <p class="pub-antetitulo"><i data-lucide="sparkles"></i>Agenda abierta a todos</p>
+        <h1>Publicá tu <em>evento</em></h1>
+        <p class="pub-bajada">Es gratis. Lo revisamos y, si está todo bien, lo publicamos en la agenda.</p>
+        <ol class="pub-como">
+          <li><span>1</span>Completás el formulario</li>
+          <li><span>2</span>Lo revisamos</li>
+          <li><span>3</span>Sale en la agenda</li>
+        </ol>
+      </div></header>
+
+      <div class="contenedor pub-layout">
+        <!-- POST /eventos/propuestas (etapa 4 del back, todavía no existe): multipart/form-data con la imagen.
+             Si el envío pasa por el servidor de Next, reenviar la IP real del cliente en X-Forwarded-For. -->
+        <form id="form-publicar" class="pub-form" novalidate>
+          <div id="resumen-errores" class="aviso aviso-error pub-resumen" role="alert" tabindex="-1" hidden></div>
+
+          <!-- 1. El evento -->
+          <fieldset class="paso">
+            <legend><span class="paso-num">1</span>El evento</legend>
+
+            <div class="campo" data-campo="titulo">
+              <label for="titulo">Título <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="titulo" name="titulo" type="text" maxlength="120" autocomplete="off" required placeholder="Ej.: Peña folklórica en La Estación" aria-describedby="titulo-error">
+              <p class="error" id="titulo-error" hidden></p>
+            </div>
+
+            <div class="campo" data-campo="categoria">
+              <label for="categoria">Categoría <span class="req" aria-hidden="true">*</span></label>
+              <select class="select" id="categoria" name="categoria" required aria-describedby="categoria-error">
+                <option value="">Elegí una categoría</option>
+              </select>
+              <p class="error" id="categoria-error" hidden></p>
+            </div>
+
+            <div class="campo" data-campo="descripcion">
+              <div class="campo-cabeza"><label for="descripcion">Descripción</label><span class="contador" id="descripcion-contador">0 / 1000</span></div>
+              <textarea class="textarea" id="descripcion" name="descripcion" maxlength="1000" placeholder="Contá de qué se trata, quiénes tocan o actúan, si hay que llevar algo…" aria-describedby="descripcion-contador descripcion-error"></textarea>
+              <p class="error" id="descripcion-error" hidden></p>
+            </div>
+
+            <div class="campo" data-campo="imagen">
+              <span class="etiqueta-campo" id="imagen-etiqueta">Imagen</span>
+              <label class="soltar" id="zona-soltar" for="imagen">
+                <input class="sr-only" id="imagen" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="imagen-etiqueta" aria-describedby="imagen-ayuda imagen-error">
+                <span class="soltar-vacio">
+                  <span class="soltar-icono"><i data-lucide="image-plus"></i></span>
+                  <span class="soltar-titulo"><strong>Subí una foto</strong> o arrastrala acá</span>
+                  <span class="ayuda" id="imagen-ayuda">JPG, PNG o WebP · hasta 5 MB · ideal 1200 × 630 px (horizontal)</span>
+                </span>
+                <span class="soltar-lleno" hidden>
+                  <img id="imagen-previa" alt="Vista previa de la imagen elegida">
+                  <span class="soltar-archivo"><i data-lucide="check-circle-2"></i><span id="imagen-nombre"></span></span>
+                </span>
+              </label>
+              <button type="button" class="btn-texto" id="quitar-imagen" hidden><i data-lucide="trash-2"></i>Quitar imagen</button>
+              <p class="error" id="imagen-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <!-- 2. Cuándo -->
+          <fieldset class="paso">
+            <legend><span class="paso-num">2</span>Cuándo</legend>
+
+            <div class="fila-2">
+              <div class="campo" data-campo="fechaInicio">
+                <label for="fechaInicio">Fecha de inicio <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="fechaInicio" name="fechaInicio" type="date" required aria-describedby="fechaInicio-error">
+                <p class="error" id="fechaInicio-error" hidden></p>
+              </div>
+              <div class="campo" data-campo="horaInicio">
+                <label for="horaInicio">Hora de inicio <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="horaInicio" name="horaInicio" type="time" required aria-describedby="horaInicio-error">
+                <p class="error" id="horaInicio-error" hidden></p>
+              </div>
+            </div>
+
+            <label class="check">
+              <input type="checkbox" id="horaAConfirmar" name="horaAConfirmar">
+              <span class="check-caja" aria-hidden="true"><i data-lucide="check"></i></span>
+              <span>Hora a confirmar <span class="ayuda">(todavía no sabés el horario)</span></span>
+            </label>
+
+            <div class="fila-2">
+              <div class="campo" data-campo="fechaFin">
+                <label for="fechaFin">Fecha de fin <span class="opcional">(opcional)</span></label>
+                <input class="input" id="fechaFin" name="fechaFin" type="date" aria-describedby="fechaFin-ayuda fechaFin-error">
+                <p class="ayuda" id="fechaFin-ayuda">Si dura varios días, poné el último.</p>
+                <p class="error" id="fechaFin-error" hidden></p>
+              </div>
+              <div class="campo" data-campo="horaFin">
+                <label for="horaFin">Hora de fin <span class="opcional">(opcional)</span></label>
+                <input class="input" id="horaFin" name="horaFin" type="time" aria-describedby="horaFin-error">
+                <p class="error" id="horaFin-error" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 3. Dónde -->
+          <fieldset class="paso">
+            <legend><span class="paso-num">3</span>Dónde</legend>
+            <!-- Google Places: en la etapa 4 este input se reemplaza por un autocompletado de Google Places
+                 (el back recibe el lugar elegido con sus datos de Places). Por ahora es texto libre. -->
+            <div class="campo" data-campo="lugar">
+              <label for="lugar">Lugar <span class="req" aria-hidden="true">*</span></label>
+              <div class="input-icono">
+                <i data-lucide="map-pin"></i>
+                <input class="input" id="lugar" name="lugar" type="text" maxlength="150" required placeholder="Ej.: Teatro Español, Alem 1050" aria-describedby="lugar-ayuda lugar-error">
+              </div>
+              <p class="ayuda" id="lugar-ayuda">Nombre y dirección. Más adelante vas a poder buscarlo en el mapa.</p>
+              <p class="error" id="lugar-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <!-- 4. Precio -->
+          <fieldset class="paso">
+            <legend><span class="paso-num">4</span>Precio</legend>
+
+            <label class="interruptor">
+              <input type="checkbox" id="gratis" name="gratis" role="switch">
+              <span class="interruptor-pista" aria-hidden="true"><span class="interruptor-bolita"></span></span>
+              <span class="interruptor-texto"><strong>Es gratis</strong><span class="ayuda">Entrada libre y gratuita</span></span>
+            </label>
+
+            <div class="fila-2">
+              <div class="campo" data-campo="precio">
+                <label for="precio">Precio de la entrada <span class="opcional">(opcional)</span></label>
+                <div class="input-icono input-prefijo">
+                  <span aria-hidden="true">$</span>
+                  <input class="input" id="precio" name="precio" type="text" inputmode="numeric" autocomplete="off" placeholder="5.000" aria-describedby="precio-ayuda precio-error">
+                </div>
+                <p class="ayuda" id="precio-ayuda">Si lo dejás vacío, aparece «Consultar».</p>
+                <p class="error" id="precio-error" hidden></p>
+              </div>
+              <div class="campo" data-campo="linkEntradas">
+                <label for="linkEntradas">Link de entradas <span class="opcional">(opcional)</span></label>
+                <input class="input" id="linkEntradas" name="linkEntradas" type="url" inputmode="url" placeholder="https://…" aria-describedby="linkEntradas-error">
+                <p class="error" id="linkEntradas-error" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 5. Contacto -->
+          <fieldset class="paso">
+            <legend><span class="paso-num">5</span>Contacto</legend>
+
+            <div class="fila-2">
+              <div class="campo" data-campo="organizador">
+                <label for="organizador">Organizador <span class="opcional">(opcional)</span></label>
+                <input class="input" id="organizador" name="organizador" type="text" maxlength="120" placeholder="Ej.: Centro de Jubilados" aria-describedby="organizador-error">
+                <p class="error" id="organizador-error" hidden></p>
+              </div>
+              <div class="campo" data-campo="instagram">
+                <label for="instagram">Instagram <span class="opcional">(opcional)</span></label>
+                <div class="input-icono input-prefijo">
+                  <span aria-hidden="true">@</span>
+                  <input class="input" id="instagram" name="instagram" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="tuusuario" aria-describedby="instagram-ayuda instagram-error">
+                </div>
+                <p class="ayuda" id="instagram-ayuda">Sólo el usuario. Si pegás el link, lo acomodamos.</p>
+                <p class="error" id="instagram-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="campo" data-campo="email">
+              <label for="email">Tu email <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="nombre@correo.com" aria-describedby="email-ayuda email-error">
+              <p class="ayuda" id="email-ayuda"><i data-lucide="lock"></i>Sólo lo usamos para avisarte cuando revisemos tu evento. No se publica.</p>
+              <p class="error" id="email-error" hidden></p>
+            </div>
+          </fieldset>
+
+          <!-- Vista previa colapsable (sólo mobile) -->
+          <details class="previa-mobile">
+            <summary><i data-lucide="eye"></i>Ver cómo va a quedar<i data-lucide="chevron-down" class="flecha"></i></summary>
+            <div class="previa-cuerpo" data-previa></div>
+          </details>
+
+          <div class="pub-enviar">
+            <button type="submit" class="btn btn-primario btn-enviar" id="btn-enviar">
+              <span class="txt-normal"><i data-lucide="send"></i>Enviar para revisión</span>
+              <span class="txt-enviando"><span class="spinner" aria-hidden="true"></span>Enviando…</span>
+            </button>
+            <p class="legal">Al publicar aceptás que revisemos y editemos la info antes de publicarla.</p>
+            <p class="sr-only" id="estado-envio" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <!-- Vista previa en vivo (desktop) -->
+        <aside class="previa-desktop" aria-labelledby="previa-titulo">
+          <div class="previa-pegajosa">
+            <p class="previa-rotulo" id="previa-titulo"><i data-lucide="eye"></i>Vista previa</p>
+            <div class="previa-cuerpo" data-previa></div>
+            <div class="aviso aviso-info previa-nota"><i data-lucide="hourglass"></i><span>Tu evento queda <strong>pendiente</strong> hasta que lo revisemos. Suele ser en el día.</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ═══════════ Enviado ═══════════ -->
+    <section class="contenedor pub-exito" data-estado="enviado" aria-labelledby="exito-titulo">
+      <div class="exito-tarjeta">
+        <span class="exito-icono"><i data-lucide="party-popper"></i></span>
+        <h1 id="exito-titulo" tabindex="-1">¡Gracias! <em>Recibimos tu evento</em></h1>
+        <p class="exito-texto">Lo vamos a revisar y te avisamos por email.</p>
+        <div class="exito-pasos">
+          <p><i data-lucide="check-circle-2"></i><span><strong>Recibido.</strong> Tu propuesta quedó pendiente de revisión.</span></p>
+          <p><i data-lucide="mail"></i><span><strong>Te escribimos</strong> cuando esté publicada o si hay que corregir algo.</span></p>
+        </div>
+        <div class="exito-acciones">
+          <button type="button" class="btn btn-bosque" id="publicar-otro"><i data-lucide="plus"></i>Publicar otro</button>
+          <a class="btn btn-borde" href="agenda.html">Ver la agenda <i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-footer></div>
+  <div data-selector-estados="formulario,con errores,enviando,enviado"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+  (function () {
+    const { categorias } = QH_DATOS;
+    const $ = (id) => document.getElementById(id);
+    const form = $("form-publicar");
+    const MAX_BYTES = 5 * 1024 * 1024;
+    const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+    const ROTULOS = { titulo: "Título", categoria: "Categoría", descripcion: "Descripción", imagen: "Imagen", fechaInicio: "Fecha de inicio",
+      horaInicio: "Hora de inicio", fechaFin: "Fecha de fin", horaFin: "Hora de fin", lugar: "Lugar", precio: "Precio", linkEntradas: "Link de entradas",
+      organizador: "Organizador", instagram: "Instagram", email: "Email" };
+    let imagenUrl = null;
+
+    // ── Categorías ──
+    $("categoria").insertAdjacentHTML("beforeend", categorias.map((c) => `<option value="${c.slug}">${QH.esc(c.nombre)}</option>`).join(""));
+
+    // ── Helpers ──
+    const hoyISO = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+    $("fechaInicio").min = hoyISO();
+    const aFecha = (dia, hora) => (dia ? new Date(`${dia}T${hora || "00:00"}:00-03:00`) : null);
+    /** Acepta «@usuario», «instagram.com/usuario/» o la URL completa y devuelve sólo el usuario. */
+    /** Precio en pesos enteros: acepta «5000» o «5.000» (punto de miles). Devuelve el número, o un mensaje de error. */
+    const leerPrecio = (v) => {
+      const t = v.replace(/[\s$]/g, "");
+      if (/,/.test(t) || /^\d+\.\d{1,2}$/.test(t)) return { error: "Poné el precio en pesos enteros, sin centavos (ej.: 5.000)." };
+      if (!/^\d+$|^\d{1,3}(\.\d{3})+$/.test(t)) return { error: "Poné el precio sólo con números (ej.: 5.000)." };
+      const n = Number(t.replace(/\./g, ""));
+      return n > 0 ? { valor: n } : { error: "El precio tiene que ser mayor a cero. Si es sin cargo, marcá «Es gratis»." };
+    };
+    const normalizarInstagram = (v) => v.trim()
+      .replace(/^https?:\/\//i, "").replace(/^(www\.)?instagram\.com\//i, "")
+      .replace(/^@+/, "").split(/[/?#]/)[0].trim();
+
+    // ── Armar el evento con lo cargado (misma forma que EventoResumen) ──
+    function eventoActual() {
+      const v = (id) => $(id).value.trim();
+      const aConfirmar = $("horaAConfirmar").checked;
+      const cat = categorias.find((c) => c.slug === v("categoria"));
+      let inicio = aFecha(v("fechaInicio"), aConfirmar ? "00:00" : v("horaInicio"));
+      let fin = null;
+      if (aConfirmar && inicio) fin = aFecha(v("fechaInicio"), "23:59");
+      else if (inicio && (v("fechaFin") || v("horaFin"))) {
+        fin = aFecha(v("fechaFin") || v("fechaInicio"), v("horaFin") || "23:59");
+        if (!v("fechaFin") && fin <= inicio) fin = new Date(fin.getTime() + 864e5); // cruza medianoche
+      }
+      const precio = $("gratis").checked || v("precio") === "" ? null : leerPrecio(v("precio")).valor ?? null; // inválido → «Consultar»
+      return {
+        slug: "vista-previa", titulo: v("titulo"), categoria: cat || null, descripcion: v("descripcion") || null,
+        fechaInicio: inicio, fechaFin: fin, horaAConfirmar: aConfirmar,
+        lugar: v("lugar") ? { nombre: v("lugar") } : null,
+        gratis: $("gratis").checked, precio, linkEntradas: v("linkEntradas") || null,
+        organizador: v("organizador") ? { nombre: v("organizador"), instagram: normalizarInstagram(v("instagram")) || null } : null,
+        imagenUrl, destacado: false,
+      };
+    }
+
+    // ── Vista previa en vivo ──
+    function pintarPrevia() {
+      const e = eventoActual();
+      const datos = { ...e, titulo: e.titulo || "El nombre de tu evento", fechaInicio: e.fechaInicio || new Date() };
+      const ficha = `
+        <dl class="previa-ficha">
+          <div><dt><i data-lucide="calendar"></i><span class="sr-only">Cuándo</span></dt><dd>${e.fechaInicio ? QH.esc(QH.rangoEvento(e)) : '<span class="vacio-dato">Elegí la fecha</span>'}</dd></div>
+          <div><dt><i data-lucide="tag"></i><span class="sr-only">Categoría</span></dt><dd>${e.categoria ? QH.esc(e.categoria.nombre) : '<span class="vacio-dato">Sin categoría</span>'}</dd></div>
+          ${e.organizador ? `<div><dt><i data-lucide="users"></i><span class="sr-only">Organiza</span></dt><dd>${QH.esc(e.organizador.nombre)}</dd></div>` : ""}
+        </dl>`;
+      document.querySelectorAll("[data-previa]").forEach((cont) => {
+        cont.innerHTML = QH.tarjetaPoster(datos) + ficha;
+        const a = cont.querySelector(".tarjeta-poster");
+        a.removeAttribute("href"); // no navega; el bloque ya se rotula con su título «Vista previa»
+        if (!e.fechaInicio) cont.querySelector(".badge-fecha").outerHTML = `<span class="badge-fecha badge-vacio"><span class="sr-only">Sin fecha</span><span class="dia-semana" aria-hidden="true">Día</span><span class="numero" aria-hidden="true">–</span><span class="mes" aria-hidden="true">Mes</span></span>`;
+        if (!e.titulo) a.querySelector("h3").classList.add("titulo-vacio");
+      });
+      QH.iconos();
+    }
+
+    // ── Contador de la descripción ──
+    const contar = () => { const n = $("descripcion").value.length; const c = $("descripcion-contador"); c.textContent = `${n} / 1000`; c.classList.toggle("cerca", n > 900); };
+
+    // ── Hora a confirmar / Gratis ──
+    function sincronizarBloqueos() {
+      const ac = $("horaAConfirmar").checked;
+      ["horaInicio", "horaFin"].forEach((id) => { $(id).disabled = ac; if (ac) { $(id).value = ""; limpiarError(id); } });
+      const gr = $("gratis").checked;
+      $("precio").disabled = gr; if (gr) { $("precio").value = ""; limpiarError("precio"); }
+    }
+
+    // ── Imagen: elegir, arrastrar, validar y previsualizar ──
+    const zona = $("zona-soltar");
+    function usarArchivo(f) {
+      limpiarError("imagen");
+      if (!f) return;
+      if (!TIPOS.includes(f.type)) return quitarImagen(), mostrarError("imagen", "El archivo tiene que ser una imagen JPG, PNG o WebP.");
+      if (f.size > MAX_BYTES) return quitarImagen(), mostrarError("imagen", `La imagen pesa ${(f.size / 1048576).toFixed(1).replace(".", ",")} MB. El máximo es 5 MB.`);
+      if (imagenUrl) URL.revokeObjectURL(imagenUrl);
+      imagenUrl = URL.createObjectURL(f);
+      $("imagen-previa").src = imagenUrl;
+      $("imagen-nombre").textContent = `${f.name} · ${Math.max(1, Math.round(f.size / 1024))} KB`;
+      zona.querySelector(".soltar-vacio").hidden = true; zona.querySelector(".soltar-lleno").hidden = false;
+      zona.classList.add("con-imagen"); $("quitar-imagen").hidden = false;
+      pintarPrevia();
+    }
+    function quitarImagen() {
+      if (imagenUrl) URL.revokeObjectURL(imagenUrl);
+      imagenUrl = null; $("imagen").value = ""; $("imagen-previa").removeAttribute("src");
+      zona.querySelector(".soltar-vacio").hidden = false; zona.querySelector(".soltar-lleno").hidden = true;
+      zona.classList.remove("con-imagen"); $("quitar-imagen").hidden = true;
+      pintarPrevia();
+    }
+    $("imagen").addEventListener("change", (ev) => usarArchivo(ev.target.files[0]));
+    $("quitar-imagen").addEventListener("click", () => { quitarImagen(); $("imagen").focus(); });
+    ["dragenter", "dragover"].forEach((t) => zona.addEventListener(t, (ev) => { ev.preventDefault(); zona.classList.add("arrastrando"); }));
+    ["dragleave", "dragend", "drop"].forEach((t) => zona.addEventListener(t, () => zona.classList.remove("arrastrando")));
+    zona.addEventListener("drop", (ev) => { ev.preventDefault(); usarArchivo(ev.dataTransfer.files[0]); });
+
+    // ── Errores por campo ──
+    function mostrarError(id, msj) {
+      const campo = form.querySelector(`[data-campo="${id}"]`), p = $(`${id}-error`);
+      campo.classList.add("con-error"); $(id).setAttribute("aria-invalid", "true");
+      p.innerHTML = `<i data-lucide="alert-circle"></i>${QH.esc(msj)}`; p.hidden = false;
+    }
+    function limpiarError(id) {
+      const campo = form.querySelector(`[data-campo="${id}"]`); if (!campo) return;
+      campo.classList.remove("con-error"); $(id).removeAttribute("aria-invalid");
+      const p = $(`${id}-error`); p.hidden = true; p.textContent = "";
+    }
+
+    /** Valida y devuelve { campo: mensaje }, con la forma de `errores` del ProblemDetail del back. */
+    function validar() {
+      const v = (id) => $(id).value.trim();
+      const err = {};
+      const t = v("titulo");
+      if (!t) err.titulo = "Poné un título para tu evento.";
+      else if (t.length < 5) err.titulo = "El título es muy corto: usá al menos 5 letras.";
+      if (!v("categoria")) err.categoria = "Elegí una categoría.";
+      if (v("descripcion").length > 1000) err.descripcion = "La descripción puede tener hasta 1000 caracteres.";
+
+      const ac = $("horaAConfirmar").checked;
+      if (!v("fechaInicio")) err.fechaInicio = "Elegí la fecha del evento.";
+      else if (v("fechaInicio") < hoyISO()) err.fechaInicio = "La fecha no puede ser anterior a hoy.";
+      if (!ac && !v("horaInicio")) err.horaInicio = "Poné la hora o marcá «Hora a confirmar».";
+      if (v("fechaFin") && v("fechaInicio") && v("fechaFin") < v("fechaInicio")) err.fechaFin = "La fecha de fin tiene que ser igual o posterior al inicio.";
+      else if (!ac && v("fechaFin") && v("fechaFin") === v("fechaInicio") && v("horaFin") && v("horaInicio") && v("horaFin") <= v("horaInicio"))
+        err.horaFin = "La hora de fin tiene que ser posterior a la de inicio.";
+
+      if (!v("lugar")) err.lugar = "Contanos dónde es. Si todavía no lo sabés, poné «A confirmar».";
+
+      if (!$("gratis").checked && v("precio") !== "") {
+        const p = leerPrecio(v("precio"));
+        if (p.error) err.precio = p.error;
+      }
+      if (v("linkEntradas") && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(v("linkEntradas"))) err.linkEntradas = "El link tiene que empezar con https:// (ej.: https://entradas.com/mi-evento).";
+
+      const ig = normalizarInstagram(v("instagram"));
+      if (ig && !/^[a-zA-Z0-9._]{1,30}$/.test(ig)) err.instagram = "El usuario de Instagram sólo puede tener letras, números, puntos y guiones bajos.";
+
+      if (!v("email")) err.email = "Dejanos un email para avisarte cuando lo revisemos.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) err.email = "Revisá el email: parece que le falta algo (ej.: nombre@correo.com).";
+      return err;
+    }
+
+    function pintarErrores(err, enfocar) {
+      Object.keys(ROTULOS).forEach(limpiarError);
+      const res = $("resumen-errores"), ids = Object.keys(err);
+      if (!ids.length) { res.hidden = true; return; }
+      ids.forEach((id) => mostrarError(id, err[id]));
+      res.innerHTML = `<i data-lucide="alert-triangle"></i><div>
+        <p class="resumen-titulo">Hay ${ids.length === 1 ? "un dato" : ids.length + " datos"} para corregir</p>
+        <p>Revisá ${ids.length === 1 ? "el campo marcado" : "los campos marcados"} antes de enviar:</p>
+        <ul>${ids.map((id) => `<li><a href="#${id}" data-ir-campo="${id}">${ROTULOS[id]}</a>: ${QH.esc(err[id])}</li>`).join("")}</ul></div>`;
+      res.hidden = false;
+      QH.iconos();
+      if (enfocar) $(ids[0]).focus();
+    }
+    $("resumen-errores").addEventListener("click", (ev) => {
+      const a = ev.target.closest("[data-ir-campo]"); if (!a) return;
+      ev.preventDefault(); $(a.dataset.irCampo).focus();
+    });
+
+    // Al corregir un campo con error, se revalida sólo ese campo.
+    form.addEventListener("input", (ev) => {
+      const id = ev.target.id;
+      if (id === "descripcion") contar();
+      if (id === "horaAConfirmar" || id === "gratis") sincronizarBloqueos();
+      if (form.querySelector(`[data-campo="${id}"].con-error`)) { const e = validar(); e[id] ? mostrarError(id, e[id]) : limpiarError(id); QH.iconos(); }
+      pintarPrevia();
+    });
+    form.addEventListener("change", (ev) => { if (ev.target.id === "horaAConfirmar" || ev.target.id === "gratis") { sincronizarBloqueos(); pintarPrevia(); } });
+    $("instagram").addEventListener("blur", (ev) => { ev.target.value = normalizarInstagram(ev.target.value); });
+
+    // ── Estados ──
+    const ir = (est) => { const b = document.querySelector(`.maqueta-estados [data-ir="${est}"]`); if (b) b.click(); };
+    function ponerEnviando(si) {
+      form.classList.toggle("enviando", si);
+      $("btn-enviar").disabled = si; $("btn-enviar").setAttribute("aria-busy", String(si));
+      $("estado-envio").textContent = si ? "Enviando tu evento…" : "";
+    }
+    function vaciar() {
+      form.reset(); quitarImagen(); sincronizarBloqueos(); contar(); pintarErrores({}); pintarPrevia();
+    }
+    /** Ejemplo para el estado «con errores»: datos a medio cargar, como los devolvería un 400 del back. */
+    function precargarErrores() {
+      vaciar();
+      $("titulo").value = "Peña"; $("categoria").value = "musica";
+      $("descripcion").value = "Guitarreada abierta con empanadas y vino. Traé tu instrumento."; contar();
+      $("horaInicio").value = "21:00";
+      $("precio").value = "0";
+      $("instagram").value = normalizarInstagram("https://www.instagram.com/pena.ejemplo/"); // queda «pena.ejemplo»
+      $("email").value = "nombre@correo";
+      pintarErrores(validar(), false); pintarPrevia();
+    }
+    function aplicarEstado(est) {
+      ponerEnviando(est === "enviando");
+      if (est === "formulario") pintarErrores({});
+      if (est === "con errores") precargarErrores();
+      if (est === "enviado") { window.scrollTo(0, 0); $("exito-titulo").focus({ preventScroll: true }); }
+    }
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      $("instagram").value = normalizarInstagram($("instagram").value);
+      const err = validar();
+      pintarErrores(err, true);
+      if (Object.keys(err).length) { $("resumen-errores").scrollIntoView({ block: "start" }); $(Object.keys(err)[0]).focus({ preventScroll: true }); return; }
+      ir("enviando");
+      // Simulación: el back todavía no tiene POST /eventos/propuestas.
+      setTimeout(() => { ir("enviado"); }, 1500);
+    });
+    $("publicar-otro").addEventListener("click", () => { vaciar(); ir("formulario"); $("titulo").focus(); });
+
+    // ── Arranque ──
+    contar(); sincronizarBloqueos(); pintarPrevia();
+    QH.iniciar("");
+    document.querySelector(".maqueta-estados")?.addEventListener("click", (ev) => { const b = ev.target.closest("button[data-ir]"); if (b) aplicarEstado(b.dataset.ir); });
+    const inicial = QH.param("estado"); if (inicial && inicial !== "formulario") aplicarEstado(inicial);
+  })();
+  </script>
+</body>
+</html>
