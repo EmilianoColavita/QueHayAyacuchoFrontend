@@ -48,17 +48,24 @@
       <div class="contenedor hero-contenido">
         <p class="hero-antetitulo">Agenda cultural de Ayacucho</p>
         <h1 id="hero-titulo">¿Qué hacemos en <em>Ayacucho</em>?</h1>
-        <form class="buscador" action="agenda.html" method="get" role="search">
+        <!-- Búsqueda predictiva: combobox ARIA 1.2 (input + listbox). Sin JS, el form manda a la agenda con ?q=. -->
+        <form class="buscador" action="agenda.html" method="get" role="search" id="buscador">
           <label for="buscar-q" class="sr-only">Buscar eventos o lugares</label>
           <i data-lucide="search" class="buscador-icono"></i>
-          <input id="buscar-q" name="q" type="search" placeholder="Buscar eventos, lugares…" autocomplete="off">
+          <input id="buscar-q" name="q" type="search" placeholder="Buscar eventos, lugares…" autocomplete="off" enterkeyhint="search"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias" aria-describedby="buscar-ayuda">
           <button type="submit" class="btn btn-primario buscador-boton" aria-label="Buscar"><i data-lucide="arrow-right"></i><span class="buscador-texto">Buscar</span></button>
+          <span id="buscar-ayuda" class="sr-only">Escribí al menos 2 letras para ver sugerencias. Usá las flechas para recorrerlas y Enter para abrir una.</span>
+          <div class="sugerencias" id="sugerencias-panel" hidden>
+            <ul class="sugerencias-lista" id="sugerencias" role="listbox" aria-label="Sugerencias"></ul>
+            <p class="sugerencias-vacio" id="sugerencias-vacio" hidden></p>
+          </div>
+          <p class="sr-only" id="sugerencias-estado" role="status" aria-live="polite"></p>
         </form>
         <nav class="chips hero-chips" aria-label="Atajos de la agenda">
           <a class="chip" href="agenda.html?cuando=hoy">Hoy</a>
           <a class="chip" href="agenda.html?cuando=finde">Este finde</a>
           <a class="chip" href="agenda.html?cuando=mes">Este mes</a>
-          <a class="chip" href="agenda.html?gratis=true">Gratis</a>
         </nav>
       </div>
     </section>
@@ -66,7 +73,9 @@
     <!-- 3. Categorías -->
     <section class="seccion categorias-seccion" aria-labelledby="cat-titulo">
       <div class="contenedor">
-        <h2 id="cat-titulo" class="sr-only">Categorías</h2>
+        <div class="titulo-seccion">
+          <h2 id="cat-titulo">Explorá por <em>categoría</em></h2><span class="linea"></span>
+        </div>
         <ul class="categorias" id="categorias"></ul>
       </div>
     </section>
@@ -131,6 +140,7 @@
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <script src="assets/datos.js"></script>
   <script src="assets/maqueta.js"></script>
+  <script src="assets/home.js"></script>
   <script>
     (function () {
       const { categorias, lugares, proximos, finde } = QH_DATOS;
@@ -145,11 +155,17 @@
         ? dia(e.fechaInicio) <= hasta && e.fechaFin >= desde
         : dia(e.fechaInicio) >= desde && dia(e.fechaInicio) <= hasta;
 
-      // 3. Categorías (alternan bosque y terracota)
+      // 3. Categorías: tarjetas con foto (local, assets/img/categorias/) y cantidad de próximos eventos.
+      const porCategoria = (slug) => proximos.filter((e) => e.categoria.slug === slug).length;
+      const textoCantidad = (n) => n === 0 ? "Pronto, más planes" : n === 1 ? "1 próximo evento" : `${n} próximos eventos`;
       $("categorias").innerHTML = categorias.map((c, i) => `
-        <li><a class="categoria ${i % 2 ? "terracota" : "bosque"}" href="agenda.html?categoria=${encodeURIComponent(c.slug)}">
-          <span class="circulo"><i data-lucide="${c.icono}"></i></span>
-          <span class="nombre">${QH.esc(c.nombre)}</span></a></li>`).join("");
+        <li style="--i:${i}"><a class="categoria ${i % 2 ? "terracota" : "bosque"}" href="agenda.html?categoria=${encodeURIComponent(c.slug)}">
+          <img class="categoria-foto" src="assets/img/categorias/${c.slug}.webp" alt="" width="640" height="800" loading="lazy" decoding="async">
+          <span class="categoria-icono"><i data-lucide="${c.icono}"></i></span>
+          <span class="categoria-texto">
+            <span class="nombre">${QH.esc(c.nombre)}</span>
+            <span class="cantidad">${textoCantidad(porCategoria(c.slug))}<i data-lucide="arrow-right"></i></span>
+          </span></a></li>`).join("");
 
       // 4. Este finde (viernes a domingo)
       const delFinde = proximos.filter((e) => enRango(e, finde.vie, finDomingo));
