@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qué hacer en Ayacucho hoy, este finde y este mes · Que hay Ayacucho</title>
+  <meta name="description" content="Qué hacer en Ayacucho hoy, este finde y este mes: shows, teatro, ferias, deportes, actividades para chicos y gastronomía. La agenda cultural de la ciudad, en un solo lugar.">
+  <meta property="og:title" content="Qué hacer en Ayacucho hoy, este finde y este mes">
+  <meta property="og:description" content="La agenda cultural de Ayacucho: eventos, shows, ferias y más.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <link rel="stylesheet" href="assets/home.css">
+</head>
+<body class="home">
+  <div data-header></div>
+
+  <main id="contenido">
+    <!-- 2. Hero -->
+    <section class="hero" aria-labelledby="hero-titulo">
+      <!-- Fondo decorativo: la foto queda debajo como respaldo (si el video no carga o con movimiento reducido). -->
+      <img class="hero-foto" src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=75"
+        alt="" aria-hidden="true" fetchpriority="high">
+      <video class="hero-video" id="hero-video" autoplay muted loop playsinline disablepictureinpicture preload="auto"
+        poster="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=75"
+        aria-hidden="true" tabindex="-1">
+        <source src="../../v1/assets/video/hero-ayacucho.mp4" type="video/mp4">
+      </video>
+      <script>
+        // Antes de que arranque: con movimiento reducido el video no se reproduce (queda la foto).
+        (function () {
+          const v = document.getElementById("hero-video");
+          const reducido = matchMedia("(prefers-reduced-motion: reduce)");
+          const aplicar = () => {
+            if (reducido.matches) { v.removeAttribute("autoplay"); v.pause(); }
+            else { v.play().catch(() => {}); }
+          };
+          const fallo = () => v.classList.add("hero-video-fallo");
+          v.querySelector("source").addEventListener("error", fallo);
+          v.addEventListener("error", fallo);
+          aplicar();
+          reducido.addEventListener("change", aplicar);
+        })();
+      </script>
+      <div class="contenedor hero-contenido">
+        <p class="hero-antetitulo">Agenda cultural de Ayacucho</p>
+        <h1 id="hero-titulo">¿Qué hacemos en <em>Ayacucho</em>?</h1>
+        <form class="buscador" action="agenda.html" method="get" role="search">
+          <label for="buscar-q" class="sr-only">Buscar eventos o lugares</label>
+          <i data-lucide="search" class="buscador-icono"></i>
+          <input id="buscar-q" name="q" type="search" placeholder="Buscar eventos, lugares…" autocomplete="off">
+          <button type="submit" class="btn btn-primario buscador-boton" aria-label="Buscar"><i data-lucide="arrow-right"></i><span class="buscador-texto">Buscar</span></button>
+        </form>
+        <nav class="chips hero-chips" aria-label="Atajos de la agenda">
+          <a class="chip" href="agenda.html?cuando=hoy">Hoy</a>
+          <a class="chip" href="agenda.html?cuando=finde">Este finde</a>
+          <a class="chip" href="agenda.html?cuando=mes">Este mes</a>
+          <a class="chip" href="agenda.html?gratis=true">Gratis</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 3. Categorías -->
+    <section class="seccion categorias-seccion" aria-labelledby="cat-titulo">
+      <div class="contenedor">
+        <h2 id="cat-titulo" class="sr-only">Categorías</h2>
+        <ul class="categorias" id="categorias"></ul>
+      </div>
+    </section>
+
+    <!-- 4. Este finde -->
+    <section class="seccion finde-seccion" aria-labelledby="finde-titulo">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2 id="finde-titulo">Este <em>finde</em></h2><span class="linea"></span>
+          <a class="ver-mas" href="agenda.html?cuando=finde">Ver más <i data-lucide="arrow-right"></i></a>
+        </div>
+        <p class="bajada" id="finde-rango"></p>
+        <div class="carrusel finde" id="finde"></div>
+      </div>
+    </section>
+
+    <!-- 5. Banner del evento destacado (a todo el ancho) -->
+    <section class="banner-destacado" id="banner" aria-label="Evento destacado"></section>
+
+    <!-- 6. Lugares -->
+    <section class="seccion" aria-labelledby="lugares-titulo">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2 id="lugares-titulo">Lugares</h2><span class="linea"></span>
+          <a class="ver-mas" href="lugares.html">Ver más <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="lugares" id="lugares"></div>
+      </div>
+    </section>
+
+    <!-- 7. Próximamente en la agenda (reemplaza a «Noticias») -->
+    <section class="seccion proximamente" aria-labelledby="prox-titulo">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2 id="prox-titulo">Próximamente <em>en la agenda</em></h2><span class="linea"></span>
+          <a class="ver-mas" href="agenda.html">Ver agenda completa <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="grilla grilla-3" id="proximamente"></div>
+      </div>
+    </section>
+
+    <!-- 8. Barra naranja -->
+    <section class="contenedor barra-seccion" aria-label="Sumate">
+      <div class="barra-whatsapp">
+        <div class="parte">
+          <span id="wa-icono"></span>
+          <span>Recibí la agenda del finde por WhatsApp</span>
+        </div>
+        <span class="separador" aria-hidden="true"></span>
+        <a class="btn btn-sumate" href="#" id="wa-sumate"><span class="wa-chico" id="wa-icono-boton"></span>Sumate</a>
+        <span class="separador" aria-hidden="true"></span>
+        <div class="parte">
+          <span>¿Organizás un evento? <a class="subrayado" href="publicar.html">Publicalo gratis</a></span>
+          <i data-lucide="chevron-right"></i>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+    (function () {
+      const { categorias, lugares, proximos, finde } = QH_DATOS;
+      const $ = (id) => document.getElementById(id);
+      const dia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+      const masDe24h = (e) => e.fechaFin && (e.fechaFin - e.fechaInicio) / 36e5 > 24;
+      const finDomingo = new Date(finde.dom); finDomingo.setHours(23, 59, 59, 999);
+
+      // Mismo criterio que el backend: hasta 24 h cuenta por el día en que empieza;
+      // más de 24 h, por todos los días que abarca.
+      const enRango = (e, desde, hasta) => masDe24h(e)
+        ? dia(e.fechaInicio) <= hasta && e.fechaFin >= desde
+        : dia(e.fechaInicio) >= desde && dia(e.fechaInicio) <= hasta;
+
+      // 3. Categorías (alternan bosque y terracota)
+      $("categorias").innerHTML = categorias.map((c, i) => `
+        <li><a class="categoria ${i % 2 ? "terracota" : "bosque"}" href="agenda.html?categoria=${encodeURIComponent(c.slug)}">
+          <span class="circulo"><i data-lucide="${c.icono}"></i></span>
+          <span class="nombre">${QH.esc(c.nombre)}</span></a></li>`).join("");
+
+      // 4. Este finde (viernes a domingo)
+      const delFinde = proximos.filter((e) => enRango(e, finde.vie, finDomingo));
+      $("finde-rango").textContent = `Del ${QH.fechaLarga(finde.vie).toLowerCase()} al ${QH.fechaLarga(finde.dom).toLowerCase()}`;
+      $("finde").innerHTML = delFinde.length
+        ? delFinde.map(QH.tarjetaPoster).join("")
+        : `<div class="vacio"><i data-lucide="calendar-x"></i><h3>Todavía no hay planes para el finde</h3><p>Mirá lo que viene en la agenda.</p></div>`;
+
+      // 5. Banner: el próximo destacado de varios días (o, si no hay, el próximo destacado)
+      const destacado = proximos.find((e) => e.destacado && masDe24h(e)) || proximos.find((e) => e.destacado);
+      if (destacado) {
+        const anio = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric" }).format(destacado.fechaInicio);
+        $("banner").innerHTML = `
+          ${destacado.imagenUrl ? `<img class="banner-foto" src="${destacado.imagenUrl}" alt="${QH.esc(destacado.titulo)}" loading="lazy">` : `<div class="banner-foto placeholder" aria-hidden="true"></div>`}
+          <div class="contenedor banner-contenido">
+            ${QH.etiquetaDestacado()}
+            <h2 class="banner-titulo">${QH.esc(destacado.titulo)}<span class="banner-linea">Ayacucho ${anio}</span></h2>
+            <ul class="banner-datos">
+              <li><i data-lucide="calendar-days"></i>${QH.esc(QH.rangoEvento(destacado))}</li>
+              <li><i data-lucide="map-pin"></i>${QH.esc(QH.nombreLugar(destacado))}</li>
+              <li><i data-lucide="ticket"></i>${QH.precio(destacado)}</li>
+            </ul>
+            <a class="btn btn-primario banner-boton" href="${QH.urlEvento(destacado)}">Ver más <span class="sr-only">sobre ${QH.esc(destacado.titulo)}</span><i data-lucide="arrow-right"></i></a>
+          </div>`;
+      } else {
+        $("banner").remove();
+      }
+
+      // 6. Lugares (los 4 con más próximos eventos)
+      const lugaresHome = [...lugares].sort((a, b) => b.cantidadProximosEventos - a.cantidadProximosEventos).slice(0, 4);
+      const cantidad = (n) => n === 0 ? "Sin próximos eventos" : n === 1 ? "1 próximo evento" : `${n} próximos eventos`;
+      $("lugares").innerHTML = lugaresHome.map((l) => `
+        <a class="tarjeta tarjeta-lugar" href="${QH.urlLugar(l)}">
+          <div class="foto">${QH.imagen(l.imagenUrl, l.nombre)}</div>
+          <div class="cuerpo"><h3>${QH.esc(l.nombre)}</h3>
+            <p class="meta"><i data-lucide="calendar"></i>${cantidad(l.cantidadProximosEventos)}</p></div>
+        </a>`).join("");
+
+      // 7. Próximamente: lo que viene después del finde (sin repetir el destacado del banner)
+      const despues = proximos.filter((e) => dia(e.fechaInicio) > finDomingo && e !== destacado).slice(0, 6);
+      $("proximamente").innerHTML = despues.map(QH.tarjetaEvento).join("");
+
+      // 8. Barra naranja: ícono de WhatsApp de la base
+      $("wa-icono").outerHTML = QH.iconoWhatsapp;
+      $("wa-icono-boton").innerHTML = QH.iconoWhatsapp;
+
+      QH.iniciar("");
+
+      // Aparición al hacer scroll de las secciones que siguen al hero (sin animar con movimiento reducido).
+      const secciones = document.querySelectorAll("#contenido > section:not(.hero)");
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("con-revelado");
+        const obs = new IntersectionObserver((entradas) => {
+          entradas.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add("revelado"); obs.unobserve(en.target); }
+          });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+        secciones.forEach((s) => { s.classList.add("revela"); obs.observe(s); });
+      }
+    })();
+  </script>
+</body>
+</html>

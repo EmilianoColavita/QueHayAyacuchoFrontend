@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda · Qué hacer en Ayacucho hoy, este finde y este mes · Que hay Ayacucho (maqueta)</title>
+  <meta name="description" content="Todos los eventos de Ayacucho en un solo lugar: música, teatro, ferias, deportes, actividades para chicos y gastronomía. Filtrá por hoy, este finde, este mes o sólo gratis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <link rel="stylesheet" href="assets/agenda.css">
+</head>
+<body>
+  <div data-header></div>
+
+  <main id="contenido">
+    <!-- Encabezado con buscador -->
+    <section class="agenda-cabecera">
+      <div class="contenedor">
+        <p class="agenda-kicker"><i data-lucide="calendar-days"></i>Qué hay para hacer</p>
+        <h1>Agenda de <em>Ayacucho</em></h1>
+        <p class="agenda-bajada">Shows, ferias, teatro, deportes y salidas en familia. Elegí cuándo, filtrá por lo que te gusta y armá el plan.</p>
+        <form class="agenda-buscador" role="search" id="form-buscar">
+          <label for="buscar" class="sr-only">Buscar eventos</label>
+          <i data-lucide="search"></i>
+          <input id="buscar" name="q" type="search" placeholder="Buscá un evento o un lugar" autocomplete="off" enterkeyhint="search">
+        </form>
+      </div>
+    </section>
+
+    <!-- Filtros: fila con scroll horizontal y sticky en mobile -->
+    <div class="agenda-filtros" aria-label="Filtros de la agenda" role="region">
+      <div class="contenedor">
+        <div class="filtros-fila" id="filtros">
+          <div class="filtros-grupo" role="group" aria-label="Cuándo" id="filtro-cuando"></div>
+          <span class="filtros-sep" aria-hidden="true"></span>
+          <div class="filtros-grupo" role="group" aria-label="Categoría" id="filtro-categoria"></div>
+          <span class="filtros-sep" aria-hidden="true"></span>
+          <button type="button" class="chip chip-switch" role="switch" aria-checked="false" id="filtro-gratis">
+            <span class="switch" aria-hidden="true"></span>Sólo gratis
+          </button>
+          <button type="button" class="btn-limpiar" id="limpiar" hidden><i data-lucide="x"></i>Limpiar filtros</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="seccion agenda-resultados">
+      <div class="contenedor">
+        <!-- Con resultados (lista real, filtrada con los datos de ejemplo) -->
+        <div data-estado="con resultados">
+          <p class="agenda-cantidad" id="cantidad" aria-live="polite"></p>
+          <div id="lista"></div>
+          <div class="agenda-mas" id="mas" hidden>
+            <button type="button" class="btn btn-borde" id="ver-mas">Ver más eventos <i data-lucide="chevron-down"></i></button>
+          </div>
+        </div>
+
+        <!-- Vacío -->
+        <div data-estado="vacío" id="bloque-vacio"></div>
+
+        <!-- Cargando -->
+        <div data-estado="cargando" aria-busy="true" aria-label="Cargando eventos">
+          <div class="esqueleto agenda-esq-cantidad"></div>
+          <div class="esqueleto agenda-esq-dia"></div>
+          <div class="grilla grilla-3" id="esqueletos"></div>
+        </div>
+
+        <!-- Error (ProblemDetail del backend, con el detail en español) -->
+        <div data-estado="error">
+          <div class="aviso aviso-error agenda-error" role="alert">
+            <i data-lucide="circle-alert"></i>
+            <div>
+              <p class="agenda-error-titulo">No pudimos cargar la agenda</p>
+              <p>Hubo un problema al conectar con el servidor. Probá de nuevo en unos minutos.</p>
+              <button type="button" class="btn btn-bosque" id="reintentar"><i data-lucide="rotate-cw"></i>Reintentar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-footer></div>
+  <div data-selector-estados="con resultados,vacío,cargando,error"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+  (function () {
+    const { proximos, categorias, finde } = QH_DATOS;
+    const TZ = "America/Argentina/Buenos_Aires";
+    const POR_PAGINA = 12;
+
+    // ── Días (yyyy-MM-dd en hora de Argentina) ──
+    const fmtClave = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+    const clave = (d) => fmtClave.format(d);
+    const sumarDias = (k, n) => { const [y, m, d] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+    const finDeMes = (k) => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+    const fechaDeClave = (k) => new Date(k + "T12:00:00-03:00");
+    const mediodia = (d) => new Date(d.getTime() + 12 * 36e5);
+
+    const hoy = clave(new Date());
+    const rangos = {
+      hoy: [hoy, hoy],
+      finde: [clave(mediodia(finde.vie)), clave(mediodia(finde.dom))],
+      mes: [hoy, finDeMes(hoy)],
+    };
+
+    /** Contrato: hasta 24 h cuenta sólo por el día en que empieza; más de 24 h, todos los días que abarca. */
+    function diasDelEvento(e) {
+      const ini = clave(e.fechaInicio);
+      if (!e.fechaFin || (e.fechaFin - e.fechaInicio) / 36e5 <= 24) return [ini];
+      const fin = clave(e.fechaFin), dias = [];
+      for (let k = ini; k <= fin; k = sumarDias(k, 1)) dias.push(k);
+      return dias;
+    }
+
+    const normalizar = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+    // ── Estado de los filtros (sale de la query string) ──
+    const CUANDO = [["hoy", "Hoy"], ["finde", "Este finde"], ["mes", "Este mes"]];
+    const leer = () => {
+      const p = new URLSearchParams(location.search);
+      const cuando = CUANDO.some(([k]) => k === p.get("cuando")) ? p.get("cuando") : "";
+      const categoria = categorias.some((c) => c.slug === p.get("categoria")) ? p.get("categoria") : "";
+      return { cuando, categoria, gratis: p.get("gratis") === "true", q: p.get("q") || "" };
+    };
+    let f = leer();
+    let pagina = 0;
+
+    function escribirUrl() {
+      const p = new URLSearchParams();
+      if (f.cuando) p.set("cuando", f.cuando);
+      if (f.categoria) p.set("categoria", f.categoria);
+      if (f.gratis) p.set("gratis", "true");
+      if (f.q.trim()) p.set("q", f.q.trim());
+      const estado = QH.param("estado"); if (estado) p.set("estado", estado); // sólo maqueta
+      const qs = p.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    }
+
+    // ── Filtrado: devuelve entradas { dia, evento } ordenadas ──
+    function filtrar() {
+      const [desde, hasta] = f.cuando ? rangos[f.cuando] : [hoy, "9999-12-31"];
+      const q = normalizar(f.q);
+      const entradas = [];
+      proximos.forEach((e) => {
+        if (f.categoria && e.categoria.slug !== f.categoria) return;
+        if (f.gratis && !e.gratis) return;
+        if (q) {
+          const texto = normalizar([e.titulo, e.descripcion, e.categoria.nombre, e.lugar && e.lugar.nombre, e.organizador && e.organizador.nombre].join(" "));
+          if (!q.split(/\s+/).every((t) => texto.includes(t))) return;
+        }
+        diasDelEvento(e).forEach((dia) => { if (dia >= desde && dia <= hasta) entradas.push({ dia, evento: e }); });
+      });
+      return entradas.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.evento.fechaInicio - b.evento.fechaInicio));
+    }
+
+    // ── Render ──
+    const $ = (id) => document.getElementById(id);
+
+    function tituloDia(k) {
+      const texto = QH.fechaLarga(fechaDeClave(k)).replace(",", "");
+      const extra = k === hoy ? "Hoy" : k === sumarDias(hoy, 1) ? "Mañana" : "";
+      return { texto, extra };
+    }
+
+    const hayFiltros = () => !!(f.cuando || f.categoria || f.gratis || f.q.trim());
+
+    function vacioHTML() {
+      return `<div class="vacio agenda-vacio">
+        <i data-lucide="calendar-x"></i>
+        <h3>No encontramos eventos con esos filtros</h3>
+        <p>Probá con otra fecha o categoría, o sacá la búsqueda por texto.</p>
+        <button type="button" class="btn btn-primario" data-limpiar><i data-lucide="rotate-ccw"></i>Limpiar filtros</button>
+      </div>`;
+    }
+
+    function pintarFiltros() {
+      $("filtro-cuando").innerHTML = CUANDO.map(([k, t]) =>
+        `<button type="button" class="chip" data-cuando="${k}" aria-pressed="${f.cuando === k}">${t}</button>`).join("");
+      $("filtro-categoria").innerHTML = categorias.map((c) =>
+        `<button type="button" class="chip" data-categoria="${c.slug}" aria-pressed="${f.categoria === c.slug}"><i data-lucide="${c.icono}"></i>${c.nombre}</button>`).join("");
+      $("filtro-gratis").setAttribute("aria-checked", String(f.gratis));
+      $("limpiar").hidden = !hayFiltros();
+      if (document.activeElement !== $("buscar")) $("buscar").value = f.q;
+    }
+
+    function pintarLista() {
+      const entradas = filtrar();
+      const visibles = entradas.slice(0, (pagina + 1) * POR_PAGINA);
+      const cantidad = new Set(entradas.map((x) => x.evento.slug)).size;
+      const cuandoTxt = f.cuando ? " · " + CUANDO.find(([k]) => k === f.cuando)[1].toLowerCase() : "";
+
+      $("cantidad").innerHTML = cantidad
+        ? `<strong>${cantidad}</strong> ${cantidad === 1 ? "evento" : "eventos"}${cuandoTxt}`
+        : "";
+
+      if (!entradas.length) {
+        $("lista").innerHTML = vacioHTML();
+      } else {
+        const grupos = [];
+        visibles.forEach((x) => {
+          const g = grupos[grupos.length - 1];
+          if (g && g.dia === x.dia) g.eventos.push(x.evento); else grupos.push({ dia: x.dia, eventos: [x.evento] });
+        });
+        $("lista").innerHTML = grupos.map((g) => {
+          const t = tituloDia(g.dia);
+          return `<section class="agenda-dia" aria-labelledby="dia-${g.dia}">
+            <div class="titulo-seccion agenda-dia-titulo">
+              <h2 id="dia-${g.dia}">${t.texto}</h2>
+              ${t.extra ? `<span class="etiqueta etiqueta-dia">${t.extra}</span>` : ""}
+              <span class="linea"></span>
+            </div>
+            <div class="grilla grilla-3">${g.eventos.map(QH.tarjetaEvento).join("")}</div>
+          </section>`;
+        }).join("");
+      }
+      $("mas").hidden = visibles.length >= entradas.length;
+      QH.iconos();
+    }
+
+    function actualizar() { pagina = 0; escribirUrl(); pintarFiltros(); pintarLista(); }
+
+    // ── Eventos de la UI ──
+    $("filtros").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.dataset.cuando) f.cuando = f.cuando === b.dataset.cuando ? "" : b.dataset.cuando;
+      else if (b.dataset.categoria) f.categoria = f.categoria === b.dataset.categoria ? "" : b.dataset.categoria;
+      else if (b.id === "filtro-gratis") f.gratis = !f.gratis;
+      else if (b.id === "limpiar") f = { cuando: "", categoria: "", gratis: false, q: "" };
+      else return;
+      // Los chips se vuelven a pintar: devolvemos el foco al mismo botón (o al buscador si se fue "Limpiar").
+      const selector = b.dataset.cuando ? `[data-cuando="${b.dataset.cuando}"]` : b.dataset.categoria ? `[data-categoria="${b.dataset.categoria}"]` : b.id === "limpiar" ? "#buscar" : "#" + b.id;
+      actualizar();
+      const foco = document.querySelector(selector); if (foco) foco.focus();
+    });
+    $("buscar").addEventListener("input", (ev) => { f.q = ev.target.value; actualizar(); });
+    $("form-buscar").addEventListener("submit", (ev) => { ev.preventDefault(); $("buscar").blur(); });
+    document.addEventListener("click", (ev) => {
+      if (!ev.target.closest("[data-limpiar]")) return;
+      f = { cuando: "", categoria: "", gratis: false, q: "" };
+      $("buscar").value = "";
+      actualizar();
+      irAEstado("con resultados");
+    });
+    $("ver-mas").addEventListener("click", () => { pagina++; pintarLista(); });
+
+    // Esqueletos (estado "cargando")
+    $("esqueletos").innerHTML = Array.from({ length: 6 }, () => `<div class="tarjeta agenda-esq-tarjeta" aria-hidden="true">
+      <div class="esqueleto foto"></div>
+      <div class="cuerpo"><div class="esqueleto l1"></div><div class="esqueleto l2"></div><div class="esqueleto l3"></div>
+      <div class="pie"><div class="esqueleto chip-esq"></div><div class="esqueleto chip-esq"></div></div></div></div>`).join("");
+    $("bloque-vacio").innerHTML = vacioHTML();
+
+    // ── Estados de la maqueta ──
+    // Muestra un estado sin pasar por el selector (p. ej., al reintentar).
+    function mostrarEstado(est) {
+      document.querySelectorAll("[data-estado]").forEach((el) => {
+        if (el.dataset.estado === est) el.classList.add("estado-visible");
+      });
+    }
+    function irAEstado(est) {
+      const b = document.querySelector(`.maqueta-estados button[data-ir="${est}"]`);
+      if (b) b.click(); else mostrarEstado(est);
+    }
+    $("reintentar").addEventListener("click", () => {
+      irAEstado("cargando");
+      setTimeout(() => irAEstado("con resultados"), 900);
+    });
+
+    pintarFiltros();
+    pintarLista();
+    escribirUrl();
+    QH.iniciar("agenda");
+    const sel = document.querySelector(".maqueta-estados");
+    if (sel) sel.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) mostrarEstado(b.dataset.ir); });
+    mostrarEstado(QH.param("estado") || "con resultados");
+
+    // En mobile, que la categoría activa quede a la vista dentro de la fila con scroll.
+    const activo = document.querySelector('#filtro-categoria [aria-pressed="true"]');
+    if (activo) { const fila = $("filtros"); fila.scrollLeft = activo.offsetLeft - fila.clientWidth / 2 + activo.offsetWidth / 2; }
+
+    if (location.hash === "#buscar") $("buscar").focus();
+  })();
+  </script>
+</body>
+</html>

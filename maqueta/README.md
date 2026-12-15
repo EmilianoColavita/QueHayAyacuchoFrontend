@@ -1,48 +1,27 @@
-# Maqueta HTML — Que hay Ayacucho
+# Maqueta HTML — versiones
 
-Maqueta estática y navegable del front. Es la **referencia visual** para las etapas 3 a 6 del roadmap.
-No es código de producción: el front real se arma en Next.js con los componentes y los tokens de Tailwind.
+La maqueta se guarda **por versiones, cada una en su carpeta**, para poder volver a una anterior cuando haga falta.
 
-**Cómo verla:** abrí `maqueta/index.html` con doble clic. No necesita servidor ni `npm`, pero sí internet,
-porque las fuentes, los íconos y las fotos vienen de afuera.
+**Cómo verlas:** abrí `maqueta/index.html` con doble clic. Es una portada con links a cada versión. Para comparar,
+abrí cada versión en su pestaña. No necesitan servidor, pero sí internet (fuentes, íconos y fotos vienen de afuera).
 
-## Pantallas
+| Versión | Carpeta | Estado | Para abrirla |
+| --- | --- | --- | --- |
+| **v1** | [`v1/`](v1/) | **Vigente.** Congelada: no se modifica. | `maqueta/v1/index.html` |
+| **v2** | [`borradores/v2/`](borradores/v2/) | Borrador del rediseño del Home | `maqueta/borradores/v2/index.html` |
 
-| Archivo | Pantalla | Estados que muestra (selector abajo a la derecha) |
-| --- | --- | --- |
-| `index.html` | Home | — |
-| `agenda.html` | Agenda con filtros (`?cuando=hoy\|finde\|mes&categoria=&gratis=&q=`) | con resultados, vacío, cargando, error |
-| `evento.html?slug=…` | Ficha de evento | próximo, ya pasó, hora a confirmar, sin imagen/lugar |
-| `lugares.html` · `lugar.html?slug=…` | Lugares y detalle con próximos eventos | con eventos, sin eventos |
-| `publicar.html` | Publicá tu evento | formulario, con errores, enviando, enviado |
+- **v1** es la maqueta de `main` al 15/12/2026, tal como se aprobó (sin el ajuste de contraste del terracota, que
+  está aparte en la rama `EmilianoColavita/contraste-terracota`). También quedó marcada con el **tag git `maqueta-v1`**:
+  `git checkout maqueta-v1` la muestra en su ubicación original (`maqueta/index.html`).
+- **v2** arrancó como copia exacta de la v1. Los cambios nuevos se hacen **sólo** acá: búsqueda predictiva, barra
+  superior, sin el filtro «Gratis», categorías con imágenes animadas y el texto del hero reubicado.
+- El video del hero **no se duplica**: la v2 usa el de `v1/assets/video/`. Si se borra la v1, hay que mover el video.
 
-## Convenciones (para quien suma una pantalla)
+## Cómo sumar una versión nueva
 
-- Copiá `_plantilla.html`. Los estilos compartidos están en `assets/estilos.css` y el shell (header, footer,
-  tarjetas, formato de fechas y precios) en `assets/maqueta.js`, expuesto como `window.QH`.
-- **Lo propio de cada pantalla va en `assets/<pantalla>.css`.** `estilos.css`, `maqueta.js` y `datos.js` son
-  compartidos: si te falta algo de ahí, anotalo en el reporte en lugar de cambiarlo.
-- Colores, sombras y radios sólo con las variables de `:root` (`var(--bosque)`…). **Nada de hex sueltos.**
-- Mobile-first: los estilos base son para el celular y se amplían con `@media (min-width: 640px | 900px | 1024px)`.
-- Textos en español rioplatense, con voseo. Las fechas, en hora de Argentina, con los helpers de `QH`.
-- Sin datos reales de personas. Los datos salen de `assets/datos.js`, que copia la semántica de `lib/api/mocks`.
-- Accesibilidad: `alt` descriptivo, foco visible, `aria-label` en los botones que sólo tienen ícono y
-  contraste suficiente sobre los degradés.
-- Contrato: respetá los campos de `lib/api/types.ts` y los que pueden venir en `null` (`fechaFin`, `precio`,
-  `imagenUrl`, `lugar`, `organizador`, `descripcion`, `linkEntradas`). Con `horaAConfirmar`, nunca se
-  muestra «00:00».
+1. Cuando un borrador se aprueba, pasa a ser la vigente: se mueve de `borradores/vN/` a `vN/` y se actualiza
+   esta tabla y la portada (`index.html`). Conviene marcarla con un tag `maqueta-vN`.
+2. Para un borrador nuevo, copiá la vigente a `borradores/vN+1/` y anotalo acá y en la portada.
+3. Una versión vigente anterior no se edita más: si hay que cambiar algo, va en un borrador.
 
-## Dependencias externas (por CDN, sólo para la maqueta)
-
-| Qué | De dónde | Versión |
-| --- | --- | --- |
-| Fraunces y Outfit | Google Fonts | — |
-| Íconos lucide (UMD) | unpkg.com/lucide | 0.469.0 |
-| Fotos de ejemplo | images.unsplash.com | — |
-| Mapa (ficha de evento y lugar) | Embed de OpenStreetMap | — |
-
-## Assets locales
-
-| Qué | Archivo | Notas |
-| --- | --- | --- |
-| Video de fondo del hero (Home) | `assets/video/hero-ayacucho.mp4` | Generado con IA (centro de Ayacucho). H.264 1280×720, ~20 s en loop ping-pong (ida y vuelta, sin costura), sin audio, ~6,9 MB. Se reproduce `muted`/`loop`/`playsinline`, con la foto del hero como `poster` y respaldo. Con `prefers-reduced-motion` no se reproduce y queda la foto. |
+Las convenciones para armar pantallas están en el README de cada versión (por ejemplo, [`v1/README.md`](v1/README.md)).

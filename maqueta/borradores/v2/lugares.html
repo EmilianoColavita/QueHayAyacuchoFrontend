@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lugares de Ayacucho · Que hay Ayacucho (maqueta)</title>
+  <meta name="description" content="Teatros, bares, plazas y predios de Ayacucho donde pasan las cosas, con sus próximos eventos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <link rel="stylesheet" href="assets/lugares.css">
+</head>
+<body>
+  <div data-header></div>
+
+  <main id="contenido">
+    <header class="lugares-encabezado"><div class="contenedor">
+      <div>
+        <p class="antetitulo"><i data-lucide="map-pin"></i>Dónde pasa</p>
+        <h1>Lugares de <em>Ayacucho</em></h1>
+        <p class="bajada">Teatros, bares, plazas y predios donde pasan las cosas. Entrá a cada uno y mirá qué se viene.</p>
+      </div>
+      <p class="resumen" id="resumen"></p>
+    </div></header>
+
+    <section class="seccion seccion-lugares" aria-label="Listado de lugares"><div class="contenedor">
+      <div class="lugares-grilla" id="lista"></div>
+    </div></section>
+  </main>
+
+  <div data-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+    (function () {
+      const lugares = [...QH_DATOS.lugares].sort((a, b) => b.cantidadProximosEventos - a.cantidadProximosEventos);
+
+      const pildora = (n) => n > 0
+        ? `<span class="pildora-eventos"><i data-lucide="calendar-days"></i><strong>${n}</strong> ${n === 1 ? "próximo evento" : "próximos eventos"}</span>`
+        : `<span class="pildora-eventos apagada"><i data-lucide="calendar-off"></i>Sin eventos próximos</span>`;
+
+      const fechaCorta = (d) => {
+        const p = QH.partesBadge(d);
+        return `<time class="fecha-corta" datetime="${QH.diaISO(d)}"><span class="sr-only">${QH.fechaLarga(d)}</span><span class="dia-semana" aria-hidden="true">${p.diaSemana}</span><span class="numero" aria-hidden="true">${p.numero}</span></time>`;
+      };
+
+      const tarjeta = (l) => {
+        const n = l.cantidadProximosEventos;
+        const proximos = (l.proximosEventos || []).slice(0, 2);
+        const lista = proximos.length
+          ? `<p class="rotulo">Se viene</p><ul>${proximos.map((e) => `<li>${fechaCorta(e.fechaInicio)}<span class="titulo-evento">${QH.esc(e.titulo)}</span></li>`).join("")}</ul>`
+          : `<p class="rotulo">Se viene</p><p class="sin-proximos">Por ahora no hay eventos cargados acá.</p>`;
+        // El link es sólo el nombre (así se anuncia corto) y con un ::after cubre toda la tarjeta.
+        return `<article class="tarjeta enlace tarjeta-lugar${n ? "" : " apagada"}">
+          <div class="foto foto-oscura">${QH.imagen(l.imagenUrl, l.nombre)}${pildora(n)}
+            <div class="titulos"><h2><a class="tarjeta-lugar-link" href="${QH.urlLugar(l)}">${QH.esc(l.nombre)}</a></h2>
+              ${l.direccion ? `<p class="direccion"><i data-lucide="map-pin"></i>${QH.esc(l.direccion)}</p>` : ""}</div>
+          </div>
+          <div class="proximos">${lista}<span class="ver-lugar" aria-hidden="true">${n ? "Ver todos sus eventos" : "Conocé el lugar"} <i data-lucide="arrow-right"></i></span></div>
+        </article>`;
+      };
+
+      document.getElementById("lista").innerHTML = lugares.map(tarjeta).join("");
+      const total = lugares.reduce((s, l) => s + l.cantidadProximosEventos, 0);
+      document.getElementById("resumen").innerHTML = `<span><strong>${lugares.length}</strong>lugares</span><span><strong>${total}</strong>eventos por venir</span>`;
+    })();
+
+    QH.iniciar("lugares");
+  </script>
+</body>
+</html>
