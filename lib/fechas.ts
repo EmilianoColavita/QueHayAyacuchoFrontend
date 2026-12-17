@@ -162,3 +162,29 @@ export function formatearRangoEvento(evento: {
   const desde = mismoMes ? fmt(inicio, { day: "numeric" }) : fmt(inicio, { day: "numeric", month: "long" });
   return `del ${desde} al ${fmt(fin, { day: "numeric", month: "long" })}`;
 }
+
+/** "diciembre de 2026" → "Diciembre 2026" (títulos de grupo por mes). */
+export function formatearMesAnio(fecha: FechaISO): string {
+  const texto = fmt(fecha, { month: "long", year: "numeric" }).replace(" de ", " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/**
+ * Agrupa eventos ya ordenados por fecha en bloques por mes (hora de Ayacucho),
+ * respetando el orden de llegada: [{ clave: "2026-12", titulo: "Diciembre 2026", eventos }].
+ */
+export function agruparPorMes<T extends { fechaInicio: FechaISO }>(
+  eventos: readonly T[],
+): { clave: string; titulo: string; eventos: T[] }[] {
+  const grupos: { clave: string; titulo: string; eventos: T[] }[] = [];
+  for (const e of eventos) {
+    const clave = diaISO(e.fechaInicio).slice(0, 7);
+    let grupo = grupos.at(-1);
+    if (!grupo || grupo.clave !== clave) {
+      grupo = { clave, titulo: formatearMesAnio(e.fechaInicio), eventos: [] };
+      grupos.push(grupo);
+    }
+    grupo.eventos.push(e);
+  }
+  return grupos;
+}
