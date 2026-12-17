@@ -139,6 +139,55 @@ export interface Sitemap {
   noticias: EntradaSitemap[];
 }
 
+// ── Propuestas ("Publicá tu evento") ────────────────────────────────────────
+
+/** Lugar elegido en Google Places. Si ya existe uno con ese googlePlaceId, el back lo reutiliza. */
+export interface LugarPropuesto {
+  googlePlaceId: string;
+  nombre: string;
+  direccion: string | null;
+  latitud: number | null;
+  longitud: number | null;
+  googleMapsUrl: string | null;
+}
+
+export interface OrganizadorPropuesto {
+  nombre: string;
+  /** Acepta "usuario", "@usuario" o el link al perfil; el back guarda solo el usuario. */
+  instagram: string | null;
+}
+
+/** Parte `datos` (application/json) del multipart de POST /eventos/propuestas. */
+export interface PropuestaEvento {
+  titulo: string;
+  descripcion: string | null;
+  fechaInicio: FechaISO;
+  /** Se ignora si horaAConfirmar es true. */
+  fechaFin: FechaISO | null;
+  horaAConfirmar: boolean;
+  /** Pesos. Se ignora si gratis es true. */
+  precio: number | null;
+  gratis: boolean;
+  linkEntradas: string | null;
+  /** Slug de la categoría. */
+  categoria: string;
+  /** null = lugar a confirmar. */
+  lugar: LugarPropuesto | null;
+  organizador: OrganizadorPropuesto | null;
+  /** No se publica. */
+  contactoEmail: string;
+}
+
+/** 201 de POST /eventos/propuestas. */
+export interface PropuestaRecibida {
+  id: number;
+  titulo: string;
+  estado: "PENDIENTE" | "PUBLICADO" | "RECHAZADO";
+  imagenUrl: string | null;
+  /** Mensaje listo para mostrar. */
+  mensaje: string;
+}
+
 // ── Errores ─────────────────────────────────────────────────────────────────
 
 /** RFC 7807. `detail` viene en español y se puede mostrar tal cual. */

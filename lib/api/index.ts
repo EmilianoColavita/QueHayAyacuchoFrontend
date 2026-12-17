@@ -35,6 +35,7 @@ import type {
 
 export type * from "./types";
 export { ApiError } from "./client";
+export { enviarPropuesta, type ResultadoPropuesta } from "./propuestas";
 
 /** Revalidación de contenido que cambia seguido (eventos, lugares, noticias): 5 minutos. */
 const CINCO_MINUTOS = { revalidate: 300 } as const;
