@@ -328,7 +328,7 @@ export function FormularioPublicar({ categorias }: { categorias: Categoria[] }) 
                 extra={
                   <span
                     id="descripcion-contador"
-                    className={`text-xs tabular-nums ${valores.descripcion.length > MAX_DESCRIPCION * 0.9 ? "font-semibold text-terracota-600" : "text-tinta-suave"}`}
+                    className={`text-xs tabular-nums ${valores.descripcion.length > MAX_DESCRIPCION * 0.9 ? "font-semibold text-terracota-700" : "text-tinta-suave"}`}
                   >
                     {valores.descripcion.length} / {MAX_DESCRIPCION}
                   </span>
@@ -402,7 +402,7 @@ export function FormularioPublicar({ categorias }: { categorias: Categoria[] }) 
                         <ImagePlus className="size-6" aria-hidden="true" />
                       </span>
                       <span>
-                        <strong className="text-terracota-600">Subí una foto</strong> o arrastrala acá
+                        <strong className="text-terracota-700">Subí una foto</strong> o arrastrala acá
                       </span>
                     </span>
                   )}
@@ -667,7 +667,7 @@ export function FormularioPublicar({ categorias }: { categorias: Categoria[] }) 
               type="submit"
               disabled={enviando}
               aria-busy={enviando}
-              className="inline-flex min-h-13 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-terracota px-8 text-[1.05rem] font-semibold text-white shadow-card transition-colors hover:bg-terracota-600 active:scale-[0.98] disabled:cursor-progress disabled:bg-terracota-600 sm:w-auto"
+              className="inline-flex min-h-13 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-terracota-700 px-8 text-[1.05rem] font-semibold text-white shadow-card transition-colors hover:bg-terracota-800 active:scale-[0.98] disabled:cursor-progress disabled:bg-terracota-800 sm:w-auto"
             >
               {enviando ? (
                 <>
@@ -693,7 +693,7 @@ export function FormularioPublicar({ categorias }: { categorias: Categoria[] }) 
         {/* Vista previa en vivo (desktop) */}
         <aside aria-labelledby="previa-titulo" className="hidden h-full lg:block">
           <div className="sticky top-28 flex flex-col gap-4">
-            <p id="previa-titulo" className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-terracota-600 uppercase">
+            <p id="previa-titulo" className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-terracota-700 uppercase">
               <Eye className="size-4" aria-hidden="true" />
               Vista previa
             </p>
@@ -728,7 +728,7 @@ function Cabecera() {
   return (
     <header className="border-b border-linea bg-[radial-gradient(60rem_22rem_at_100%_0%,var(--color-terracota-claro),transparent_70%),radial-gradient(40rem_18rem_at_0%_100%,var(--color-bosque-claro),transparent_70%)]">
       <div className="mx-auto max-w-7xl px-5 pt-9 pb-7 lg:px-8 lg:pt-14 lg:pb-11">
-        <p className="mb-3 text-xs font-bold tracking-[0.08em] text-terracota-600 uppercase">Agenda abierta a todos</p>
+        <p className="mb-3 text-xs font-bold tracking-[0.08em] text-terracota-700 uppercase">Agenda abierta a todos</p>
         <h1 className="font-display text-[clamp(2.6rem,11vw,5rem)] leading-[0.95] font-bold text-bosque">
           Publicá tu <em className="font-medium text-terracota">evento</em>
         </h1>
@@ -764,7 +764,7 @@ function Exito({
     <section aria-labelledby="exito-titulo" className="mx-auto max-w-7xl px-5 pt-12 pb-14 sm:pt-18 lg:px-8">
       <div className="relative mx-auto max-w-160 overflow-hidden rounded-card bg-white px-5 py-9 text-center shadow-card sm:px-12 sm:py-12">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-28 bg-[radial-gradient(30rem_8rem_at_50%_0%,var(--color-bosque-claro),transparent_75%)]" />
-        <span className="relative mb-5 inline-grid size-18 place-items-center rounded-full bg-terracota text-white shadow-card-hover">
+        <span className="relative mb-5 inline-grid size-18 place-items-center rounded-full bg-terracota-700 text-white shadow-card-hover">
           <PartyPopper className="size-8" aria-hidden="true" />
         </span>
         <h1 id="exito-titulo" ref={titulo} tabIndex={-1} className="relative font-display text-[clamp(2rem,8vw,3.25rem)] leading-tight font-bold text-bosque focus:outline-none">

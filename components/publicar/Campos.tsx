@@ -94,7 +94,7 @@ export function Paso({ numero, titulo, children }: { numero: number; titulo: str
       <legend className="float-left mb-0.5 flex w-full items-center gap-3 font-display text-2xl font-bold text-bosque [&+*]:clear-both">
         <span
           aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-terracota-claro text-lg text-terracota-600 italic"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-terracota-claro text-lg text-terracota-700 italic"
         >
           {numero}
         </span>
