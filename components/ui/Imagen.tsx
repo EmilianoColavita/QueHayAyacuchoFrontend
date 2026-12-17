@@ -10,13 +10,15 @@ type ImagenProps = {
   className?: string;
   /** "oscuro": placeholder verde, para cuando va texto blanco encima (degradés). */
   variante?: "claro" | "oscuro";
+  /** Precarga la imagen (solo para la foto principal de la página, la que define el LCP). */
+  preload?: boolean;
 };
 
 /**
  * Imagen que llena su contenedor (que tiene que ser `relative` y tener alto, p. ej. con
  * `aspect-*`) con `object-cover`. Si no hay URL, muestra un placeholder punteado.
  */
-export function Imagen({ src, alt, sizes, className = "", variante = "claro" }: ImagenProps) {
+export function Imagen({ src, alt, sizes, className = "", variante = "claro", preload = false }: ImagenProps) {
   if (!src) {
     return (
       <div
@@ -29,5 +31,15 @@ export function Imagen({ src, alt, sizes, className = "", variante = "claro" }: 
     );
   }
 
-  return <Image src={src} alt={alt} fill sizes={sizes} className={`object-cover ${className}`} />;
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      preload={preload}
+      fetchPriority={preload ? "high" : undefined}
+      className={`object-cover ${className}`}
+    />
+  );
 }

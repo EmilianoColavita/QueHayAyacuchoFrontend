@@ -78,6 +78,18 @@ export async function getRangoCuando(cuando: Cuando): Promise<{ desde: DiaISO; h
   return rangoCuando(cuando);
 }
 
+/**
+ * Instante "actual" (ISO), cacheado como los eventos. Sirve para decidir "Este evento ya
+ * pasó" o el "Hoy" de la agenda sin volver dinámica la página por un `new Date()`.
+ */
+export async function getInstante(): Promise<string> {
+  "use cache";
+  cacheLife(CINCO_MINUTOS);
+  cacheTag("eventos");
+
+  return ahora().toISOString();
+}
+
 /** Detalle de un evento. Los eventos que ya pasaron también se devuelven (ver `yaPaso()` en lib/fechas). */
 export async function getEvento(slug: string): Promise<EventoDetalle | null> {
   "use cache";
