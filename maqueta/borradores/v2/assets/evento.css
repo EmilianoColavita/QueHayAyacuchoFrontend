@@ -6,7 +6,7 @@
 /* Migas */
 .evento-migas { display: flex; align-items: center; gap: .3rem; margin-bottom: 1rem; font-size: .9rem; color: var(--tinta-suave); }
 .evento-migas a { font-weight: 600; color: var(--bosque); }
-.evento-migas a:hover { color: var(--terracota-600); text-decoration: underline; text-underline-offset: 3px; }
+.evento-migas a:hover { color: var(--terracota-800); text-decoration: underline; text-underline-offset: 3px; }
 .evento-migas svg { width: .95rem; height: .95rem; }
 
 /* Aviso «ya pasó» */
@@ -52,8 +52,8 @@
 .dato-titulo { font-weight: 600; color: var(--tinta); }
 a.enlace-lugar:hover { color: var(--bosque); text-decoration: underline; text-underline-offset: 3px; }
 .dato-sub { color: var(--tinta-suave); font-size: .92rem; }
-.dato-confirmar { display: inline-flex; width: fit-content; padding: .1rem .6rem; border-radius: var(--radius-pill); background: var(--terracota-claro); color: var(--terracota-600); font-weight: 600; }
-.como-llegar { display: inline-flex; align-items: center; gap: .2rem; width: fit-content; margin-top: .2rem; color: var(--terracota-600); font-weight: 600; font-size: .92rem; }
+.dato-confirmar { display: inline-flex; width: fit-content; padding: .1rem .6rem; border-radius: var(--radius-pill); background: var(--terracota-claro); color: var(--terracota-800); font-weight: 600; }
+.como-llegar { display: inline-flex; align-items: center; gap: .2rem; width: fit-content; margin-top: .2rem; color: var(--terracota-800); font-weight: 600; font-size: .92rem; }
 .como-llegar svg { width: .95rem; height: .95rem; }
 .como-llegar:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -80,7 +80,7 @@ a.enlace-lugar:hover { color: var(--bosque); text-decoration: underline; text-un
   background: var(--bosque); color: var(--crema); font-family: var(--font-serif); font-weight: 700; font-size: 1.3rem;
 }
 .evento-organizador .nombre { margin: 0; font-weight: 600; }
-.evento-organizador .instagram { display: inline-flex; align-items: center; gap: .35rem; color: var(--terracota-600); font-weight: 600; font-size: .95rem; }
+.evento-organizador .instagram { display: inline-flex; align-items: center; gap: .35rem; color: var(--terracota-800); font-weight: 600; font-size: .95rem; }
 .evento-organizador .instagram svg { width: 1.05rem; height: 1.05rem; }
 .evento-organizador .instagram:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
 
