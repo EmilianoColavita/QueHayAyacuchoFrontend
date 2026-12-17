@@ -41,7 +41,8 @@ que-hay-ayacucho/
   - `NEXT_PUBLIC_SITE_URL`: URL pública del sitio (canonical, OG, sitemap).
   - `USE_MOCKS=true`: la capa `lib/api` devuelve datos de prueba en lugar de llamar al backend.
   - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: clave de Google Places para el campo "Lugar" de `/publicar` (se lee en el build). Opcional: sin clave, el lugar se manda como `null` ("Lugar a confirmar").
-- Se desarrolla en **Windows**. Deploy en un **VPS con Dokploy**, con un Dockerfile y `output: "standalone"`.
+- Se desarrolla en **Windows**. Deploy en un **VPS con Dokploy**, con un Dockerfile multi-stage y `output: "standalone"` (usuario no root, puerto 3000). Build-args: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `MEDIA_URL`; runtime: `API_URL` (y `USE_MOCKS`). Detalle en el README.
+- **CI** en `.github/workflows/ci.yml`: lint + build sin backend, y build de la imagen Docker con smoke test.
 
 ## Diseño
 
@@ -148,7 +149,8 @@ Detalles del contrato:
   - Fechas relativas a hoy, con varios eventos en el próximo finde.
   - Hay un evento ya pasado (solo en el detalle y el sitemap) y uno con hora a confirmar (el torneo de fútbol).
   - Las fotos son de Unsplash, y algunas imágenes van en `null` a propósito para probar el placeholder.
-- Página de diagnóstico: **`/dev/api`**, solo en desarrollo. Muestra qué devuelve cada función. Se borra en la etapa 7.
+- La página de diagnóstico `/dev/api` se borró en la etapa 7. Para ver qué devuelve la capa, mirá `/sitemap.xml` o las páginas.
+- **El build no puede depender del backend** (Docker en Dokploy lo construye sin él): toda llamada en el prerender tiene un respaldo (`try/catch` o `slugsParaPrerender` / `SLUG_RELLENO` de `lib/prerender.ts`, que resuelve como 404 sin llamar a la API). El CI lo verifica con un build con el backend caído.
 - Helpers:
   - `lib/fechas.ts`: `rangoCuando`, `partesBadge`, `horaEvento`, `yaPaso`, `formatearRangoEvento`, `formatearFechaLarga`, etc.
   - `lib/formato.ts`: `formatearPrecio`, `urlComoLlegar`, `urlInstagram` y `normalizar`.

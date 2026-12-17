@@ -16,11 +16,12 @@ La idea es simple: que cualquier vecino entre y sepa **qué hay hoy, este finde 
 4. [Puesta en marcha](#puesta-en-marcha)
 5. [Variables de entorno](#variables-de-entorno)
 6. [Estructura del repositorio](#estructura-del-repositorio)
-7. [Contrato de la API](#contrato-de-la-api)
-8. [Convenciones](#convenciones)
-9. [Cosas que conviene saber (gotchas)](#cosas-que-conviene-saber-gotchas)
-10. [Estado y roadmap](#estado-y-roadmap)
-11. [Cómo colaborar](#cómo-colaborar)
+7. [Docker y deploy](#docker-y-deploy)
+8. [Contrato de la API](#contrato-de-la-api)
+9. [Convenciones](#convenciones)
+10. [Cosas que conviene saber (gotchas)](#cosas-que-conviene-saber-gotchas)
+11. [Estado y roadmap](#estado-y-roadmap)
+12. [Cómo colaborar](#cómo-colaborar)
 
 ---
 
@@ -138,7 +139,7 @@ Abrí <http://localhost:3000>.
 
 **No hace falta tener el backend levantado para trabajar en el frontend.** Con `USE_MOCKS=true` en `.env.local`, que es el valor por defecto del ejemplo, la capa de datos devuelve datos de prueba realistas de Ayacucho, con fotos. Para usar la API real, levantá el backend, poné `USE_MOCKS=false` y reiniciá `npm run dev`.
 
-> Página de diagnóstico, solo en desarrollo: **<http://localhost:3000/dev/api>**. Muestra lo que devuelve cada función de la capa de datos, con mocks o con el backend real según la configuración.
+> Para ver qué devuelve la capa de datos sin abrir el sitio, mirá el sitemap: **<http://localhost:3000/sitemap.xml>** lista todos los eventos, lugares y noticias, con mocks o con el backend real según la configuración.
 
 ### Scripts del frontend
 
@@ -162,7 +163,7 @@ Nunca se commitean los archivos `.env` ni `.env.local`. Solo los `.env.example`.
 | --- | --- | --- |
 | `API_URL` | `http://localhost:8080/api/v1` | URL base de la API, **incluyendo `/api/v1`**. Solo la usa el servidor y se lee en runtime |
 | `MEDIA_URL` | `http://localhost:8080/media` | Origen **público** de las imágenes del backend (acepta varios separados por comas). Se lee **en el build** para configurar `next/image` |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | URL pública del sitio, para los links canónicos, Open Graph y el sitemap |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | URL pública del sitio, para los links canónicos, Open Graph, `sitemap.xml` y `robots.txt`. Se lee **en el build** (va como build-arg en Docker) |
 | `USE_MOCKS` | `true` | `true` devuelve datos de prueba sin llamar al backend |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | `AIza…` | Clave de Google Maps para buscar el lugar en "Publicá tu evento" (Google Places). Opcional: sin clave, el formulario avisa y el evento se manda como "Lugar a confirmar". Se lee **en el build** (va como build-arg en Docker). Ver [Clave de Google Maps](#clave-de-google-maps) |
 
@@ -226,6 +227,52 @@ que-hay-ayacucho/
 ```
 
 > Los archivos `CLAUDE.md` tienen el contexto detallado de cada parte: stack, convenciones y decisiones. Vale la pena leerlos aunque no uses Claude Code.
+
+---
+
+## Docker y deploy
+
+El frontend se despliega como una imagen Docker en el VPS con **Dokploy**. El [`Dockerfile`](Dockerfile) es multi-stage y usa el build **standalone** de Next (`output: "standalone"` en `next.config.ts`): la imagen final lleva solo `server.js`, los `node_modules` que hacen falta, `public/` y `.next/static`, corre con Node Alpine y un **usuario sin privilegios** (`quehay`, uid 10001), escucha en el puerto **3000** y trae un `HEALTHCHECK` contra `/robots.txt`.
+
+```bash
+docker build -t quehay-frontend \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://quehayayacucho.com.ar \
+  --build-arg MEDIA_URL=https://api.quehayayacucho.com.ar/media \
+  --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=AIza... \
+  .
+
+docker run -p 3000:3000 -e API_URL=https://api.quehayayacucho.com.ar/api/v1 quehay-frontend
+```
+
+Para probarla sin backend: `docker build --build-arg USE_MOCKS=true -t quehay-frontend .` y `docker run -p 3000:3000 quehay-frontend`.
+
+### Variables en Docker / Dokploy
+
+| Variable | Cuándo | Para qué |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | **build-arg** | URL pública del sitio: canonical, Open Graph, `sitemap.xml` y `robots.txt`. Se incrusta en el build |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | **build-arg** | Clave de Google Places para "Publicá tu evento" (opcional). Se incrusta en el JS del navegador |
+| `MEDIA_URL` | **build-arg** | Origen público de las imágenes del backend, para `next/image` |
+| `API_URL` | **runtime** (env) | URL del backend con `/api/v1`, vista **desde el contenedor** (p. ej. la red interna de Dokploy). También se puede pasar como build-arg para prerenderizar con datos |
+| `USE_MOCKS` | runtime (y build-arg) | `true` solo para probar la imagen sin backend. En producción, `false` (default) |
+| `PORT` | runtime | Puerto del server (default `3000`) |
+
+- Si cambia una variable de **build**, hay que **volver a construir** la imagen: cambiarla en el entorno del contenedor no alcanza.
+- **El build no necesita el backend.** Si no responde, las páginas se arman sin datos (o con el slug de relleno en las fichas) y se completan solas en la primera revalidación (unos 5 minutos; el sitemap, 1 minuto). Lo mismo cubre el job de CI "Lint y build (sin backend)".
+- Ningún `.env` entra a la imagen (`.dockerignore`): todo se pasa por build-args o variables del contenedor.
+- Si hay un proxy delante (Traefik en Dokploy), tiene que aceptar cuerpos de hasta **6 MB** por la imagen de "Publicá tu evento" y reenviar `X-Forwarded-For`.
+
+### SEO: sitemap y robots
+
+- **`/sitemap.xml`** ([`app/sitemap.ts`](app/sitemap.ts)): páginas fijas (home, agenda, lugares, noticias, publicar) más todas las fichas de eventos (incluidos los pasados, que siguen respondiendo 200), lugares y noticias que devuelve `GET /sitemap`, con `lastModified` desde `actualizadoEn`. Se cachea una hora y se invalida con los tags `eventos`, `lugares` y `noticias`.
+- **`/robots.txt`** ([`app/robots.ts`](app/robots.ts)): permite todo lo público, bloquea `/admin`, `/dev` y las descargas `.ics` de `/eventos/*/calendario`, y apunta al sitemap. Las variantes de la agenda que no conviene indexar (búsquedas, combinaciones de filtros) no se bloquean: llevan `noindex` en su metadata.
+
+### CI (GitHub Actions)
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre en cada PR y en `main`:
+
+1. **Lint y build (sin backend):** `npm run lint` y `npm run build` con el backend caído, como en Dokploy.
+2. **Imagen Docker:** construye la imagen con mocks, verifica que no corra como root, la levanta, espera el healthcheck y prueba las páginas, `robots.txt`, `sitemap.xml`, el JSON-LD de una ficha y el optimizador de imágenes.
 
 ---
 
@@ -318,7 +365,7 @@ Reglas importantes:
 - [x] 4. Agenda con filtros y ficha de evento con SEO completo (metadata, OG, JSON-LD)
 - [ ] 5. Lugares y noticias
 - [x] 6. Formulario "Publicá tu evento"
-- [ ] 7. Sitemap, robots y Dockerfile
+- [x] 7. Sitemap, robots y Dockerfile (con CI en GitHub Actions)
 
 ### Backend
 

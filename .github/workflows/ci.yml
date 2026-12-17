@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint y build (sin backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      # Como en el build de Docker en Dokploy: sin mocks y con el backend caído. Tiene que pasar igual.
+      - name: Build sin backend
+        run: npm run build
+        env:
+          USE_MOCKS: "false"
+          API_URL: http://127.0.0.1:9/api/v1
+          NEXT_PUBLIC_SITE_URL: https://quehayayacucho.com.ar
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  docker:
+    name: Imagen Docker (build y smoke test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de la imagen (con mocks)
+        run: |
+          docker build -t quehay-frontend:ci \
+            --build-arg USE_MOCKS=true \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://quehayayacucho.com.ar \
+            .
+      - name: Corre como usuario no root
+        run: test "$(docker run --rm quehay-frontend:ci id -u)" != "0"
+      - name: Levantar la imagen
+        run: docker run -d --name web -p 3000:3000 quehay-frontend:ci
+      - name: Esperar a que el healthcheck dé healthy
+        run: |
+          for i in $(seq 1 30); do
+            estado=$(docker inspect -f '{{.State.Health.Status}}' web)
+            echo "health: $estado"
+            [ "$estado" = "healthy" ] && exit 0
+            [ "$(docker inspect -f '{{.State.Running}}' web)" = "true" ] || break
+            sleep 3
+          done
+          docker logs web
+          exit 1
+      - name: Smoke test
+        run: |
+          set -e
+          for ruta in / /agenda /lugares /noticias /publicar /robots.txt /sitemap.xml /video/hero-ayacucho.mp4; do
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$ruta")
+            echo "$ruta → $codigo"
+            test "$codigo" = "200"
+          done
+          curl -fsS http://localhost:3000/robots.txt | tee robots.txt
+          grep -q '^Sitemap: https://quehayayacucho.com.ar/sitemap.xml' robots.txt
+          grep -q '^Disallow: /dev' robots.txt
+          curl -fsS http://localhost:3000/sitemap.xml > sitemap.xml
+          grep -q '<loc>https://quehayayacucho.com.ar/eventos/' sitemap.xml
+          grep -q '<loc>https://quehayayacucho.com.ar/lugares/' sitemap.xml
+          grep -q '<loc>https://quehayayacucho.com.ar/noticias/' sitemap.xml
+          # La ficha de un evento de los mocks, con su JSON-LD
+          slug=$(grep -o '/eventos/[a-z0-9-]*' sitemap.xml | head -1)
+          curl -fsS "http://localhost:3000$slug" | grep -q 'application/ld+json'
+          # El optimizador de next/image anda dentro de la imagen (sharp)
+          img=$(curl -fsS http://localhost:3000/ | grep -o '/_next/image?url=[^"&]*' | head -1)
+          test "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000${img}&w=640&q=75")" = "200"
+      - name: Logs del contenedor
+        if: failure()
+        run: docker logs web || true

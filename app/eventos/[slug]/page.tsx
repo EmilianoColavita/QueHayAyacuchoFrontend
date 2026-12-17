@@ -11,11 +11,17 @@ import {
   urlEvento,
 } from "@/lib/evento";
 import { site } from "@/lib/site";
+import { SLUG_RELLENO } from "@/lib/prerender";
 import { FichaEvento, type Relacionados } from "@/components/eventos/FichaEvento";
+
+/** El slug de relleno (build sin backend) se resuelve como 404 sin llamar a la API. */
+async function cargar(slug: string): Promise<EventoDetalle | null> {
+  return slug === SLUG_RELLENO ? null : getEvento(slug);
+}
 
 export async function generateMetadata({ params }: PageProps<"/eventos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const e = await getEvento(slug);
+  const e = await cargar(slug);
   if (!e) return { title: "Evento no encontrado", robots: { index: false, follow: true } };
 
   const titulo = tituloSeo(e);
@@ -49,7 +55,8 @@ export async function generateMetadata({ params }: PageProps<"/eventos/[slug]">)
 /**
  * Eventos que se prerenderan en el build (los próximos). El resto se renderiza en la primera
  * visita y queda cacheado (ISR). Con Cache Components tiene que devolver al menos uno: si el
- * backend no responde en el build, va un slug comodín que termina en 404.
+ * backend no responde en el build (p. ej. en Docker), va el slug de relleno, que termina en 404
+ * sin llamar a la API.
  */
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   try {
@@ -58,7 +65,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   } catch (error) {
     console.warn("[evento] Sin eventos para prerenderar en el build:", error);
   }
-  return [{ slug: "__sin-eventos__" }];
+  return [{ slug: SLUG_RELLENO }];
 }
 
 /**
@@ -68,7 +75,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
  */
 export default async function EventoPage({ params }: PageProps<"/eventos/[slug]">) {
   const { slug } = await params;
-  const [evento, instante] = await Promise.all([getEvento(slug), getInstante()]);
+  const [evento, instante] = await Promise.all([cargar(slug), getInstante()]);
   if (!evento) notFound();
 
   const pasado = yaPaso(evento, new Date(instante));

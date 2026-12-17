@@ -34,6 +34,8 @@ export default function config(phase: string): NextConfig {
   const esDev = phase === PHASE_DEVELOPMENT_SERVER;
 
   return {
+    // Build autocontenido para la imagen Docker (.next/standalone con server.js). Ver Dockerfile.
+    output: "standalone",
     cacheComponents: true,
     partialPrefetching: true,
     experimental: {
