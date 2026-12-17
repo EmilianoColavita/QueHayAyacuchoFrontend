@@ -8,13 +8,15 @@ type ImagenProps = {
   /** Atributo `sizes` de next/image (la imagen siempre llena su contenedor). */
   sizes: string;
   className?: string;
+  /** Precarga la imagen (solo para la foto principal de la página, la que define el LCP). */
+  preload?: boolean;
 };
 
 /**
  * Imagen que llena su contenedor (que tiene que ser `relative` y tener alto, p. ej. con
  * `aspect-*`) con `object-cover`. Si no hay URL, muestra un placeholder punteado.
  */
-export function Imagen({ src, alt, sizes, className = "" }: ImagenProps) {
+export function Imagen({ src, alt, sizes, className = "", preload = false }: ImagenProps) {
   if (!src) {
     return (
       <div
@@ -27,5 +29,15 @@ export function Imagen({ src, alt, sizes, className = "" }: ImagenProps) {
     );
   }
 
-  return <Image src={src} alt={alt} fill sizes={sizes} className={`object-cover ${className}`} />;
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      preload={preload}
+      fetchPriority={preload ? "high" : undefined}
+      className={`object-cover ${className}`}
+    />
+  );
 }
