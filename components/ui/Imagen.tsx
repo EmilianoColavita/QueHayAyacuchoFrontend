@@ -22,7 +22,7 @@ export function Imagen({ src, alt, sizes, className = "", variante = "claro" }: 
       <div
         role="img"
         aria-label={`Sin imagen: ${alt}`}
-        className={`absolute inset-0 grid place-items-center bg-size-[14px_14px] ${variante === "oscuro" ? "bg-bosque bg-[radial-gradient(color-mix(in_srgb,var(--color-crema)_14%,transparent)_1px,transparent_1px)] text-crema" : "bg-crema-200 bg-[radial-gradient(var(--color-linea)_1px,transparent_1px)] text-bosque"} ${className}`}
+        className={`absolute inset-0 grid bg-size-[14px_14px] ${variante === "oscuro" ? "items-start justify-items-end p-5 bg-bosque bg-[radial-gradient(color-mix(in_srgb,var(--color-crema)_14%,transparent)_1px,transparent_1px)] text-crema" : "bg-crema-200 bg-[radial-gradient(var(--color-linea)_1px,transparent_1px)] text-bosque place-items-center"} ${className}`}
       >
         <ImageIcon className="size-10 opacity-55" aria-hidden="true" />
       </div>
