@@ -1,0 +1,32 @@
+# Lo que no entra al contexto de `docker build`.
+
+# Dependencias y builds locales (se regeneran dentro de la imagen)
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno: nunca a la imagen (las da Dokploy en el build y en runtime)
+.env*
+
+# Git, CI y editores
+.git
+.github
+.gitignore
+.vscode
+.idea
+.claude
+*.log
+.DS_Store
+
+# Docs y maquetas: no hacen falta para construir
+docs
+maqueta
+README.md
+CLAUDE.md
+AGENTS.md
+Dockerfile
+.dockerignore
