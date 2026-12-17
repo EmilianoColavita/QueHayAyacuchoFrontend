@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
-import { sumarDias } from "@/lib/fechas";
-import { getCategorias, getEventos, getLugares, getRangoCuando, type EventoResumen } from "@/lib/api";
+import { formatearDia, sumarDias } from "@/lib/fechas";
+import { normalizar } from "@/lib/formato";
+import type { EntradaBusqueda } from "@/lib/busqueda";
+import {
+  getCategorias,
+  getEventos,
+  getLugares,
+  getRangoCuando,
+  type Categoria,
+  type EventoResumen,
+  type LugarResumen,
+} from "@/lib/api";
 import { Hero } from "@/components/home/Hero";
 import { Categorias } from "@/components/home/Categorias";
 import { EsteFinde } from "@/components/home/EsteFinde";
@@ -41,15 +51,56 @@ async function seguro<T>(promesa: Promise<T>, respaldo: T, que: string): Promise
 
 const paginaVacia = { content: [] as EventoResumen[], page: 0, size: 0, totalElements: 0, totalPages: 0 };
 
+/** Tope de la API (`size` 1–100): el índice de la búsqueda predictiva toma los próximos 100 eventos. */
+const EVENTOS_INDICE = 100;
+
+/**
+ * Índice de la búsqueda predictiva del hero. Se arma en el servidor (la API no se llama desde
+ * el navegador) y viaja liviano al cliente: sólo lo que se muestra y el texto normalizado.
+ */
+function armarIndice(eventos: EventoResumen[], lugares: LugarResumen[]): EntradaBusqueda[] {
+  return [
+    ...eventos.map((e) => ({
+      tipo: "evento" as const,
+      titulo: e.titulo,
+      url: `/eventos/${e.slug}`,
+      detalle: `${formatearDia(e.fechaInicio)} · ${e.lugar?.nombre ?? "Lugar a confirmar"}`,
+      texto: normalizar([e.titulo, e.categoria.nombre, e.lugar?.nombre ?? ""].join(" ")),
+    })),
+    ...lugares.map((l) => ({
+      tipo: "lugar" as const,
+      titulo: l.nombre,
+      url: `/lugares/${l.slug}`,
+      detalle:
+        l.cantidadProximosEventos > 0
+          ? `Lugar · ${l.cantidadProximosEventos} ${l.cantidadProximosEventos === 1 ? "próximo" : "próximos"}`
+          : "Lugar",
+      texto: normalizar([l.nombre, l.direccion ?? ""].join(" ")),
+    })),
+  ];
+}
+
+/** Cantidad de próximos eventos de cada categoría (totalElements de una página de 1). */
+async function conCantidades(categorias: Categoria[]) {
+  return Promise.all(
+    categorias.map(async (c) => ({
+      ...c,
+      cantidadProximos: (await seguro(getEventos({ categoria: c.slug, size: 1 }), paginaVacia, `los eventos de ${c.slug}`))
+        .totalElements,
+    })),
+  );
+}
+
 export default async function Home() {
   const rangoFinde = await getRangoCuando("finde");
 
-  const [categorias, finde, destacados, despues, lugares] = await Promise.all([
-    seguro(getCategorias(), [], "las categorías"),
+  const [categorias, finde, destacados, despues, lugares, proximos100] = await Promise.all([
+    seguro(getCategorias(), [], "las categorías").then(conCantidades),
     seguro(getEventos({ ...rangoFinde, size: 12 }), paginaVacia, "los eventos del finde"),
     seguro(getEventos({ destacado: true, size: 10 }), paginaVacia, "los destacados"),
     seguro(getEventos({ desde: sumarDias(rangoFinde.hasta, 1), size: 7 }), paginaVacia, "los próximos eventos"),
     seguro(getLugares(), [], "los lugares"),
+    seguro(getEventos({ size: EVENTOS_INDICE }), paginaVacia, "el índice de búsqueda"),
   ]);
 
   // Banner: el próximo destacado de varios días (una fiesta); si no hay, el próximo destacado.
@@ -64,7 +115,7 @@ export default async function Home() {
 
   return (
     <div className="pb-12">
-      <Hero />
+      <Hero indice={armarIndice(proximos100.content, lugares)} />
       <Categorias categorias={categorias} />
       <EsteFinde eventos={finde.content} rango={rangoFinde} />
       {destacado && <BannerDestacado evento={destacado} />}

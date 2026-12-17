@@ -47,6 +47,21 @@ porque las fuentes, los íconos y las fotos vienen de afuera.
   `imagenUrl`, `lugar`, `organizador`, `descripcion`, `linkEntradas`). Con `horaAConfirmar`, nunca se
   muestra «00:00».
 
+## Contraste del terracota (pendiente de llevar al front)
+
+El `#E8622C` no llega a AA con texto blanco (3,38:1), así que la maqueta suma dos tokens más oscuros.
+**Cuando se baje al front, hay que agregarlos a `app/globals.css` como `--color-terracota-700` y `--color-terracota-800`.**
+
+- `--terracota-700` (`#B8441A`): fondo de botones y etiquetas con texto blanco (5,41:1).
+- `--terracota-800` (`#A83E17`): texto chico terracota sobre fondos claros (5,08:1 o más) y hover de los botones de 700.
+- `--terracota` y `--terracota-600` quedan sólo para lo decorativo: destello, íconos, bordes, foco y cursivas de títulos grandes.
+- En el banner del evento destacado, la línea en cursiva va en `--terracota-claro` (el terracota sobre `--bosque-900` da 3,71:1).
+- Las tarjetas de categorías no cambian: el nombre en blanco va sobre la foto con un degradé oscuro, y el círculo terracota
+  del ícono es un gráfico (pide 3:1, y el blanco sobre `#E8622C` da 3,38:1).
+
+Capturas: `capturas/antes-contraste-v2-home-*.jpg`, `capturas/despues-contraste-v2-home-*.jpg` y el recorte
+`capturas/comparacion-contraste-boton-publicar.jpg` (arriba antes, abajo después).
+
 ## Dependencias externas (por CDN, sólo para la maqueta)
 
 | Qué | De dónde | Versión |
