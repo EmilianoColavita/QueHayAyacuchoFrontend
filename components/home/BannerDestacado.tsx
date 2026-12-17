@@ -47,7 +47,7 @@ export function BannerDestacado({ evento: e }: { evento: EventoResumen }) {
         </ul>
         <Link
           href={urlEvento(e.slug)}
-          className="mt-1.5 inline-flex min-h-11 items-center gap-2 rounded-full bg-terracota px-5 font-semibold text-white transition-colors hover:bg-terracota-600"
+          className="mt-1.5 inline-flex min-h-11 items-center gap-2 rounded-full bg-terracota-700 px-5 font-semibold text-white transition-colors hover:bg-terracota-800"
         >
           Ver más <span className="sr-only">sobre {e.titulo}</span>
           <ArrowRight className="size-4.5" aria-hidden="true" />

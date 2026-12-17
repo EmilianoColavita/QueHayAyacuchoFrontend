@@ -230,7 +230,7 @@
 .banner-contenido { padding-block: 2.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
 .banner-titulo { color: var(--blanco); font-weight: 700; font-size: clamp(2.4rem, 9vw, 4.75rem); line-height: .98; }
 .banner-linea {
-  display: block; margin-top: .3rem; font-style: italic; font-weight: 500; font-size: .5em; color: var(--terracota);
+  display: block; margin-top: .3rem; font-style: italic; font-weight: 500; font-size: .5em; color: var(--terracota-claro); /* terracota sobre bosque-900 da 3,71:1 y a 1,2 rem no alcanza */
 }
 .banner-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; font-size: 1.05rem; color: var(--crema); }
 .banner-datos li { display: flex; align-items: center; gap: .55rem; }

@@ -10,8 +10,8 @@ export const site = {
   contacto: "mailto:hola@quehayayacucho.com.ar",
 } as const;
 
+/** Navegación principal (header y menú mobile). Maqueta v2: sólo Agenda y Lugares, pegados al logo. */
 export const navegacion = [
   { href: "/agenda", label: "Agenda" },
   { href: "/lugares", label: "Lugares" },
-  { href: "/noticias", label: "Noticias" },
 ] as const;

@@ -15,8 +15,10 @@
   --bosque-900: #163a2b;
   --bosque-claro: #dcebd9;
   /* Acento terracota */
-  --terracota: #e8622c;
-  --terracota-600: #cf5020;
+  --terracota: #e8622c;                     /* sólo decorativo: destello, íconos, bordes, foco, cursivas ≥ 1,5 rem */
+  --terracota-600: #cf5020;                 /* decorativo: no usar para texto */
+  --terracota-700: #b8441a;                 /* fondo de botones y etiquetas con texto blanco (5,41:1) */
+  --terracota-800: #a83e17;                 /* texto chico sobre fondos claros (≥ 5,08:1) y hover de 700 */
   --terracota-claro: #fce3d5;
   /* Texto */
   --tinta: #1c1b19;
@@ -81,8 +83,8 @@ h1 em, h2 em, h3 em { color: var(--terracota); }
   border: 1.5px solid transparent; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, transform .2s;
 }
 .btn:active { transform: scale(.98); }
-.btn-primario { background: var(--terracota); color: var(--blanco); }
-.btn-primario:hover { background: var(--terracota-600); }
+.btn-primario { background: var(--terracota-700); color: var(--blanco); }
+.btn-primario:hover { background: var(--terracota-800); }
 .btn-bosque { background: var(--bosque); color: var(--crema); }
 .btn-bosque:hover { background: var(--bosque-900); }
 .btn-borde { background: transparent; border-color: var(--bosque); color: var(--bosque); }
@@ -104,8 +106,8 @@ h1 em, h2 em, h3 em { color: var(--terracota); }
 /* ───────────── Etiquetas ───────────── */
 .etiqueta { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .7rem; border-radius: var(--radius-pill); font-size: .85rem; font-weight: 600; line-height: 1.4; }
 .etiqueta-gratis { background: var(--bosque-claro); color: var(--bosque); }
-.etiqueta-precio { background: var(--terracota-claro); color: var(--terracota-600); }
-.etiqueta-destacado { background: var(--terracota); color: var(--blanco); }
+.etiqueta-precio { background: var(--terracota-claro); color: var(--terracota-800); }
+.etiqueta-destacado { background: var(--terracota-700); color: var(--blanco); }
 .etiqueta-categoria { background: var(--crema-200); color: var(--bosque); }
 .etiqueta svg { width: .9rem; height: .9rem; }
 
@@ -122,8 +124,8 @@ h1 em, h2 em, h3 em { color: var(--terracota); }
 .titulo-seccion { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .titulo-seccion h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); white-space: nowrap; }
 .titulo-seccion .linea { flex: 1; height: 1px; background: var(--linea); }
-.ver-mas { display: inline-flex; align-items: center; gap: .25rem; color: var(--terracota); font-weight: 600; white-space: nowrap; }
-.ver-mas:hover { color: var(--terracota-600); }
+.ver-mas { display: inline-flex; align-items: center; gap: .25rem; color: var(--terracota-800); font-weight: 600; white-space: nowrap; }
+.ver-mas:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ver-mas svg { width: 1rem; height: 1rem; transition: transform .2s; }
 .ver-mas:hover svg { transform: translateX(3px); }
 
@@ -192,7 +194,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 .aviso-info { background: var(--crema-200); color: var(--bosque); }
 .aviso-exito { background: var(--bosque-claro); color: var(--bosque); }
 .aviso-error { background: var(--peligro-claro); color: var(--peligro); }
-.aviso-pasado { background: var(--terracota-claro); color: var(--terracota-600); }
+.aviso-pasado { background: var(--terracota-claro); color: var(--terracota-800); }
 
 /* Estado vacío */
 .vacio { text-align: center; padding: 3rem 1rem; color: var(--tinta-suave); }
@@ -242,7 +244,7 @@ body.menu-abierto { overflow: hidden; }
 .menu-mobile .btn { margin-top: 1.25rem; }
 
 /* ───────────── Barra WhatsApp ───────────── */
-.barra-whatsapp { background: var(--terracota); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
+.barra-whatsapp { background: var(--terracota-700); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
 .barra-whatsapp .parte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; }
 .barra-whatsapp .parte svg { width: 1.75rem; height: 1.75rem; }
 .barra-whatsapp a.subrayado { text-decoration: underline; text-underline-offset: 3px; }
@@ -275,12 +277,12 @@ body.menu-abierto { overflow: hidden; }
   box-shadow: var(--shadow-card-hover); font-size: .8rem; cursor: pointer;
 }
 .maqueta-estados-toggle svg { width: .95rem; height: .95rem; }
-.maqueta-estados-toggle[aria-expanded="true"] { background: var(--terracota); }
+.maqueta-estados-toggle[aria-expanded="true"] { background: var(--terracota-700); }
 .maqueta-estados:not(.abierto) { display: none; }
 .maqueta-estados { position: fixed; bottom: calc(var(--estados-abajo, 1rem) + 2.75rem); right: 1rem; z-index: 60; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 2rem); padding: .45rem; border-radius: var(--radius-pill); background: var(--tinta); box-shadow: var(--shadow-card-hover); font-size: .8rem; }
 .maqueta-estados span { color: var(--crema); padding: .3rem .5rem; opacity: .7; }
 .maqueta-estados button { border: 0; border-radius: var(--radius-pill); padding: .3rem .7rem; background: transparent; color: var(--crema); cursor: pointer; }
-.maqueta-estados button[aria-pressed="true"] { background: var(--terracota); }
+.maqueta-estados button[aria-pressed="true"] { background: var(--terracota-700); }
 @media (min-width: 640px) {
   .maqueta-estados-toggle { display: none; }
   .maqueta-estados, .maqueta-estados:not(.abierto) { display: flex; bottom: var(--estados-abajo, 1rem); }

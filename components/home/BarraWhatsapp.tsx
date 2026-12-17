@@ -7,7 +7,7 @@ import { WhatsAppIcon } from "@/components/ui/BrandIcons";
 export function BarraWhatsapp() {
   return (
     <section aria-label="Sumate" className="mx-auto mt-10 max-w-7xl px-5 lg:px-8" data-revela>
-      <div className="flex flex-col gap-4 rounded-card bg-terracota p-5 font-semibold text-white md:flex-row md:items-center md:justify-between md:gap-5 md:rounded-2xl md:px-7 md:py-4">
+      <div className="flex flex-col gap-4 rounded-card bg-terracota-700 p-5 font-semibold text-white md:flex-row md:items-center md:justify-between md:gap-5 md:rounded-2xl md:px-7 md:py-4">
         <p className="flex items-center gap-3 text-[1.05rem]">
           <WhatsAppIcon className="size-8 shrink-0" />
           Recibí la agenda del finde por WhatsApp
