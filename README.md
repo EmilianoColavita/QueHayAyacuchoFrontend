@@ -164,7 +164,20 @@ Nunca se commitean los archivos `.env` ni `.env.local`. Solo los `.env.example`.
 | `MEDIA_URL` | `http://localhost:8080/media` | Origen **público** de las imágenes del backend (acepta varios separados por comas). Se lee **en el build** para configurar `next/image` |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | URL pública del sitio, para los links canónicos, Open Graph y el sitemap |
 | `USE_MOCKS` | `true` | `true` devuelve datos de prueba sin llamar al backend |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | | Por ahora no se usa. Será necesaria en el formulario "Publicá tu evento" (Google Places Autocomplete) |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | `AIza…` | Clave de Google Maps para buscar el lugar en "Publicá tu evento" (Google Places). Opcional: sin clave, el formulario avisa y el evento se manda como "Lugar a confirmar". Se lee **en el build** (va como build-arg en Docker). Ver [Clave de Google Maps](#clave-de-google-maps) |
+
+#### Clave de Google Maps
+
+El campo "Lugar" de `/publicar` usa **Google Places (API nueva)** desde el navegador: el backend recibe el lugar elegido con su `googlePlaceId` y lo reutiliza si ya existe.
+
+1. En [Google Cloud Console](https://console.cloud.google.com/), creá (o elegí) un proyecto con **facturación activada**. Places tiene un cupo mensual gratis que alcanza de sobra para este uso.
+2. En *APIs y servicios → Biblioteca*, habilitá **Maps JavaScript API** y **Places API (New)**.
+3. En *APIs y servicios → Credenciales*, creá una **clave de API** y restringila:
+   - *Restricciones de aplicación*: **Referentes HTTP**, con el dominio del sitio (p. ej. `https://quehayayacucho.com.ar/*`) y, para desarrollo, `http://localhost:3000/*`.
+   - *Restricciones de API*: solo **Maps JavaScript API** y **Places API (New)**.
+4. Ponela en `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (`.env.local` en desarrollo; en Dokploy, como **build-arg**, porque las `NEXT_PUBLIC_*` se incrustan en el build).
+
+La clave queda visible en el navegador (es pública por diseño): lo que la protege son las restricciones del punto 3. Si falta o Google la rechaza, el formulario muestra un aviso y manda `lugar: null` ("Lugar a confirmar").
 
 ### Raíz y backend (`.env`, a partir de `.env.example`)
 
@@ -228,7 +241,7 @@ La **fuente de verdad** es la documentación OpenAPI del backend: **Swagger UI**
 | GET | `/categorias` | Música, Teatro, Ferias, Deportes, Infantil, Gastronomía |
 | GET | `/noticias?page=&size=` · `/noticias/{slug}` | Noticias |
 | GET | `/sitemap` | Slugs indexables con `actualizadoEn` |
-| POST | `/eventos/propuestas` | *Próximamente:* propuesta pública (multipart + imagen) |
+| POST | `/eventos/propuestas` | Propuesta pública "Publicá tu evento" (multipart: `datos` JSON + `imagen` opcional). Queda pendiente de moderación |
 | POST | `/auth/login`, `/admin/...` | *Próximamente:* panel de administración (JWT) |
 
 Reglas importantes:
@@ -291,7 +304,7 @@ Reglas importantes:
 3. **Los 404 de la API devuelven `null`, no lanzan un error.** Patrón: `const e = await getEvento(slug); if (!e) notFound();`. Un error lanzado dentro de `"use cache"` pierde su clase al serializarse.
 4. **Postgres de dev escucha en el puerto 5433**, no en el 5432, para no chocar con un Postgres instalado localmente.
 5. **`MEDIA_URL` se lee en el build**, no en runtime. Si cambia el dominio de las imágenes, hay que volver a compilar el frontend.
-6. **Formulario "Publicá tu evento":** si el envío pasa por el servidor de Next, hay que reenviar la IP real del cliente en `X-Forwarded-For`, porque el backend limita las propuestas por IP.
+6. **Formulario "Publicá tu evento":** se envía con una Server Action (`app/publicar/actions.ts`), que reenvía la IP real del cliente en `X-Forwarded-For` porque el backend limita las propuestas por IP. El límite de cuerpo de las Server Actions se subió a 6 MB (`experimental.serverActions.bodySizeLimit` en `next.config.ts`) para la imagen de hasta 5 MB; si hay un proxy delante, tiene que aceptar ese tamaño.
 
 ---
 
@@ -304,7 +317,7 @@ Reglas importantes:
 - [x] 3. Home completa y responsive
 - [x] 4. Agenda con filtros y ficha de evento con SEO completo (metadata, OG, JSON-LD)
 - [ ] 5. Lugares y noticias
-- [ ] 6. Formulario "Publicá tu evento"
+- [x] 6. Formulario "Publicá tu evento"
 - [ ] 7. Sitemap, robots y Dockerfile
 
 ### Backend

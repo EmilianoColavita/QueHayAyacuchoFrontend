@@ -40,6 +40,7 @@ que-hay-ayacucho/
   - `MEDIA_URL`: origen **público** de las imágenes del backend (dev: `http://localhost:8080/media`). Acepta varios separados por comas. Se lee en el **build** para armar `images.remotePatterns`, así que en Docker va como build-arg. En `next dev` con localhost se activa `dangerouslyAllowLocalIP`.
   - `NEXT_PUBLIC_SITE_URL`: URL pública del sitio (canonical, OG, sitemap).
   - `USE_MOCKS=true`: la capa `lib/api` devuelve datos de prueba en lugar de llamar al backend.
+  - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: clave de Google Places para el campo "Lugar" de `/publicar` (se lee en el build). Opcional: sin clave, el lugar se manda como `null` ("Lugar a confirmar").
 - Se desarrolla en **Windows**. Deploy en un **VPS con Dokploy**, con un Dockerfile y `output: "standalone"`.
 
 ## Diseño
@@ -118,7 +119,7 @@ app/
 | GET | `/noticias?page=&size=` | `Pagina<NoticiaResumen>` |
 | GET | `/noticias/{slug}` | `NoticiaDetalle` |
 | GET | `/sitemap` | `Sitemap` (`{ eventos, lugares, noticias }` con `slug` y `actualizadoEn`; incluye eventos pasados) |
-| POST | `/eventos/propuestas` | **todavía no existe** (etapa 4 del backend); multipart + lugar con Google Places |
+| POST | `/eventos/propuestas` | `PropuestaRecibida` (201). Multipart: `datos` (JSON) + `imagen` opcional; lugar como Place de Google. Se usa desde `app/publicar/actions.ts` |
 | POST | `/auth/login` y `/admin/...` | **todavía no existen** (etapa 5 del backend) |
 
 Detalles del contrato:

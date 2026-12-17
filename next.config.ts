@@ -36,6 +36,12 @@ export default function config(phase: string): NextConfig {
   return {
     cacheComponents: true,
     partialPrefetching: true,
+    experimental: {
+      serverActions: {
+        // "Publicá tu evento" sube una imagen de hasta 5 MB por Server Action (default: 1 MB).
+        bodySizeLimit: "6mb",
+      },
+    },
     images: {
       remotePatterns: [
         ...patrones,
