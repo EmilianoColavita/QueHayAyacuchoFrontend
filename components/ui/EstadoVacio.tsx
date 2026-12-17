@@ -18,7 +18,7 @@ type EstadoVacioProps = {
 };
 
 const estilos: Record<NonNullable<Accion["estilo"]>, string> = {
-  terracota: "bg-terracota text-white hover:bg-terracota-600",
+  terracota: "bg-terracota-700 text-white hover:bg-terracota-800",
   bosque: "bg-bosque text-crema hover:bg-bosque-900",
   borde: "border-[1.5px] border-linea bg-white text-bosque hover:border-bosque",
 };
