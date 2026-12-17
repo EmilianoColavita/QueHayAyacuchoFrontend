@@ -8,7 +8,7 @@ export default function ErrorEvento({ retry }: { error: unknown; retry: () => vo
   return (
     <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
       <div role="alert" className="mx-auto flex max-w-2xl gap-3 rounded-card border border-terracota/40 bg-terracota-claro p-5 text-tinta">
-        <CircleAlert className="mt-0.5 size-6 shrink-0 text-terracota-600" aria-hidden="true" />
+        <CircleAlert className="mt-0.5 size-6 shrink-0 text-terracota-700" aria-hidden="true" />
         <div>
           <h1 className="text-[1.05rem] font-bold">No pudimos cargar este evento</h1>
           <p className="mt-1">Hubo un problema al conectar con el servidor. Probá de nuevo en unos minutos.</p>

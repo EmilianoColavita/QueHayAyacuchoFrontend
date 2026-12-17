@@ -31,11 +31,11 @@ import { EtiquetaDestacado, EtiquetaPrecio } from "./Etiquetas";
 import { TarjetaEvento } from "./TarjetaEvento";
 
 const boton = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors";
-const botonPrimario = `${boton} bg-terracota text-white hover:bg-terracota-600`;
+const botonPrimario = `${boton} bg-terracota-700 text-white hover:bg-terracota-800`;
 const botonBorde = `${boton} border-[1.5px] border-bosque text-bosque hover:bg-bosque hover:text-crema`;
 const botonBosque = `${boton} bg-bosque text-crema hover:bg-bosque-900`;
 const enlaceNaranja =
-  "inline-flex w-fit items-center gap-1 font-semibold text-terracota-600 hover:text-tinta hover:underline hover:underline-offset-[3px]";
+  "inline-flex w-fit items-center gap-1 font-semibold text-terracota-700 hover:text-tinta hover:underline hover:underline-offset-[3px]";
 
 const urlLugar = (slug: string) => `/lugares/${encodeURIComponent(slug)}`;
 const urlAgendaCategoria = (slug: string) => `/agenda?categoria=${encodeURIComponent(slug)}`;
@@ -222,7 +222,7 @@ function DatosEvento({ evento: e, pasado, compartir }: { evento: EventoDetalle; 
           <span className="font-semibold">{fecha.titulo}</span>
           {fecha.sub &&
             (e.horaAConfirmar ? (
-              <span className="w-fit rounded-full bg-terracota-claro px-2.5 py-0.5 text-[0.92rem] font-semibold text-terracota-600">
+              <span className="w-fit rounded-full bg-terracota-claro px-2.5 py-0.5 text-[0.92rem] font-semibold text-terracota-700">
                 {fecha.sub}
               </span>
             ) : (

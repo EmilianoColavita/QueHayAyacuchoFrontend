@@ -39,7 +39,7 @@ export default function AgendaPage({ searchParams }: PageProps<"/agenda">) {
     <>
       <section className="relative overflow-hidden bg-crema bg-[radial-gradient(120%_90%_at_100%_0%,var(--color-terracota-claro)_0%,transparent_55%),radial-gradient(90%_80%_at_0%_100%,var(--color-bosque-claro)_0%,transparent_60%)] pt-8 pb-6 lg:pt-14 lg:pb-10">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <p className="mb-2.5 inline-flex items-center gap-1.5 text-[0.8rem] font-bold tracking-[0.08em] text-terracota-600 uppercase">
+          <p className="mb-2.5 inline-flex items-center gap-1.5 text-[0.8rem] font-bold tracking-[0.08em] text-terracota-700 uppercase">
             <CalendarDays className="size-4" aria-hidden="true" />
             Qué hay para hacer
           </p>

@@ -83,7 +83,7 @@ export function FiltrosAgenda({ filtros: f, categorias }: { filtros: Filtros; ca
             <Link
               href="/agenda"
               scroll={false}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-2.5 font-semibold whitespace-nowrap text-terracota-600 underline underline-offset-[3px] hover:text-tinta"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-2.5 font-semibold whitespace-nowrap text-terracota-700 underline underline-offset-[3px] hover:text-tinta"
             >
               <X className="size-4" aria-hidden="true" />
               Limpiar filtros

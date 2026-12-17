@@ -55,7 +55,7 @@ export async function ResultadosAgenda({ filtros: f, rango, hoy }: Props) {
                   {t.texto}
                 </h2>
                 {t.extra && (
-                  <span className="shrink-0 rounded-full bg-terracota px-3 py-0.5 text-sm font-semibold text-white">{t.extra}</span>
+                  <span className="shrink-0 rounded-full bg-terracota-700 px-3 py-0.5 text-sm font-semibold text-white">{t.extra}</span>
                 )}
                 <span aria-hidden="true" className="h-px flex-1 bg-linea" />
               </div>
@@ -101,7 +101,7 @@ function VacioAgenda({ conFiltros }: { conFiltros: boolean }) {
       </p>
       <Link
         href={conFiltros ? "/agenda" : "/publicar"}
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-terracota px-6 font-semibold text-white transition-colors hover:bg-terracota-600"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-terracota-700 px-6 font-semibold text-white transition-colors hover:bg-terracota-800"
       >
         {conFiltros && <RotateCcw className="size-4" aria-hidden="true" />}
         {conFiltros ? "Limpiar filtros" : "Publicá tu evento"}
@@ -113,7 +113,7 @@ function VacioAgenda({ conFiltros }: { conFiltros: boolean }) {
 function ErrorAgenda({ url }: { url: string }) {
   return (
     <div role="alert" className="mx-auto flex max-w-2xl gap-3 rounded-card border border-terracota/40 bg-terracota-claro p-5 text-tinta">
-      <CircleAlert className="mt-0.5 size-6 shrink-0 text-terracota-600" aria-hidden="true" />
+      <CircleAlert className="mt-0.5 size-6 shrink-0 text-terracota-700" aria-hidden="true" />
       <div>
         <p className="text-[1.05rem] font-bold">No pudimos cargar la agenda</p>
         <p className="mt-1">Hubo un problema al conectar con el servidor. Probá de nuevo en unos minutos.</p>

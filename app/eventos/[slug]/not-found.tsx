@@ -5,7 +5,7 @@ export default function EventoNoEncontrado() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
       <div className="mx-auto max-w-xl rounded-card bg-white px-5 py-10 text-center shadow-card sm:px-10 sm:py-14">
-        <div aria-hidden="true" className="mb-4 inline-grid size-18 place-items-center rounded-full bg-terracota-claro text-terracota-600">
+        <div aria-hidden="true" className="mb-4 inline-grid size-18 place-items-center rounded-full bg-terracota-claro text-terracota-700">
           <CalendarSearch className="size-8" />
         </div>
         <p className="mb-1.5 text-[0.8rem] font-bold tracking-widest text-tinta-suave uppercase">Error 404</p>
@@ -19,7 +19,7 @@ export default function EventoNoEncontrado() {
         <div className="flex flex-wrap justify-center gap-2.5">
           <Link
             href="/agenda"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-terracota px-6 font-semibold text-white transition-colors hover:bg-terracota-600"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-terracota-700 px-6 font-semibold text-white transition-colors hover:bg-terracota-800"
           >
             <CalendarDays className="size-5" aria-hidden="true" />
             Ver la agenda
