@@ -60,7 +60,7 @@ export function MenuMobile() {
             <Link
               href="/publicar"
               onClick={cerrar}
-              className="mt-6 flex h-12 items-center justify-center rounded-full bg-terracota font-semibold text-white transition-colors hover:bg-terracota-600"
+              className="mt-6 flex h-12 items-center justify-center rounded-full bg-terracota-700 font-semibold text-white transition-colors hover:bg-terracota-800"
             >
               Publicá tu evento
             </Link>
