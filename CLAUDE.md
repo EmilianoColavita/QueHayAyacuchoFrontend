@@ -57,7 +57,8 @@ Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagoni
   - **Outfit**: texto, botones, chips y menú, con `font-sans`, que es el default. Sans geométrica redondeada, muy legible en mobile.
 - **Logo:** wordmark "Que hay / Ayacucho" en Fraunces bold, en dos líneas, con un destello naranja en SVG ([components/layout/Logo.tsx](components/layout/Logo.tsx)).
 - **Tokens de Tailwind v4:** se definen en `app/globals.css` con `@theme`, porque no hay `tailwind.config`.
-  - Colores: `crema`, `crema-200`, `linea`, `bosque`, `bosque-900`, `bosque-claro`, `terracota`, `terracota-600`, `terracota-claro`, `tinta`, `tinta-suave`.
+  - Colores: `crema`, `crema-200`, `linea`, `bosque`, `bosque-900`, `bosque-claro`, `terracota`, `terracota-600`, `terracota-700`, `terracota-800`, `terracota-claro`, `tinta`, `tinta-suave`.
+  - **Texto blanco sobre naranja:** usar `bg-terracota-700` (hover `terracota-800`). El `terracota` de marca da 3,4:1 con blanco y no llega a AA.
   - Formas: `rounded-card`, `shadow-card`, `shadow-card-hover`.
 - **Componentes:**
   - tarjetas con bordes redondeados y sombra suave
@@ -73,9 +74,9 @@ Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagoni
 
 ### Home (de arriba hacia abajo)
 
-1. **Header:** logo; menú con Agenda, Lugares y Noticias; botón naranja "Publicá tu evento"; ícono de búsqueda. En mobile, menú hamburguesa.
-2. **Hero:** video de fondo en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos), título "¿Qué hacemos en Ayacucho?", buscador y chips Hoy / Este finde / Este mes / Gratis, que llevan a `/agenda` con el filtro aplicado.
-3. **Categorías:** íconos en círculos (Música, Teatro, Ferias, Deportes, Infantil, Gastronomía).
+1. **Header** (maqueta v2): logo con Agenda y Lugares pegados (separador fino, punto terracota en la página actual); a la derecha, lupa y botón "Publicá tu evento". En mobile, lupa + menú hamburguesa.
+2. **Hero:** video de fondo en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos). Título "¿Qué hacemos en Ayacucho?", buscador con **búsqueda predictiva** (`BuscadorPredictivo`, combobox ARIA 1.2; el índice de próximos eventos y lugares lo arma el servidor, lógica en `lib/busqueda.ts`) y chips Hoy / Este finde / Este mes, que llevan a `/agenda` con el filtro aplicado. Desde tablet el bloque va a la izquierda con un degradé (`velo-hero`); en el celular, abajo.
+3. **Categorías:** tarjetas con foto (`public/img/categorias/<slug>.webp`), ícono, nombre y cantidad de próximos eventos; carrusel en el celular, 3 columnas en tablet y 6 en escritorio, con entrada escalonada (sin animaciones con movimiento reducido).
 4. **"Este finde":** tarjetas grandes de eventos y "Ver más →".
 5. **Banner** del evento destacado.
 6. **"Lugares":** tarjetas con foto y cantidad de próximos eventos.

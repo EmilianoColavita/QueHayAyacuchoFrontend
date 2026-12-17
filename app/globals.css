@@ -15,6 +15,9 @@
   /* Acento terracota */
   --color-terracota: #e8622c;
   --color-terracota-600: #cf5020; /* hover */
+  /* Botones con texto blanco: el terracota de marca da 3,4:1 con blanco y no llega a AA (4,5:1). */
+  --color-terracota-700: #b8461b; /* 5,3:1 con blanco */
+  --color-terracota-800: #9c3a16; /* hover del 700 */
   --color-terracota-claro: #fce3d5; /* fondo etiqueta de precio */
 
   /* Texto */
@@ -32,6 +35,18 @@
 
   /* Animaciones */
   --animate-entra: entra 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-sugerencias: sugerencias 0.18s ease-out both;
+
+  @keyframes sugerencias {
+    from {
+      opacity: 0;
+      transform: translateY(-0.35rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes entra {
     from {
@@ -97,5 +112,56 @@
   [data-revela="oculto"] {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+/*
+ * Velo del hero (maqueta v2): en el celular el texto va abajo y el degradé sólo oscurece la
+ * mitad inferior; desde tablet el bloque va a la izquierda y el degradé corre de izquierda a
+ * derecha, así el video se ve limpio del centro a la derecha.
+ */
+@utility velo-hero {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-tinta) 25%, transparent) 0%,
+    transparent 25%,
+    transparent 38%,
+    color-mix(in srgb, var(--color-bosque-900) 70%, transparent) 62%,
+    color-mix(in srgb, var(--color-bosque-900) 94%, transparent) 100%
+  );
+
+  @media (width >= 48rem) {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-bosque-900) 92%, transparent) 0%,
+        color-mix(in srgb, var(--color-bosque-900) 78%, transparent) 30%,
+        color-mix(in srgb, var(--color-bosque-900) 30%, transparent) 55%,
+        transparent 75%
+      ),
+      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 20%, transparent) 0%, transparent 30%);
+  }
+}
+
+/*
+ * Categorías: entrada escalonada de las tarjetas cuando la sección aparece al hacer scroll
+ * (usa el mismo data-revela de <RevelarAlScroll />; cada <li> trae su índice en --i).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-revela] [data-escalonado] > li {
+    transition:
+      opacity 0.6s ease,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+
+  [data-revela="oculto"] [data-escalonado] > li {
+    opacity: 0;
+    transform: translateY(1.75rem) scale(0.96);
+  }
+
+  /* La sección en sí no se desplaza: el movimiento lo hacen las tarjetas. */
+  [data-revela]:has([data-escalonado]) {
+    transform: none !important;
   }
 }

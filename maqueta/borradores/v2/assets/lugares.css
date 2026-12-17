@@ -2,7 +2,7 @@
    Sólo variables de :root (estilos.css). Mobile-first. */
 
 /* ───────────── Compartido ───────────── */
-.antetitulo { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--terracota-600); margin: 0 0 .75rem; }
+.antetitulo { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--terracota-800); margin: 0 0 .75rem; }
 .antetitulo svg { width: 1rem; height: 1rem; }
 
 /* Píldora «N próximos eventos» */
@@ -60,7 +60,7 @@
 .fecha-corta .numero { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.15rem; margin-top: .1rem; }
 .tarjeta-lugar .titulo-evento { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--tinta); }
 .tarjeta-lugar .sin-proximos { margin: .25rem 0 0; color: var(--tinta-suave); font-size: .95rem; }
-.tarjeta-lugar .ver-lugar { display: inline-flex; align-items: center; gap: .3rem; margin-top: auto; padding-top: .9rem; color: var(--terracota-600); font-weight: 600; }
+.tarjeta-lugar .ver-lugar { display: inline-flex; align-items: center; gap: .3rem; margin-top: auto; padding-top: .9rem; color: var(--terracota-800); font-weight: 600; }
 .tarjeta-lugar .ver-lugar svg { width: 1rem; height: 1rem; transition: transform .2s; }
 .tarjeta-lugar:hover .ver-lugar svg { transform: translateX(3px); }
 .tarjeta-lugar.apagada .foto img { filter: saturate(.55); }
@@ -100,7 +100,7 @@
 .lugar-mapa { overflow: hidden; }
 .lugar-mapa iframe { display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; background: var(--crema-200); }
 .lugar-mapa .pie-mapa { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; font-size: .9rem; color: var(--tinta-suave); }
-.lugar-mapa .pie-mapa a { color: var(--terracota-600); font-weight: 600; white-space: nowrap; }
+.lugar-mapa .pie-mapa a { color: var(--terracota-800); font-weight: 600; white-space: nowrap; }
 .lugar-mapa .pie-mapa a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .lugar-eventos > h2 { font-size: clamp(1.9rem, 6vw, 2.75rem); font-weight: 700; text-wrap: balance; }
