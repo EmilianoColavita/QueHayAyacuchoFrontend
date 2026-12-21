@@ -11,6 +11,17 @@ import { Imagen } from "@/components/ui/Imagen";
 import { WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { urlNoticia } from "@/components/noticias/TarjetaNoticia";
 
+/**
+ * Un slug que no se prerenderó en el build espera la página completa en lugar de servir el
+ * "fallback shell" de Partial Prefetching (que sale con 200 antes de saber si existe). Así un
+ * slug inexistente responde un 404 real desde la primera visita, no un soft 404 con noindex.
+ * Exige que todo lo que usa la página esté cacheado ("use cache"), cosa que ya cumple lib/api.
+ * `instant = false` declara que la ruta bloquea a propósito en `params` (si no, `next dev`
+ * avisa "URL data outside of Suspense"): el slug decide si la respuesta es 200 o 404.
+ */
+export const ensureStatic = "navigation";
+export const instant = false;
+
 export function generateStaticParams() {
   return slugsParaPrerender("noticias");
 }
