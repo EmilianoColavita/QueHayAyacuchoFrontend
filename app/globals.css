@@ -71,13 +71,36 @@
   letter-spacing: -0.015em;
 }
 
+/*
+ * Maqueta v3: grano fino de papel SOLO en los fondos de color liso (crema, crema-200, barra superior,
+ * menú, filtros de la agenda, barra de WhatsApp y footer). Fotos, tarjetas y video quedan limpios.
+ * Ruido SVG en data URI (~1 KB), con motas claras y oscuras que se compensan. Contraste medido sobre la
+ * ventana de 6×6 px más desfavorable: terracota-800 sobre crema-200 4,87:1, tinta-suave sobre crema
+ * 5,89:1, blanco sobre terracota-700 5,08:1, crema sobre bosque 8,01:1.
+ *
+ * --alto-barra: alto de la barra superior (crece en la v3 para que «AYACUCHO» del logo se lea).
+ */
+:root {
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --alto-barra: 4.75rem;
+
+  @media (width >= 64rem) {
+    --alto-barra: 5.75rem;
+  }
+}
+
+/* Textura de papel sobre un fondo de color liso: se combina con bg-crema, bg-bosque, etc. */
+@utility grano {
+  background-image: var(--textura-grano);
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply bg-crema text-tinta font-sans antialiased;
+    @apply bg-crema grano text-tinta font-sans antialiased;
   }
 
   :focus-visible {
@@ -116,16 +139,16 @@
 }
 
 /*
- * Velo del hero (maqueta v2): en el celular el texto va abajo y el degradé sólo oscurece la
- * mitad inferior; desde tablet el bloque va a la izquierda y el degradé corre de izquierda a
- * derecha, así el video se ve limpio del centro a la derecha.
+ * Velo del hero (maqueta v3): en el celular el texto va abajo y el degradé sólo oscurece la
+ * mitad inferior (más una franja arriba para la barra); desde tablet el bloque va a la DERECHA
+ * y el degradé corre de derecha a izquierda, así la catedral (a la izquierda del video) queda limpia.
  */
 @utility velo-hero {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-tinta) 25%, transparent) 0%,
-    transparent 25%,
-    transparent 38%,
+    color-mix(in srgb, var(--color-tinta) 30%, transparent) 0%,
+    transparent 16%,
+    transparent 40%,
     color-mix(in srgb, var(--color-bosque-900) 70%, transparent) 62%,
     color-mix(in srgb, var(--color-bosque-900) 94%, transparent) 100%
   );
@@ -133,13 +156,122 @@
   @media (width >= 48rem) {
     background:
       linear-gradient(
-        90deg,
+        270deg,
         color-mix(in srgb, var(--color-bosque-900) 92%, transparent) 0%,
-        color-mix(in srgb, var(--color-bosque-900) 78%, transparent) 30%,
+        color-mix(in srgb, var(--color-bosque-900) 80%, transparent) 30%,
         color-mix(in srgb, var(--color-bosque-900) 30%, transparent) 55%,
-        transparent 75%
+        transparent 72%
       ),
-      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 20%, transparent) 0%, transparent 30%);
+      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 30%, transparent) 0%, transparent 22%);
+  }
+}
+
+/*
+ * Ola crema al pie del hero (maqueta v3): mismo lenguaje curvo que la barra. Máscara SVG
+ * estirable (preserveAspectRatio="none") sobre un bloque crema con grano.
+ */
+@utility ola-hero {
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.75rem;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--color-crema) var(--textura-grano);
+    --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 38C14 8 27 2 42 22S68 70 84 46S96 8 100 14V100H0Z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--ola) no-repeat 0 0 / 100% 100%;
+    mask: var(--ola) no-repeat 0 0 / 100% 100%;
+
+    @media (width >= 64rem) {
+      height: 4rem;
+    }
+  }
+}
+
+/*
+ * Barra superior (maqueta v3). En las páginas internas es una barra crema entera con grano.
+ * En el Home (cuando la página tiene un [data-hero-home]) flota fija sobre el video: el fondo es
+ * transparente y el panel crema de la izquierda (logo, Agenda y Lugares) es un ::before con una
+ * máscara SVG cuyo borde de abajo baja en una ola suave y se abre hacia la derecha, donde la barra
+ * se funde con el video y queda «Publicá tu evento». Apenas se hace scroll (data-solida, lo pone
+ * <BarraAlScroll />) o con el menú del celular abierto (data-menu-abierto), vuelve a ser la barra entera.
+ */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--color-linea);
+  background: color-mix(in srgb, var(--color-crema) 94%, transparent) var(--textura-grano);
+  backdrop-filter: blur(10px);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    backdrop-filter 0.3s;
+}
+
+body:has([data-hero-home]) .barra {
+  position: fixed;
+  inset-inline: 0;
+  --ola-barra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100C93 3 87 22 77 42C66 64 52 86 34 92C21 96 10 90 0 84Z'/%3E%3C/svg%3E");
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    width: 68%;
+    height: calc(var(--alto-barra) + 1.1rem);
+    background: var(--color-crema) var(--textura-grano);
+    -webkit-mask: var(--ola-barra) no-repeat 0 0 / 100% 100%;
+    mask: var(--ola-barra) no-repeat 0 0 / 100% 100%;
+    transition: opacity 0.3s;
+
+    @media (width >= 56.25rem) {
+      width: max(60%, 46rem);
+      height: calc(var(--alto-barra) + 1.75rem);
+    }
+  }
+
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:not([data-solida], [data-menu-abierto]) {
+    background: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+  }
+
+  /* Sobre el video quedan el menú (celular) y «Publicá tu evento»: con sombra para despegarlos de la foto. */
+  &:not([data-solida], [data-menu-abierto]) [data-boton-menu] {
+    color: white;
+    background: color-mix(in srgb, var(--color-bosque-900) 55%, transparent);
+  }
+
+  &:not([data-solida], [data-menu-abierto]) [data-boton-publicar] {
+    box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--color-tinta) 80%, transparent);
+  }
+
+  &:is([data-solida], [data-menu-abierto]) {
+    box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--color-tinta) 45%, transparent);
+  }
+
+  &:is([data-solida], [data-menu-abierto])::before {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra,
+  .barra::before {
+    transition: none;
   }
 }
 

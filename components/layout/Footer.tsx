@@ -13,10 +13,10 @@ export async function Footer() {
   const links = [...navegacion, { href: "/publicar", label: "Publicá tu evento" }, { href: site.contacto, label: "Contacto" }];
 
   return (
-    <footer className="mt-auto bg-bosque text-crema">
+    <footer className="mt-auto bg-bosque grano text-crema">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-12 lg:px-8">
         <div>
-          <Logo variante="claro" />
+          <Logo variante="claro" imgClassName="h-17 lg:h-19" />
           <p className="mt-3 max-w-xs text-sm text-crema/70">
             La agenda cultural de Ayacucho, provincia de Buenos Aires.
           </p>

@@ -7,7 +7,7 @@ export function Proximamente({ eventos }: { eventos: EventoResumen[] }) {
   if (eventos.length === 0) return null;
 
   return (
-    <section aria-labelledby="prox-titulo" className="bg-crema-200 py-10 lg:py-14" data-revela>
+    <section aria-labelledby="prox-titulo" className="bg-crema-200 grano py-10 lg:py-14" data-revela>
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <TituloSeccion id="prox-titulo" largo verMas={{ href: "/agenda", texto: "Ver agenda completa" }}>
           Próximamente <em>en la agenda</em>
