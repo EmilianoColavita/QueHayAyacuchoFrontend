@@ -38,15 +38,12 @@
   --shadow-card-hover: 0 2px 4px rgb(28 27 25 / 0.06), 0 16px 36px -10px rgb(28 27 25 / 0.2);
   --degrade-foto: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.78) 100%);
 
-  /* Texturas (v3): tela de LINO bien visible en lugar de colores planos. Es un SVG en data URI (sin imágenes, ~1,8 KB),
-     baldosa de 240 px sin costuras: vetas horizontales y verticales (feTurbulence estirado) + un grano fino.
-     Medido en Chrome sobre el promedio de una ventana de 6×6 px (el tamaño de un trazo de letra), en la zona más oscura:
-       · crema: tinta-suave 5,19:1, terracota-800 4,70:1 · crema-200: tinta-suave 4,74:1 (el link terracota-800 de
-         «Próximamente» pasa a bosque, porque ahí quedaba en 4,30:1)
-       · bosque (vetas claras): crema 5,75:1 · terracota-700 (sólo vetas oscuras): blanco 5,54:1 */
-  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45 0 0 0 -0.225'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Cfilter id='ho'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ho)'/%3E%3Cfilter id='hc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.39 0 0 0 -0.195'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hc)'/%3E%3Cfilter id='vo'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vo)'/%3E%3Cfilter id='vc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.39 0 0 0 -0.195'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vc)'/%3E%3C/svg%3E");
-  --textura-terracota: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Cfilter id='ho'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ho)'/%3E%3Cfilter id='vo'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vo)'/%3E%3C/svg%3E");
-  --textura-bosque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.4 0 0 0 0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Cfilter id='ho'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.35 0 0 0 0.175'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ho)'/%3E%3Cfilter id='hc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45499999999999996 0 0 0 -0.22749999999999998'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hc)'/%3E%3Cfilter id='vo'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.35 0 0 0 0.175'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vo)'/%3E%3Cfilter id='vc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45499999999999996 0 0 0 -0.22749999999999998'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vc)'/%3E%3C/svg%3E");
+  /* Textura (v3): grano fino de papel/película, como en la referencia del dueño. Es una CAPA FIJA sobre toda la
+     página (body::after), así cubre por igual fondos, tarjetas, fotos y el video. Ruido SVG en data URI (~1 KB, sin
+     imágenes), con motas claras y oscuras que se compensan. Contraste medido en Chrome sobre la ventana de 6×6 px
+     más desfavorable: terracota-800 sobre crema-200 4,63:1, tinta-suave sobre crema 5,59:1, blanco sobre
+     terracota-700 4,87:1, crema sobre bosque 7,35:1. */
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 0 0 0 0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.8 0 0 0 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
 
   /* Layout */
   --ancho: 76rem;
@@ -59,12 +56,19 @@
 html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--crema) var(--textura-grano);
+  background: var(--crema);
   color: var(--tinta);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+/* v3: grano sobre toda la página (no intercepta clics ni el foco). Va «absolute» sobre el body entero en lugar de
+   «fixed»: cubre todo el documento y no obliga a repintar al hacer scroll. */
+body { position: relative; }
+body::after {
+  content: ""; position: absolute; inset: 0; z-index: 100; pointer-events: none;
+  background: var(--textura-grano);
 }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -134,7 +138,7 @@ h1 em, h2 em, h3 em { color: var(--terracota); }
 /* ───────────── Títulos de sección ───────────── */
 .titulo-seccion { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .titulo-seccion h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); white-space: nowrap; }
-.titulo-seccion .linea { flex: 1; height: 1px; background: color-mix(in srgb, var(--bosque) 28%, transparent); } /* v3: más marcada para que no se pierda sobre el lino */
+.titulo-seccion .linea { flex: 1; height: 1px; background: var(--linea); }
 .ver-mas { display: inline-flex; align-items: center; gap: .25rem; color: var(--terracota-800); font-weight: 600; white-space: nowrap; }
 .ver-mas:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ver-mas svg { width: 1rem; height: 1rem; transition: transform .2s; }
@@ -222,7 +226,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
    izquierda cuyo borde de abajo baja en una ola suave y se abre hacia la derecha, donde la barra se funde con el
    video (ahí queda «Publicá tu evento»). Apenas se hace scroll (.solido) y en las demás pantallas es una barra crema entera. */
 .header {
-  position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--crema) 94%, transparent) var(--textura-grano); backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--crema) 94%, transparent); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--linea); transition: background .3s, border-color .3s, box-shadow .3s, backdrop-filter .3s;
 }
 .header .contenedor { display: flex; align-items: center; height: var(--header-alto); gap: 1rem; }
@@ -258,7 +262,7 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 .header-sobre-hero::before {
   content: ""; position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
   width: 68%; height: calc(var(--header-alto) + 1.1rem);
-  background: var(--crema) var(--textura-grano);
+  background: var(--crema);
   -webkit-mask: var(--ola-barra) no-repeat 0 0 / 100% 100%; mask: var(--ola-barra) no-repeat 0 0 / 100% 100%;
   transition: opacity .3s;
 }
@@ -276,20 +280,20 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 .header-sobre-hero:not(.solido) .btn-publicar { box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--tinta) 80%, transparent); }
 .header-sobre-hero.solido { box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--tinta) 45%, transparent); }
 /* Con el menú abierto la barra va entera y sólida, igual que el menú. */
-body.menu-abierto .header-sobre-hero { background: var(--crema) var(--textura-grano); border-bottom-color: var(--linea); }
+body.menu-abierto .header-sobre-hero { background: var(--crema); border-bottom-color: var(--linea); }
 body.menu-abierto .header-sobre-hero::before { opacity: 0; }
 body.menu-abierto .header-sobre-hero .btn-menu { color: var(--bosque); background: transparent; }
 @media (prefers-reduced-motion: reduce) { .header, .header::before, .logo-img { transition: none; } .logo:hover .logo-img { transform: none; } }
 
 /* Menú mobile */
-.menu-mobile { position: fixed; inset: var(--header-alto) 0 0 0; z-index: 39; background: var(--crema) var(--textura-grano); padding: 1.5rem 1rem; display: none; flex-direction: column; gap: .25rem; }
+.menu-mobile { position: fixed; inset: var(--header-alto) 0 0 0; z-index: 39; background: var(--crema); padding: 1.5rem 1rem; display: none; flex-direction: column; gap: .25rem; }
 .menu-mobile.abierto { display: flex; }
 body.menu-abierto { overflow: hidden; }
 .menu-mobile a.item { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.75rem; color: var(--bosque); padding: .6rem 0; border-bottom: 1px solid var(--linea); }
 .menu-mobile .btn { margin-top: 1.25rem; }
 
 /* ───────────── Barra WhatsApp ───────────── */
-.barra-whatsapp { background: var(--terracota-700) var(--textura-terracota); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
+.barra-whatsapp { background: var(--terracota-700); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
 .barra-whatsapp .parte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; }
 .barra-whatsapp .parte svg { width: 1.75rem; height: 1.75rem; }
 .barra-whatsapp a.subrayado { text-decoration: underline; text-underline-offset: 3px; }
@@ -302,7 +306,6 @@ body.menu-abierto { overflow: hidden; }
 /* ───────────── Footer ───────────── */
 .footer {
   background-color: var(--bosque); color: var(--crema); margin-top: 3rem;
-  background-image: var(--textura-bosque);
 }
 .footer .logo-img { height: 4.25rem; }
 @media (min-width: 1024px) { .footer .logo-img { height: 4.75rem; } }

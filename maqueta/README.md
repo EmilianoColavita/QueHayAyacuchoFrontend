@@ -18,7 +18,7 @@ abrí cada versión en su pestaña. No necesitan servidor, pero sí internet (fu
   superior, sin el filtro «Gratis», categorías con imágenes animadas y el texto del hero reubicado.
 - **v3** arrancó como copia exacta de la v2 y es el borrador en curso: logo nuevo (cartel antiguo), barra superior sin lupa con un panel
   crema en ola sobre el video del Home y sólida al hacer scroll; texto del hero a la derecha (para no tapar la catedral);
-  categorías con foto como la v2, sin «Infantil»; fondos con textura de lino. Detalle en [`borradores/v3/README.md`](borradores/v3/README.md).
+  categorías con foto como la v2, sin «Infantil»; grano de papel sobre toda la página. Detalle en [`borradores/v3/README.md`](borradores/v3/README.md).
 - El video del hero **no se duplica**: la v2 y la v3 usan el de `v1/assets/video/`. Si se borra la v1, hay que mover el video.
 
 ## Cómo sumar una versión nueva

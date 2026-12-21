@@ -41,7 +41,7 @@
 /* ───────────── Filtros (sticky bajo el header) ───────────── */
 .agenda-filtros {
   position: sticky; top: var(--header-alto); z-index: 30;
-  background: var(--crema) var(--textura-grano); border-bottom: 1px solid var(--linea);
+  background: var(--crema); border-bottom: 1px solid var(--linea);
 }
 /* En mobile, una sola fila con scroll horizontal. */
 .filtros-fila {
