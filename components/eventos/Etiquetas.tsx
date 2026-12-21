@@ -13,7 +13,7 @@ export function EtiquetaPrecio({ precio, gratis }: { precio: number | null; grat
 /** Etiqueta naranja "★ Destacado". */
 export function EtiquetaDestacado({ className = "" }: { className?: string }) {
   return (
-    <span className={`${base} bg-terracota text-white ${className}`}>
+    <span className={`${base} bg-terracota-700 text-white ${className}`}>
       <Star className="size-3.5 fill-current" aria-hidden="true" />
       Destacado
     </span>
