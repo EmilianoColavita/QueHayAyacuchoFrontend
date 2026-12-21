@@ -1,0 +1,139 @@
+/* Que hay Ayacucho — Maqueta HTML · Agenda (agenda.html)
+   Sólo lo propio de la pantalla. Colores con var(--…), mobile-first. */
+
+/* ───────────── Encabezado ───────────── */
+.agenda-cabecera {
+  position: relative;
+  padding-block: 2rem 1.5rem;
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--terracota-claro) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, var(--bosque-claro) 0%, transparent 60%),
+    var(--crema);
+  overflow: hidden;
+}
+.agenda-kicker {
+  display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .6rem;
+  font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--terracota-800);
+}
+.agenda-kicker svg { width: 1rem; height: 1rem; }
+.agenda-cabecera h1 { font-size: clamp(2.4rem, 9vw, 4.5rem); font-weight: 700; line-height: 1; }
+.agenda-cabecera h1 em { font-weight: 600; }
+.agenda-bajada { max-width: 36rem; margin: .9rem 0 1.4rem; color: var(--tinta-suave); font-size: 1.05rem; }
+
+.agenda-buscador { position: relative; max-width: 40rem; }
+.agenda-buscador svg {
+  position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%);
+  width: 1.25rem; height: 1.25rem; color: var(--terracota); pointer-events: none;
+}
+.agenda-buscador input {
+  width: 100%; min-height: 3.4rem; padding: .8rem 1.2rem .8rem 3.1rem;
+  border-radius: var(--radius-pill); border: 1.5px solid var(--linea); background: var(--blanco);
+  box-shadow: var(--shadow-card); font-size: 1.05rem;
+}
+.agenda-buscador input::placeholder { color: var(--tinta-suave); }
+.agenda-buscador input:focus { outline: none; border-color: var(--bosque); box-shadow: 0 0 0 3px var(--bosque-claro), var(--shadow-card); }
+
+@media (min-width: 1024px) {
+  .agenda-cabecera { padding-block: 3.5rem 2.5rem; }
+  .agenda-bajada { font-size: 1.15rem; }
+}
+
+/* ───────────── Filtros (sticky bajo el header) ───────────── */
+.agenda-filtros {
+  position: sticky; top: var(--header-alto); z-index: 30;
+  background: var(--crema) var(--textura-grano); border-bottom: 1px solid var(--linea);
+}
+/* En mobile, una sola fila con scroll horizontal. */
+.filtros-fila {
+  display: flex; align-items: center; gap: .5rem;
+  overflow-x: auto; scrollbar-width: none; padding-block: .7rem;
+  /* que el scroll llegue al borde de la pantalla */
+  margin-inline: -1rem; padding-inline: 1rem;
+  scroll-padding-inline: 1rem;
+}
+.filtros-fila::-webkit-scrollbar { display: none; }
+.filtros-grupo { display: flex; gap: .5rem; flex-shrink: 0; }
+.filtros-sep { flex-shrink: 0; width: 1px; height: 1.6rem; background: var(--linea); margin-inline: .15rem; }
+.filtros-fila .chip { flex-shrink: 0; }
+.filtros-fila .chip svg { width: 1rem; height: 1rem; }
+
+/* Toggle «Sólo gratis» */
+.chip-switch .switch {
+  position: relative; width: 2rem; height: 1.15rem; border-radius: var(--radius-pill);
+  background: var(--linea); transition: background .2s; flex-shrink: 0;
+}
+.chip-switch .switch::after {
+  content: ""; position: absolute; top: .15rem; left: .15rem; width: .85rem; height: .85rem;
+  border-radius: 50%; background: var(--blanco); box-shadow: var(--shadow-card); transition: transform .2s;
+}
+.chip-switch[aria-checked="true"] { background: var(--bosque-claro); border-color: var(--bosque); }
+.chip-switch[aria-checked="true"] .switch { background: var(--bosque); }
+.chip-switch[aria-checked="true"] .switch::after { transform: translateX(.85rem); }
+
+.btn-limpiar {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: .3rem; min-height: 2.5rem; padding: .4rem .6rem;
+  border: 0; background: transparent; color: var(--terracota-800); font-weight: 600; cursor: pointer; white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.btn-limpiar svg { width: 1rem; height: 1rem; }
+.btn-limpiar:hover { color: var(--tinta); }
+.btn-limpiar[hidden] { display: none; }
+
+@media (min-width: 640px) {
+  .filtros-fila { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+}
+/* En desktop los filtros entran: pasan a varias líneas sin scroll. */
+@media (min-width: 1024px) {
+  .filtros-fila { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; padding-block: .9rem; row-gap: .75rem; }
+  /* Primera línea: cuándo | sólo gratis (y limpiar); las categorías van completas en la segunda.
+     Así «Sólo gratis» no cae suelto a otra línea ni queda un separador colgando. */
+  #filtro-categoria { order: 1; flex-basis: 100%; flex-wrap: wrap; }
+  #filtro-categoria + .filtros-sep { display: none; }
+}
+
+/* ───────────── Resultados ───────────── */
+.agenda-resultados { padding-top: 1.5rem; }
+.agenda-cantidad { margin: 0 0 1.25rem; color: var(--tinta-suave); font-size: .95rem; }
+.agenda-cantidad strong { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.35rem; color: var(--bosque); margin-right: .15rem; }
+
+.agenda-dia + .agenda-dia { margin-top: 2.5rem; }
+.agenda-dia-titulo { scroll-margin-top: calc(var(--header-alto) + 4.5rem); }
+.agenda-dia-titulo h2 { font-size: clamp(1.45rem, 4.5vw, 2rem); white-space: normal; }
+.etiqueta-dia { background: var(--terracota-700); color: var(--blanco); flex-shrink: 0; }
+
+.agenda-mas { display: flex; justify-content: center; margin-top: 2.5rem; }
+
+@media (min-width: 1024px) {
+  .agenda-resultados { padding-top: 2.25rem; }
+  .agenda-dia + .agenda-dia { margin-top: 3.25rem; }
+}
+
+/* ───────────── Vacío ───────────── */
+.agenda-vacio {
+  max-width: 34rem; margin-inline: auto; padding: 3rem 1.25rem;
+  background: var(--blanco); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+}
+.agenda-vacio h3 { font-size: 1.5rem; }
+.agenda-vacio p { margin: 0 0 1.25rem; }
+
+/* ───────────── Cargando (esqueletos) ───────────── */
+.agenda-esq-cantidad { width: 7rem; height: 1.4rem; margin-bottom: 1.5rem; }
+.agenda-esq-dia { width: min(16rem, 70%); height: 2rem; margin-bottom: 1.25rem; }
+.agenda-esq-tarjeta .foto { aspect-ratio: 16 / 10; border-radius: 0; }
+.agenda-esq-tarjeta .cuerpo { display: flex; flex-direction: column; gap: .6rem; padding: 1rem; }
+.agenda-esq-tarjeta .l1 { height: 1.3rem; width: 80%; }
+.agenda-esq-tarjeta .l2 { height: .9rem; width: 55%; }
+.agenda-esq-tarjeta .l3 { height: .9rem; width: 35%; }
+.agenda-esq-tarjeta .pie { display: flex; justify-content: space-between; padding-top: .4rem; }
+.agenda-esq-tarjeta .chip-esq { width: 4.5rem; height: 1.5rem; border-radius: var(--radius-pill); }
+
+/* ───────────── Error ───────────── */
+.agenda-error { max-width: 40rem; margin-inline: auto; padding: 1.25rem; }
+.agenda-error p { margin: 0 0 .4rem; }
+.agenda-error-titulo { font-weight: 700; font-size: 1.05rem; }
+.agenda-error .btn { margin-top: .6rem; }
+
+/* Que el selector de estados de la maqueta no tape el «Ver más» en mobile. */
+.agenda-resultados { padding-bottom: 5rem; }
+@media (min-width: 640px) { .agenda-resultados { padding-bottom: 2.5rem; } }
+@media (min-width: 1024px) { .agenda-resultados { padding-bottom: 3.5rem; } }

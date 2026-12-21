@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lugar · Que hay Ayacucho (maqueta)</title>
+  <meta name="description" content="Próximos eventos en este lugar de Ayacucho: fechas, horarios, cómo llegar y mapa.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/estilos.css">
+  <link rel="stylesheet" href="assets/lugares.css">
+</head>
+<body>
+  <div data-header></div>
+
+  <main id="contenido"></main>
+
+  <div data-footer></div>
+  <!-- Selector de la maqueta: no oculta bloques con data-estado, sino que NAVEGA a un lugar con eventos
+       (el que más tiene) o al lugar de ejemplo sin eventos (biblioteca-popular). -->
+  <div data-selector-estados="con eventos,sin eventos"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/maqueta.js"></script>
+  <script>
+    const MAX_EVENTOS = 20; // el contrato devuelve como máximo 20 proximosEventos
+    const SLUG_SIN_EVENTOS = "biblioteca-popular";
+    const masEventos = [...QH_DATOS.lugares].sort((a, b) => b.cantidadProximosEventos - a.cantidadProximosEventos)[0];
+    // Sin ?slug= (abrir el archivo directo) mostramos el lugar con más eventos; un slug desconocido da 404.
+    const slug = QH.param("slug") || masEventos.slug;
+    const lugar = QH_DATOS.lugares.find((l) => l.slug === slug) || null;
+    const main = document.getElementById("contenido");
+
+    function setMeta(titulo, descripcion) {
+      document.title = `${titulo} · Que hay Ayacucho (maqueta)`;
+      document.querySelector('meta[name="description"]').setAttribute("content", descripcion);
+    }
+    const recortar = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…");
+
+    function pagina404() {
+      setMeta("Lugar no encontrado", "No encontramos este lugar en la agenda cultural de Ayacucho. Mirá todos los lugares o la agenda.");
+      main.innerHTML = `<section class="no-encontrado"><div class="contenedor vacio">
+        <i data-lucide="map-pin-off"></i>
+        <p class="antetitulo">Error 404</p>
+        <h1>Este lugar <em>no existe</em></h1>
+        <p>Puede que el link esté mal escrito o que el lugar se haya dado de baja. Fijate en el listado de lugares o en la agenda.</p>
+        <div class="botones">
+          <a class="btn btn-bosque" href="${QH.paginas.lugares}"><i data-lucide="map-pin"></i>Ver todos los lugares</a>
+          <a class="btn btn-borde" href="${QH.paginas.agenda}"><i data-lucide="calendar-days"></i>Ir a la agenda</a>
+        </div></div></section>`;
+    }
+
+    function urlComoLlegar(l) {
+      if (l.googleMapsUrl || (l.latitud != null && l.longitud != null)) return QH.urlComoLlegar(l);
+      if (l.direccion) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.direccion)}`;
+      return null;
+    }
+
+    function mapa(l) {
+      if (l.latitud == null || l.longitud == null) return "";
+      const dLat = 0.004, dLng = 0.006;
+      const bbox = [l.longitud - dLng, l.latitud - dLat, l.longitud + dLng, l.latitud + dLat].map((n) => n.toFixed(5)).join(",");
+      const src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${l.latitud},${l.longitud}`;
+      const grande = `https://www.openstreetmap.org/?mlat=${l.latitud}&mlon=${l.longitud}#map=17/${l.latitud}/${l.longitud}`;
+      return `<aside class="tarjeta lugar-mapa" aria-label="Mapa">
+        <iframe src="${src}" title="Mapa de ubicación de ${QH.esc(l.nombre)}" loading="lazy"></iframe>
+        <div class="pie-mapa"><span>${QH.esc(l.direccion || "Ubicación aproximada")}</span><a href="${grande}" target="_blank" rel="noopener">Ver mapa grande</a></div>
+      </aside>`;
+    }
+
+    const formatoMes = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", month: "long", year: "numeric" });
+    function agruparPorMes(eventos) {
+      const grupos = [];
+      eventos.forEach((e) => {
+        const mes = formatoMes.format(e.fechaInicio).replace(" de ", " ");
+        let g = grupos[grupos.length - 1];
+        if (!g || g.mes !== mes) { g = { mes, eventos: [] }; grupos.push(g); }
+        g.eventos.push(e);
+      });
+      return grupos;
+    }
+
+    function eventos(l) {
+      const lista = [...(l.proximosEventos || [])].sort((a, b) => a.fechaInicio - b.fechaInicio).slice(0, MAX_EVENTOS);
+      const titulo = `<h2 id="titulo-eventos">Próximos eventos en <em>${QH.esc(l.nombre)}</em></h2>`;
+      if (!lista.length) {
+        return `${titulo}
+          <div class="vacio lugar-vacio">
+            <i data-lucide="calendar-x-2"></i>
+            <h3>Por ahora no hay eventos cargados en este lugar</h3>
+            <p>¿Organizás algo acá? Cargalo gratis y lo sumamos a la agenda después de revisarlo.</p>
+            <div class="botones">
+              <a class="btn btn-primario" href="${QH.paginas.publicar}"><i data-lucide="plus"></i>Publicá tu evento</a>
+              <a class="btn btn-borde" href="${QH.paginas.agenda}">Ver la agenda</a>
+            </div>
+          </div>`;
+      }
+      const n = lista.length;
+      return `${titulo}
+        <p class="bajada">${n === 1 ? "Hay 1 evento" : `Hay ${n} eventos`} por venir, ordenados por fecha.</p>
+        ${agruparPorMes(lista).map((g) => `
+          <section class="grupo-mes" aria-label="${g.mes}">
+            <div class="titulo-mes"><h3>${g.mes.charAt(0).toUpperCase() + g.mes.slice(1)}</h3><span class="linea"></span>
+              <span class="cantidad">${g.eventos.length === 1 ? "1 evento" : `${g.eventos.length} eventos`}</span></div>
+            <div class="grilla">${g.eventos.map(QH.tarjetaEvento).join("")}</div>
+          </section>`).join("")}`;
+    }
+
+    function paginaLugar(l) {
+      const n = Math.min(l.cantidadProximosEventos, MAX_EVENTOS);
+      const descMeta = `Próximos eventos en ${l.nombre}${l.direccion ? `, ${l.direccion}` : ", Ayacucho"}. ${l.descripcion || "Fechas, horarios, cómo llegar y mapa."}`;
+      setMeta(`${l.nombre}: próximos eventos`, recortar(descMeta, 158));
+
+      const comoLlegar = urlComoLlegar(l);
+      const pildora = n
+        ? `<span class="pildora-eventos"><i data-lucide="calendar-days"></i><strong>${n}</strong> ${n === 1 ? "próximo evento" : "próximos eventos"}</span>`
+        : `<span class="pildora-eventos apagada"><i data-lucide="calendar-off"></i>Sin eventos próximos</span>`;
+
+      main.innerHTML = `
+        <section class="lugar-hero foto-oscura">
+          ${QH.imagen(l.imagenUrl, `Foto de ${l.nombre}`).replace(' loading="lazy"', "")}
+          <div class="contenedor">
+            <a class="volver" href="${QH.paginas.lugares}"><i data-lucide="arrow-left"></i>Todos los lugares</a>
+            <h1>${QH.esc(l.nombre)}</h1>
+            ${l.direccion ? `<p class="direccion"><i data-lucide="map-pin"></i>${QH.esc(l.direccion)}</p>` : ""}
+            ${pildora}
+          </div>
+        </section>
+
+        <div class="contenedor lugar-cuerpo">
+          <aside class="tarjeta lugar-info" aria-labelledby="titulo-info">
+            <h2 id="titulo-info">Sobre el lugar</h2>
+            ${l.descripcion ? `<p>${QH.esc(l.descripcion)}</p>` : ""}
+            <div class="acciones-lugar">
+              ${comoLlegar ? `<a class="btn btn-bosque" href="${comoLlegar}" target="_blank" rel="noopener"><i data-lucide="navigation"></i>Cómo llegar</a>` : ""}
+              ${l.instagram ? `<a class="btn btn-borde" href="${QH.urlInstagram(l.instagram)}" target="_blank" rel="noopener" aria-label="Instagram de ${QH.esc(l.nombre)}: @${QH.esc(l.instagram)}">${QH.iconoInstagram}@${QH.esc(l.instagram)}</a>` : ""}
+            </div>
+          </aside>
+
+          <section class="lugar-eventos" aria-labelledby="titulo-eventos">${eventos(l)}</section>
+
+          ${mapa(l)}
+        </div>`;
+    }
+
+    if (lugar) paginaLugar(lugar); else pagina404();
+
+    QH.iniciar("lugares");
+
+    // Selector de estados: marca el estado del lugar actual y navega al cambiar.
+    (function () {
+      const cont = document.querySelector(".maqueta-estados");
+      if (!cont) return;
+      const actual = lugar ? (lugar.cantidadProximosEventos ? "con eventos" : "sin eventos") : null;
+      cont.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ir === actual)));
+      cont.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button");
+        if (!b) return;
+        ev.stopPropagation();
+        if (b.dataset.ir === actual) return;
+        const destino = b.dataset.ir === "sin eventos" ? SLUG_SIN_EVENTOS : masEventos.slug;
+        location.href = `${QH.paginas.lugar}?slug=${encodeURIComponent(destino)}`;
+      }, true);
+    })();
+  </script>
+</body>
+</html>
