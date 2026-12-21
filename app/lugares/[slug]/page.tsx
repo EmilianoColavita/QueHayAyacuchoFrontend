@@ -15,6 +15,17 @@ import { MapaLugar } from "@/components/lugares/MapaLugar";
 import { PildoraEventos } from "@/components/lugares/PildoraEventos";
 import { urlLugar } from "@/components/lugares/TarjetaLugar";
 
+/**
+ * Un slug que no se prerenderó en el build espera la página completa en lugar de servir el
+ * "fallback shell" de Partial Prefetching (que sale con 200 antes de saber si existe). Así un
+ * slug inexistente responde un 404 real desde la primera visita, no un soft 404 con noindex.
+ * Exige que todo lo que usa la página esté cacheado ("use cache"), cosa que ya cumple lib/api.
+ * `instant = false` declara que la ruta bloquea a propósito en `params` (si no, `next dev`
+ * avisa "URL data outside of Suspense"): el slug decide si la respuesta es 200 o 404.
+ */
+export const ensureStatic = "navigation";
+export const instant = false;
+
 /** El contrato devuelve como máximo 20 `proximosEventos`. */
 const MAX_PROXIMOS = 20;
 

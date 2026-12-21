@@ -151,6 +151,7 @@ Detalles del contrato:
   - Las fotos son de Unsplash, y algunas imágenes van en `null` a propósito para probar el placeholder.
 - La página de diagnóstico `/dev/api` se borró en la etapa 7. Para ver qué devuelve la capa, mirá `/sitemap.xml` o las páginas.
 - **El build no puede depender del backend** (Docker en Dokploy lo construye sin él): toda llamada en el prerender tiene un respaldo (`try/catch` o `slugsParaPrerender` / `SLUG_RELLENO` de `lib/prerender.ts`, que resuelve como 404 sin llamar a la API). El CI lo verifica con un build con el backend caído.
+- **404 real en las fichas** (`/eventos/[slug]`, `/lugares/[slug]`, `/noticias/[slug]`): exportan `ensureStatic = "navigation"` e `instant = false`. Sin eso, un slug que no se prerenderó recibe el *fallback shell* de Partial Prefetching con status 200 y el 404 llega después en el stream (soft 404 con `noindex`). Con `"navigation"` la primera visita espera la página completa, así que `notFound()` da 404. Toda página nueva con `[slug]` tiene que hacer lo mismo, y todo lo que use tiene que estar cacheado. El CI lo verifica en el smoke test de Docker.
 - Helpers:
   - `lib/fechas.ts`: `rangoCuando`, `partesBadge`, `horaEvento`, `yaPaso`, `formatearRangoEvento`, `formatearFechaLarga`, etc.
   - `lib/formato.ts`: `formatearPrecio`, `urlComoLlegar`, `urlInstagram` y `normalizar`.

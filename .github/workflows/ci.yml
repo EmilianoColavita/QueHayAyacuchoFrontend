@@ -77,6 +77,12 @@ jobs:
           # La ficha de un evento de los mocks, con su JSON-LD
           slug=$(grep -o '/eventos/[a-z0-9-]*' sitemap.xml | head -1)
           curl -fsS "http://localhost:3000$slug" | grep -q 'application/ld+json'
+          # Un slug inexistente da 404 real desde la primera visita (no un soft 404 con 200)
+          for ruta in /eventos/no-existe-ci /lugares/no-existe-ci /noticias/no-existe-ci; do
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$ruta")
+            echo "$ruta → $codigo"
+            test "$codigo" = "404"
+          done
           # El optimizador de next/image anda dentro de la imagen (sharp)
           img=$(curl -fsS http://localhost:3000/ | grep -o '/_next/image?url=[^"&]*' | head -1)
           test "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000${img}&w=640&q=75")" = "200"

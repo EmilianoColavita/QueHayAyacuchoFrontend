@@ -14,6 +14,17 @@ import { site } from "@/lib/site";
 import { SLUG_RELLENO } from "@/lib/prerender";
 import { FichaEvento, type Relacionados } from "@/components/eventos/FichaEvento";
 
+/**
+ * Un slug que no se prerenderó en el build espera la página completa en lugar de servir el
+ * "fallback shell" de Partial Prefetching (que sale con 200 antes de saber si existe). Así un
+ * slug inexistente responde un 404 real desde la primera visita, no un soft 404 con noindex.
+ * Exige que todo lo que usa la página esté cacheado ("use cache"), cosa que ya cumple lib/api.
+ * `instant = false` declara que la ruta bloquea a propósito en `params` (si no, `next dev`
+ * avisa "URL data outside of Suspense"): el slug decide si la respuesta es 200 o 404.
+ */
+export const ensureStatic = "navigation";
+export const instant = false;
+
 /** El slug de relleno (build sin backend) se resuelve como 404 sin llamar a la API. */
 async function cargar(slug: string): Promise<EventoDetalle | null> {
   return slug === SLUG_RELLENO ? null : getEvento(slug);
