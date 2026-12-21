@@ -41,9 +41,9 @@
   /* Textura (v3): grano fino de papel SOLO en los fondos de color liso (crema, crema-200, barra superior, menú,
      barra de WhatsApp, footer y filtros de la agenda). Fotos, tarjetas y video quedan limpios. Ruido SVG en data URI
      (~1 KB, sin imágenes), con motas claras y oscuras que se compensan. Contraste medido en Chrome sobre la ventana
-     de 6×6 px más desfavorable: terracota-800 sobre crema-200 4,63:1, tinta-suave sobre crema 5,59:1, blanco sobre
-     terracota-700 4,87:1, crema sobre bosque 7,35:1. */
-  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 0 0 0 0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.8 0 0 0 -0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+     de 6×6 px más desfavorable: terracota-800 sobre crema-200 4,87:1, tinta-suave sobre crema 5,89:1, blanco sobre
+     terracota-700 5,08:1, crema sobre bosque 8,01:1. */
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
 
   /* Layout */
   --ancho: 76rem;
