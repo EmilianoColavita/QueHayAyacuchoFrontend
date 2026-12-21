@@ -47,8 +47,9 @@
 
   /* Layout */
   --ancho: 76rem;
-  --header-alto: 4.25rem;
+  --header-alto: 4.75rem;
 }
+@media (min-width: 1024px) { :root { --header-alto: 5.75rem; } }
 
 /* ───────────── Base ───────────── */
 *, *::before, *::after { box-sizing: border-box; }
@@ -214,20 +215,20 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 
 /* ───────────── Header ───────────── */
 /* v3: sin lupa. Logo + Agenda/Lugares bien a la izquierda (sin separador, la navegación arranca casi pegada al
-   logo) y a la derecha sólo «Publicá tu evento». En el Home flota transparente sobre el video del hero
-   (.header-sobre-hero) y se vuelve sólida al pasar el hero (.solido); en las demás pantallas es sólida siempre. */
+   logo) y a la derecha sólo «Publicá tu evento». En el Home (.header-sobre-hero) la barra es un PANEL crema a la
+   izquierda cuyo borde de abajo baja en una ola suave y se abre hacia la derecha, donde la barra se funde con el
+   video (ahí queda «Publicá tu evento»). Apenas se hace scroll (.solido) y en las demás pantallas es una barra crema entera. */
 .header {
-  position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--crema) 92%, transparent); backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--crema) 94%, transparent) var(--textura-grano); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--linea); transition: background .3s, border-color .3s, box-shadow .3s, backdrop-filter .3s;
 }
 .header .contenedor { display: flex; align-items: center; height: var(--header-alto); gap: 1rem; }
-.logo { display: inline-flex; align-items: flex-start; gap: .25rem; color: var(--bosque); flex-shrink: 0; }
-.logo .palabras { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.45rem; line-height: .92; }
-.logo .palabras span { display: block; }
-.logo .destello { width: 1.25rem; height: 1.25rem; margin-top: .1rem; color: var(--terracota); transition: transform .3s; }
-.logo:hover .destello { transform: rotate(12deg); }
-.logo.claro { color: var(--crema); }
-@media (min-width: 640px) { .logo .palabras { font-size: 1.65rem; } .logo .destello { width: 1.5rem; height: 1.5rem; } }
+/* v3 (#24): logo en imagen (proporción 2,2:1). La barra crece un poco para que «AYACUCHO» se lea. */
+.logo { display: inline-flex; align-items: center; flex-shrink: 0; border-radius: .5rem; }
+.logo-img { display: block; height: 3.4rem; width: auto; transition: transform .3s; }
+.logo:hover .logo-img { transform: rotate(-1.5deg); }
+.logo:focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+@media (min-width: 1024px) { .logo-img { height: 4.4rem; } }
 .nav-principal { display: none; align-items: center; gap: .1rem; margin-left: .25rem; }
 .nav-principal a {
   position: relative; display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .8rem;
@@ -247,21 +248,35 @@ a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); t
 @media (min-width: 900px) { .nav-principal { display: flex; } .header .btn-publicar { display: inline-flex; } .header .btn-menu { display: none; } }
 @media (min-width: 1024px) { .nav-principal { margin-left: .5rem; } .nav-principal a { font-size: 1.05rem; } }
 
-/* Home: barra transparente sobre el video. Fija para no empujar el hero (que sube por debajo con su propio
-   degradé arriba, así el texto blanco tiene contraste sobre el cielo). «Publicá tu evento» sigue en terracota-700. */
+/* Home: barra fija sobre el video (el hero sube por debajo). El fondo de la barra es transparente y el panel crema
+   con la ola es un ::before con una máscara SVG (preserveAspectRatio="none", así se estira con el ancho). */
 .header.header-sobre-hero { position: fixed; left: 0; right: 0; }
+.header-sobre-hero .contenedor { position: relative; z-index: 1; }
+.header-sobre-hero::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  width: 68%; height: calc(var(--header-alto) + 1.1rem);
+  background: var(--crema) var(--textura-grano);
+  -webkit-mask: var(--ola-barra) no-repeat 0 0 / 100% 100%; mask: var(--ola-barra) no-repeat 0 0 / 100% 100%;
+  transition: opacity .3s;
+}
+/* La ola: arriba recto en todo el ancho; abajo baja apenas a la izquierda, hace una panza y sube hasta la punta derecha. */
+.header-sobre-hero {
+  --ola-barra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100C93 3 87 22 77 42C66 64 52 86 34 92C21 96 10 90 0 84Z'/%3E%3C/svg%3E");
+}
+@media (min-width: 900px) {
+  .header-sobre-hero::before { width: max(60%, 46rem); height: calc(var(--header-alto) + 1.75rem); }
+}
 .header-sobre-hero:not(.solido) { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
-.header-sobre-hero:not(.solido) .logo { color: var(--blanco); }
-.header-sobre-hero:not(.solido) .nav-principal a { color: var(--blanco); text-shadow: 0 1px 10px color-mix(in srgb, var(--tinta) 55%, transparent); }
-.header-sobre-hero:not(.solido) .nav-principal a:hover { background: color-mix(in srgb, var(--blanco) 18%, transparent); color: var(--blanco); }
-.header-sobre-hero:not(.solido) .btn-menu { color: var(--blanco); background: color-mix(in srgb, var(--bosque-900) 45%, transparent); }
+.header-sobre-hero.solido::before { opacity: 0; }
+/* Sobre el video quedan el menú (celular) y «Publicá tu evento»: con sombra para despegarlos de la foto. */
+.header-sobre-hero:not(.solido) .btn-menu { color: var(--blanco); background: color-mix(in srgb, var(--bosque-900) 55%, transparent); }
 .header-sobre-hero:not(.solido) .btn-publicar { box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--tinta) 80%, transparent); }
 .header-sobre-hero.solido { box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--tinta) 45%, transparent); }
-/* Con el menú abierto la barra va sólida, para que se lea sobre el fondo crema del menú. */
-body.menu-abierto .header-sobre-hero { background: var(--crema); border-bottom-color: var(--linea); }
-body.menu-abierto .header-sobre-hero .logo { color: var(--bosque); }
+/* Con el menú abierto la barra va entera y sólida, igual que el menú. */
+body.menu-abierto .header-sobre-hero { background: var(--crema) var(--textura-grano); border-bottom-color: var(--linea); }
+body.menu-abierto .header-sobre-hero::before { opacity: 0; }
 body.menu-abierto .header-sobre-hero .btn-menu { color: var(--bosque); background: transparent; }
-@media (prefers-reduced-motion: reduce) { .header { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .header, .header::before, .logo-img { transition: none; } .logo:hover .logo-img { transform: none; } }
 
 /* Menú mobile */
 .menu-mobile { position: fixed; inset: var(--header-alto) 0 0 0; z-index: 39; background: var(--crema) var(--textura-grano); padding: 1.5rem 1rem; display: none; flex-direction: column; gap: .25rem; }
@@ -286,6 +301,8 @@ body.menu-abierto { overflow: hidden; }
   background-color: var(--bosque); color: var(--crema); margin-top: 3rem;
   background-image: var(--textura-grano), var(--textura-puntos-claros); background-size: auto, 22px 22px;
 }
+.footer .logo-img { height: 4.25rem; }
+@media (min-width: 1024px) { .footer .logo-img { height: 4.75rem; } }
 .footer .contenedor { display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2.5rem; }
 .footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 .footer nav a { opacity: .9; }
