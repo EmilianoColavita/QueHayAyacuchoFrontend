@@ -38,12 +38,15 @@
   --shadow-card-hover: 0 2px 4px rgb(28 27 25 / 0.06), 0 16px 36px -10px rgb(28 27 25 / 0.2);
   --degrade-foto: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.78) 100%);
 
-  /* Texturas (v3): en lugar de colores planos, un grano fino de papel (ruido SVG en un data URI de ~0,5 KB,
-     sin imágenes). Es SIEMPRE oscuro y muy suave (oscurece ~3 %, 6 % como máximo en promedio): sobre fondos claros el texto oscuro
-     sigue en AA con margen, y sobre fondos oscuros (bosque, terracota-700) el texto blanco gana contraste. */
-  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.06'/%3E%3C/svg%3E");
-  /* Patrón suave de puntos claros para el footer verde (se suma al grano; el texto crema sigue arriba de 7:1). */
-  --textura-puntos-claros: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--crema) 9%, transparent) 1px, transparent 1.6px);
+  /* Texturas (v3): tela de LINO bien visible en lugar de colores planos. Es un SVG en data URI (sin imágenes, ~1,8 KB),
+     baldosa de 240 px sin costuras: vetas horizontales y verticales (feTurbulence estirado) + un grano fino.
+     Medido en Chrome sobre el promedio de una ventana de 6×6 px (el tamaño de un trazo de letra), en la zona más oscura:
+       · crema: tinta-suave 5,19:1, terracota-800 4,70:1 · crema-200: tinta-suave 4,74:1 (el link terracota-800 de
+         «Próximamente» pasa a bosque, porque ahí quedaba en 4,30:1)
+       · bosque (vetas claras): crema 5,75:1 · terracota-700 (sólo vetas oscuras): blanco 5,54:1 */
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45 0 0 0 -0.225'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Cfilter id='ho'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ho)'/%3E%3Cfilter id='hc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.39 0 0 0 -0.195'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hc)'/%3E%3Cfilter id='vo'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vo)'/%3E%3Cfilter id='vc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.39 0 0 0 -0.195'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vc)'/%3E%3C/svg%3E");
+  --textura-terracota: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Cfilter id='ho'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ho)'/%3E%3Cfilter id='vo'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.3 0 0 0 0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vo)'/%3E%3C/svg%3E");
+  --textura-bosque: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.4 0 0 0 0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Cfilter id='ho'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.35 0 0 0 0.175'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ho)'/%3E%3Cfilter id='hc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45499999999999996 0 0 0 -0.22749999999999998'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23hc)'/%3E%3Cfilter id='vo'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.35 0 0 0 0.175'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vo)'/%3E%3Cfilter id='vc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .0125' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.45499999999999996 0 0 0 -0.22749999999999998'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23vc)'/%3E%3C/svg%3E");
 
   /* Layout */
   --ancho: 76rem;
@@ -131,7 +134,7 @@ h1 em, h2 em, h3 em { color: var(--terracota); }
 /* ───────────── Títulos de sección ───────────── */
 .titulo-seccion { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .titulo-seccion h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); white-space: nowrap; }
-.titulo-seccion .linea { flex: 1; height: 1px; background: var(--linea); }
+.titulo-seccion .linea { flex: 1; height: 1px; background: color-mix(in srgb, var(--bosque) 28%, transparent); } /* v3: más marcada para que no se pierda sobre el lino */
 .ver-mas { display: inline-flex; align-items: center; gap: .25rem; color: var(--terracota-800); font-weight: 600; white-space: nowrap; }
 .ver-mas:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ver-mas svg { width: 1rem; height: 1rem; transition: transform .2s; }
@@ -286,7 +289,7 @@ body.menu-abierto { overflow: hidden; }
 .menu-mobile .btn { margin-top: 1.25rem; }
 
 /* ───────────── Barra WhatsApp ───────────── */
-.barra-whatsapp { background: var(--terracota-700) var(--textura-grano); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
+.barra-whatsapp { background: var(--terracota-700) var(--textura-terracota); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
 .barra-whatsapp .parte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; }
 .barra-whatsapp .parte svg { width: 1.75rem; height: 1.75rem; }
 .barra-whatsapp a.subrayado { text-decoration: underline; text-underline-offset: 3px; }
@@ -299,7 +302,7 @@ body.menu-abierto { overflow: hidden; }
 /* ───────────── Footer ───────────── */
 .footer {
   background-color: var(--bosque); color: var(--crema); margin-top: 3rem;
-  background-image: var(--textura-grano), var(--textura-puntos-claros); background-size: auto, 22px 22px;
+  background-image: var(--textura-bosque);
 }
 .footer .logo-img { height: 4.25rem; }
 @media (min-width: 1024px) { .footer .logo-img { height: 4.75rem; } }

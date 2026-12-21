@@ -73,12 +73,10 @@
     <!-- 3. Categorías -->
     <section class="seccion categorias-seccion" aria-labelledby="cat-titulo">
       <div class="contenedor">
-        <!-- v3: como en la referencia, la fila de categorías va pegada al hero, sin título visible. -->
-        <h2 id="cat-titulo" class="sr-only">Explorá por categoría</h2>
-        <div class="categorias-fila">
-          <svg class="categorias-destello" viewBox="0 0 28 36" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 8 20 13"/><path d="M3 19 22 18"/><path d="M5 30 19 23"/></g></svg>
-          <ul class="categorias" id="categorias"></ul>
+        <div class="titulo-seccion">
+          <h2 id="cat-titulo">Explorá por <em>categoría</em></h2><span class="linea"></span>
         </div>
+        <ul class="categorias" id="categorias"></ul>
       </div>
     </section>
 
@@ -157,16 +155,19 @@
         ? dia(e.fechaInicio) <= hasta && e.fechaFin >= desde
         : dia(e.fechaInicio) >= desde && dia(e.fechaInicio) <= hasta;
 
-      // 3. Categorías (v3): tarjetas en arco con ícono de línea y nombre (como la referencia), sin «Infantil».
+      // 3. Categorías (v3): tarjetas con foto como la v2 (assets/img/categorias/), con título visible y sin «Infantil».
       // La categoría sigue existiendo en los datos y en la agenda; sólo se saca del Home.
       const porCategoria = (slug) => proximos.filter((e) => e.categoria.slug === slug).length;
       const textoCantidad = (n) => n === 0 ? "Pronto, más planes" : n === 1 ? "1 próximo evento" : `${n} próximos eventos`;
       const categoriasHome = categorias.filter((c) => c.slug !== "infantil");
       $("categorias").innerHTML = categoriasHome.map((c, i) => `
-        <li style="--i:${i}"><a class="categoria" href="agenda.html?categoria=${encodeURIComponent(c.slug)}">
+        <li style="--i:${i}"><a class="categoria ${i % 2 ? "terracota" : "bosque"}" href="agenda.html?categoria=${encodeURIComponent(c.slug)}">
+          <img class="categoria-foto" src="assets/img/categorias/${c.slug}.webp" alt="" width="640" height="800" loading="lazy" decoding="async">
           <span class="categoria-icono"><i data-lucide="${c.icono}"></i></span>
-          <span class="nombre">${QH.esc(c.nombre)}</span>
-          <span class="cantidad">${textoCantidad(porCategoria(c.slug))}</span></a></li>`).join("");
+          <span class="categoria-texto">
+            <span class="nombre">${QH.esc(c.nombre)}</span>
+            <span class="cantidad">${textoCantidad(porCategoria(c.slug))}<i data-lucide="arrow-right"></i></span>
+          </span></a></li>`).join("");
 
       // 4. Este finde (viernes a domingo)
       const delFinde = proximos.filter((e) => enRango(e, finde.vie, finDomingo));

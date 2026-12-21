@@ -128,10 +128,7 @@
   .hero-contenido > *, .hero h1 { max-width: 32rem; }
 }
 
-/* ───────────── 3. Categorías (v3, según la referencia del dueño) ───────────── */
-/* El hero termina en una ola crema (mismo lenguaje curvo que la barra) y debajo va una fila de tarjetas en arco:
-   crema un poco más oscura con grano, ícono de línea verde arriba y el nombre abajo, todas iguales. A la izquierda,
-   un destello terracota como el del logo. Sin «Infantil». Celular: scroll horizontal con scroll snap. */
+/* ───────────── Ola crema al pie del hero (mismo lenguaje curvo que la barra) ───────────── */
 .hero::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.75rem; z-index: 0; pointer-events: none;
   background: var(--crema) var(--textura-grano);
@@ -140,55 +137,87 @@
 }
 @media (min-width: 1024px) { .hero::after { height: 4rem; } }
 
-.categorias-seccion { padding-block: 1rem .5rem; }
-.categorias-fila { display: flex; align-items: center; gap: .5rem; }
-.categorias-destello { display: none; flex-shrink: 0; width: 2.75rem; height: 3.5rem; color: var(--terracota); }
+/* ───────────── 3. Categorías: tarjetas con foto ───────────── */
+/* v3: vuelven las FOTOS de la v2 (pedido del dueño), sin «Infantil» (5 tarjetas) y con el título visible.
+   Se integran al diseño nuevo: arrancan pegadas a la ola crema del hero, con radio y sombra más marcados y un borde
+   claro (como papel recortado). Celular y tablet: carrusel con scroll snap. Desde 900 px: 5 columnas verticales. */
+.categorias-seccion { padding-block: 1rem 1rem; }
 .categorias {
-  flex: 1; min-width: 0; list-style: none; margin: 0 -1rem; padding: .75rem 1rem 1rem; scroll-padding-inline: 1rem;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 38%; gap: .7rem;
+  list-style: none; margin: 0 -1rem; padding: .25rem 1rem 1rem; scroll-padding-inline: 1rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: .75rem;
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
 .categorias::-webkit-scrollbar { display: none; }
 .categorias > li { scroll-snap-align: start; min-width: 0; }
-/* Tarjeta en arco: arriba media pastilla, abajo esquinas suaves. */
 .categoria {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; height: 100%;
-  min-height: 8.5rem; padding: 1.4rem .6rem 1rem; text-align: center;
-  border-radius: 999px 999px 1.5rem 1.5rem; color: var(--tinta);
-  background: var(--crema-200) var(--textura-grano); border: 1px solid color-mix(in srgb, var(--linea) 70%, transparent);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--tinta) 4%, transparent);
-  transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s, border-color .35s;
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 4 / 5; border-radius: var(--radius-card); color: var(--blanco); background: var(--bosque);
+  box-shadow: var(--shadow-card); transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s;
 }
-.categoria-icono { display: grid; place-items: center; color: var(--bosque); }
-.categoria-icono svg { width: 2rem; height: 2rem; stroke-width: 1.6; }
-.categoria .nombre { font-weight: 600; font-size: .95rem; line-height: 1.15; overflow-wrap: anywhere; }
-.categoria .cantidad { font-size: .76rem; color: var(--tinta-suave); margin-top: -.3rem; }
-.categoria:hover, .categoria:focus-visible { transform: translateY(-5px); box-shadow: var(--shadow-card-hover); border-color: var(--linea); }
+.categoria.terracota { background: var(--terracota-600); }
+.categoria-foto {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1), filter .4s;
+}
+/* Degradé para que el nombre en blanco tenga contraste AA sobre cualquier foto. */
+.categoria::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--tinta) 40%, transparent) 55%, color-mix(in srgb, var(--tinta) 88%, transparent) 100%);
+  transition: opacity .35s;
+}
+/* Al pasar el mouse, un velo del color de la tarjeta (verde o terracota) sube desde abajo. */
+.categoria::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s;
+  background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--bosque-900) 92%, transparent) 100%);
+}
+.categoria.terracota::after { background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--terracota-600) 30%, var(--tinta) 70%) 100%); }
+.categoria-icono {
+  position: absolute; top: .75rem; left: .75rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: var(--bosque); color: var(--crema); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--tinta) 70%, transparent);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.categoria.terracota .categoria-icono { background: var(--terracota); color: var(--blanco); }
+.categoria-icono svg { width: 1.25rem; height: 1.25rem; stroke-width: 2; }
+.categoria-texto { display: flex; flex-direction: column; gap: .15rem; padding: .9rem; }
+.categoria .nombre {
+  font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.2rem; line-height: 1.05; hyphens: auto; overflow-wrap: anywhere;
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--tinta) 50%, transparent);
+}
+.categoria .cantidad { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 500; color: var(--crema); }
+.categoria .cantidad svg { width: .95rem; height: .95rem; color: var(--terracota); transition: transform .3s; }
+.categoria:hover, .categoria:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+.categoria:hover .categoria-foto, .categoria:focus-visible .categoria-foto { transform: scale(1.08); }
+.categoria:hover::after, .categoria:focus-visible::after { opacity: 1; }
+.categoria:hover .categoria-icono, .categoria:focus-visible .categoria-icono { transform: rotate(-8deg) scale(1.08); }
+.categoria:hover .cantidad svg, .categoria:focus-visible .cantidad svg { transform: translateX(4px); }
 .categoria:focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
 
 /* Entrada escalonada al aparecer la sección (la clase .con-revelado la pone el script sólo sin movimiento reducido). */
-.con-revelado .categorias-seccion.revela .categorias > li { opacity: 0; transform: translateY(1.25rem); }
+.con-revelado .categorias-seccion.revela .categorias > li { opacity: 0; transform: translateY(1.75rem) scale(.96); }
 .con-revelado .categorias-seccion.revelado .categorias > li {
   opacity: 1; transform: none;
-  transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 80ms + 100ms);
+  transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 90ms + 120ms);
 }
 
+/* Borde claro de «papel» alrededor de la foto, así la tarjeta conversa con la textura del fondo. */
+.categoria { border: 4px solid var(--blanco); box-shadow: 0 2px 4px color-mix(in srgb, var(--tinta) 6%, transparent), 0 14px 30px -14px color-mix(in srgb, var(--tinta) 45%, transparent); }
 @media (min-width: 640px) {
-  .categorias { grid-auto-columns: 24%; }
+  .categorias { grid-auto-columns: 30%; gap: 1rem; }
+  .categoria .nombre { font-size: 1.35rem; }
 }
 @media (min-width: 900px) {
-  .categorias-destello { display: block; }
   .categorias {
-    margin-inline: 0; padding: .75rem 0 .5rem; overflow: visible; scroll-snap-type: none;
+    margin-inline: 0; padding: .25rem 0 0; overflow: visible; scroll-snap-type: none;
     grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem;
   }
+  .categoria { aspect-ratio: 3 / 4; }
 }
 @media (min-width: 1024px) {
-  .categorias-seccion { padding-block: 1.25rem .5rem; }
-  .categorias-destello { width: 3.5rem; height: 4.5rem; }
-  .categoria { min-height: 9.75rem; gap: .65rem; }
-  .categoria-icono svg { width: 2.4rem; height: 2.4rem; }
-  .categoria .nombre { font-size: 1.05rem; }
+  .categorias-seccion { padding-block: 1.5rem 1rem; }
+  .categorias { gap: 1.35rem; }
+  .categoria .nombre { font-size: clamp(1.3rem, 1.8vw, 1.65rem); }
+  .categoria-texto { padding: 1.1rem; }
+  .categoria-icono { width: 2.85rem; height: 2.85rem; }
 }
 
 /* Títulos con <em> en cursiva terracota */
@@ -258,8 +287,9 @@
 }
 
 /* ───────────── 7. Próximamente ───────────── */
-/* Grano solo (sin puntos): con el terracota-800 de «Ver agenda completa» encima, los puntos lo bajaban de AA. */
+/* Lino sobre crema-200. «Ver agenda completa» va en bosque: el terracota-800 sobre esta trama quedaba en 4,30:1. */
 .proximamente { background: var(--crema-200) var(--textura-grano); }
+.proximamente .ver-mas { color: var(--bosque); }
 .proximamente .titulo-seccion h2 { white-space: normal; }
 /* En mobile «Ver agenda completa» no entra al lado del título: baja a su propia línea. */
 .proximamente .titulo-seccion { flex-wrap: wrap; row-gap: .5rem; }
@@ -291,9 +321,10 @@
 .home .footer { margin-top: 3rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Categorías: sin levantar la tarjeta (la sombra del hover queda). */
-  .categoria, .tarjeta-lugar .foto img { transition: none; }
+  .categoria, .categoria-foto, .categoria::after, .categoria-icono, .categoria .cantidad svg, .tarjeta-lugar .foto img { transition: none; }
   .categoria:hover, .categoria:focus-visible { transform: none; }
+  .categoria:hover .categoria-foto, .categoria:focus-visible .categoria-foto { transform: none; }
+  .categoria:hover .categoria-icono, .categoria:focus-visible .categoria-icono, .categoria:hover .cantidad svg, .categoria:focus-visible .cantidad svg { transform: none; }
   .sugerencias { animation: none; }
   /* Sin animaciones y sin video: queda la foto fija (el script además lo pausa). */
   .hero-contenido > * { animation: none; }
