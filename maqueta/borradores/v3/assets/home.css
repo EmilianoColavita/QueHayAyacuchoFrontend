@@ -1,0 +1,340 @@
+/* Que hay Ayacucho — Maqueta HTML · Home
+   Sólo lo propio de index.html. Tokens y componentes compartidos en estilos.css.
+   Colores sólo con var(--…). Mobile-first. */
+
+/* ───────────── 2. Hero ───────────── */
+/* v3: la barra superior flota transparente encima, así que el hero arranca en el borde de arriba
+   (padding-top = alto de la barra). El panel crema con ola cubre el logo y los links; el degradé de arriba es
+   suave y sólo despega del cielo el botón del menú y «Publicá tu evento». */
+.hero {
+  position: relative; z-index: 2; isolation: isolate; overflow: clip visible;
+  min-height: 36rem; height: 88svh; max-height: 50rem; padding-top: var(--header-alto);
+  display: flex; align-items: flex-end; color: var(--blanco); background: var(--bosque-900);
+}
+/* Capas: foto de respaldo (-3) < video (-2) < velo oscuro (-1) < texto.
+   En el celular (vertical) se recorta hacia la izquierda para que la catedral quede a la vista. */
+.hero-foto, .hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% 40%;
+}
+.hero-foto { z-index: -3; }
+.hero-video { z-index: -2; pointer-events: none; }
+.hero-video-fallo { display: none; }
+/* En el celular el texto va abajo con un degradé que sólo oscurece la mitad inferior (y una franja arriba para la barra). */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tinta) 30%, transparent) 0%, transparent 16%, transparent 40%, transparent 40%, color-mix(in srgb, var(--bosque-900) 70%, transparent) 62%, color-mix(in srgb, var(--bosque-900) 94%, transparent) 100%);
+}
+
+/* Entrada del hero: fade + desplazamiento corto, escalonado */
+@keyframes hero-entra {
+  from { opacity: 0; transform: translateY(1.25rem); }
+  to { opacity: 1; transform: none; }
+}
+.hero-contenido > * { animation: hero-entra .8s cubic-bezier(.2, .7, .2, 1) both; }
+.hero-contenido > :nth-child(1) { animation-delay: .1s; }
+.hero-contenido > :nth-child(2) { animation-delay: .25s; }
+.hero-contenido > :nth-child(3) { animation-delay: .45s; }
+.hero-contenido > :nth-child(4) { animation-delay: .6s; }
+
+/* Aparición al hacer scroll (la clase la pone el script de index.html sólo si no hay movimiento reducido) */
+.con-revelado .revela { opacity: 0; transform: translateY(1.5rem); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.con-revelado .revela.revelado { opacity: 1; transform: none; }
+.hero-contenido { padding-block: 2rem 3.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.hero-antetitulo {
+  margin: 0; display: inline-flex; align-items: center; gap: .6rem;
+  font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--crema);
+}
+.hero-antetitulo::before { content: ""; width: 1.75rem; height: 2px; background: var(--terracota); }
+.hero h1 {
+  color: var(--blanco); font-weight: 700; font-size: clamp(2.4rem, 10vw, 4.5rem); line-height: .98; max-width: 12ch;
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--tinta) 40%, transparent);
+}
+.hero h1 em { font-style: italic; font-weight: 600; color: var(--terracota); }
+
+/* z-index: el panel de sugerencias tiene que quedar por encima de los chips (que se animan y crean su propia capa). */
+.buscador {
+  position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 36rem;
+  background: var(--blanco); border-radius: var(--radius-pill); padding: .3rem .3rem .3rem 0;
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--tinta) 60%, transparent);
+  scroll-margin-top: calc(var(--header-alto) + 1rem);
+}
+.buscador:focus-within { outline: 3px solid var(--terracota); outline-offset: 2px; }
+.buscador-icono { width: 1.25rem; height: 1.25rem; margin-left: 1.1rem; color: var(--bosque); flex-shrink: 0; }
+.buscador input {
+  flex: 1; min-width: 0; min-height: 2.9rem; padding: 0 .75rem; border: 0; background: transparent; color: var(--tinta); font-size: 1rem;
+}
+.buscador input::placeholder { color: var(--tinta-suave); }
+.buscador input:focus { outline: none; }
+.buscador-boton { width: 2.9rem; min-height: 2.9rem; padding: 0; }
+.buscador-texto { display: none; }
+
+/* ── Búsqueda predictiva: panel de sugerencias (listbox) ── */
+.sugerencias {
+  position: absolute; left: 0; right: 0; top: calc(100% + .5rem); z-index: 5;
+  background: var(--blanco); color: var(--tinta); border-radius: 1.25rem; padding: .4rem;
+  box-shadow: 0 24px 48px -16px color-mix(in srgb, var(--tinta) 55%, transparent);
+  max-height: min(24rem, 60svh); overflow-y: auto; overscroll-behavior: contain;
+  animation: sugerencias-entra .18s ease-out both;
+}
+@keyframes sugerencias-entra { from { opacity: 0; transform: translateY(-.35rem); } to { opacity: 1; transform: none; } }
+.sugerencias-lista { list-style: none; margin: 0; padding: 0; }
+.sugerencia {
+  display: flex; align-items: center; gap: .75rem; padding: .55rem .65rem; border-radius: .85rem; cursor: pointer;
+}
+.sugerencia[aria-selected="true"] { background: var(--crema-200); box-shadow: inset 3px 0 0 var(--terracota); }
+.sugerencia-icono {
+  display: grid; place-items: center; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .7rem;
+  background: var(--bosque-claro); color: var(--bosque);
+}
+.sugerencia-lugar .sugerencia-icono { background: var(--terracota-claro); color: var(--terracota-600); }
+.sugerencia-todos { margin-top: .25rem; border-top: 1px solid var(--linea); border-radius: 0 0 .85rem .85rem; }
+.sugerencia-todos .sugerencia-icono { background: var(--bosque); color: var(--crema); }
+.sugerencia-icono svg { width: 1.1rem; height: 1.1rem; }
+.sugerencia-texto { display: flex; flex-direction: column; min-width: 0; }
+.sugerencia-titulo { font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugerencia-titulo mark { background: transparent; color: var(--bosque); text-decoration: underline 2px var(--terracota); text-underline-offset: 3px; }
+.sugerencia-detalle { font-size: .85rem; color: var(--tinta-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugerencias-vacio { margin: 0; padding: .75rem .85rem; font-size: .95rem; color: var(--tinta-suave); }
+.sugerencias-vacio a { color: var(--bosque); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Chips «de vidrio» sobre el degradé: texto blanco (AA sobre el verde oscuro) y blancos llenos al pasar el mouse. */
+.hero-chips .chip {
+  background: color-mix(in srgb, var(--bosque-900) 55%, transparent); border-color: color-mix(in srgb, var(--blanco) 55%, transparent);
+  color: var(--blanco); backdrop-filter: blur(6px);
+}
+.hero-chips .chip:hover { background: var(--blanco); border-color: var(--blanco); color: var(--bosque); }
+
+@media (min-width: 640px) {
+  .buscador-boton { width: auto; padding-inline: 1.3rem; }
+  .buscador-texto { display: inline; }
+}
+/* Tablet y escritorio (v3): el bloque va a la DERECHA, con el degradé de derecha a izquierda, así la catedral
+   (a la izquierda del video) queda limpia. El texto sigue alineado a la izquierda dentro del bloque. */
+@media (min-width: 768px) {
+  .hero { align-items: center; }
+  .hero-foto, .hero-video { object-position: center 40%; }
+  .hero::before {
+    background:
+      linear-gradient(270deg, color-mix(in srgb, var(--bosque-900) 92%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 80%, transparent) 30%, color-mix(in srgb, var(--bosque-900) 30%, transparent) 55%, transparent 72%),
+      linear-gradient(180deg, color-mix(in srgb, var(--tinta) 30%, transparent) 0%, transparent 22%);
+  }
+  .hero-contenido > * { width: 100%; max-width: 30rem; margin-left: auto; }
+  .hero h1 { max-width: 30rem; }
+  .hero-contenido { padding-block: 3rem 4rem; }
+}
+@media (min-width: 1024px) {
+  .hero { height: 76vh; min-height: 38rem; max-height: 56rem; }
+  .hero-contenido { padding-block: 4rem 5rem; gap: 1.3rem; }
+  .hero-contenido > *, .hero h1 { max-width: 32rem; }
+}
+
+/* ───────────── Ola crema al pie del hero (mismo lenguaje curvo que la barra) ───────────── */
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.75rem; z-index: 0; pointer-events: none;
+  background: var(--crema) var(--textura-grano);
+  --ola-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 38C14 8 27 2 42 22S68 70 84 46S96 8 100 14V100H0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ola-hero) no-repeat 0 0 / 100% 100%; mask: var(--ola-hero) no-repeat 0 0 / 100% 100%;
+}
+@media (min-width: 1024px) { .hero::after { height: 4rem; } }
+
+/* ───────────── 3. Categorías: tarjetas con foto ───────────── */
+/* v3: vuelven las FOTOS de la v2 (pedido del dueño), sin «Infantil» (5 tarjetas) y con el título visible.
+   Se integran al diseño nuevo: arrancan pegadas a la ola crema del hero, con radio y sombra más marcados y un borde
+   claro (como papel recortado). Celular y tablet: carrusel con scroll snap. Desde 900 px: 5 columnas verticales. */
+.categorias-seccion { padding-block: 1rem 1rem; }
+.categorias {
+  list-style: none; margin: 0 -1rem; padding: .25rem 1rem 1rem; scroll-padding-inline: 1rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: .75rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.categorias::-webkit-scrollbar { display: none; }
+.categorias > li { scroll-snap-align: start; min-width: 0; }
+.categoria {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 4 / 5; border-radius: var(--radius-card); color: var(--blanco); background: var(--bosque);
+  box-shadow: var(--shadow-card); transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s;
+}
+.categoria.terracota { background: var(--terracota-600); }
+.categoria-foto {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1), filter .4s;
+}
+/* Degradé para que el nombre en blanco tenga contraste AA sobre cualquier foto. */
+.categoria::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--tinta) 40%, transparent) 55%, color-mix(in srgb, var(--tinta) 88%, transparent) 100%);
+  transition: opacity .35s;
+}
+/* Al pasar el mouse, un velo del color de la tarjeta (verde o terracota) sube desde abajo. */
+.categoria::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .35s;
+  background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--bosque-900) 92%, transparent) 100%);
+}
+.categoria.terracota::after { background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--terracota-600) 30%, var(--tinta) 70%) 100%); }
+.categoria-icono {
+  position: absolute; top: .75rem; left: .75rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: var(--bosque); color: var(--crema); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--tinta) 70%, transparent);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.categoria.terracota .categoria-icono { background: var(--terracota); color: var(--blanco); }
+.categoria-icono svg { width: 1.25rem; height: 1.25rem; stroke-width: 2; }
+.categoria-texto { display: flex; flex-direction: column; gap: .15rem; padding: .9rem; }
+.categoria .nombre {
+  font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.2rem; line-height: 1.05; hyphens: auto; overflow-wrap: anywhere;
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--tinta) 50%, transparent);
+}
+.categoria .cantidad { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 500; color: var(--crema); }
+.categoria .cantidad svg { width: .95rem; height: .95rem; color: var(--terracota); transition: transform .3s; }
+.categoria:hover, .categoria:focus-visible { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+.categoria:hover .categoria-foto, .categoria:focus-visible .categoria-foto { transform: scale(1.08); }
+.categoria:hover::after, .categoria:focus-visible::after { opacity: 1; }
+.categoria:hover .categoria-icono, .categoria:focus-visible .categoria-icono { transform: rotate(-8deg) scale(1.08); }
+.categoria:hover .cantidad svg, .categoria:focus-visible .cantidad svg { transform: translateX(4px); }
+.categoria:focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+
+/* Entrada escalonada al aparecer la sección (la clase .con-revelado la pone el script sólo sin movimiento reducido). */
+.con-revelado .categorias-seccion.revela .categorias > li { opacity: 0; transform: translateY(1.75rem) scale(.96); }
+.con-revelado .categorias-seccion.revelado .categorias > li {
+  opacity: 1; transform: none;
+  transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
+/* Borde claro de «papel» alrededor de la foto, así la tarjeta conversa con la textura del fondo. */
+.categoria { border: 4px solid var(--blanco); box-shadow: 0 2px 4px color-mix(in srgb, var(--tinta) 6%, transparent), 0 14px 30px -14px color-mix(in srgb, var(--tinta) 45%, transparent); }
+@media (min-width: 640px) {
+  .categorias { grid-auto-columns: 30%; gap: 1rem; }
+  .categoria .nombre { font-size: 1.35rem; }
+}
+@media (min-width: 900px) {
+  .categorias {
+    margin-inline: 0; padding: .25rem 0 0; overflow: visible; scroll-snap-type: none;
+    grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem;
+  }
+  .categoria { aspect-ratio: 3 / 4; }
+}
+@media (min-width: 1024px) {
+  .categorias-seccion { padding-block: 1.5rem 1rem; }
+  .categorias { gap: 1.35rem; }
+  .categoria .nombre { font-size: clamp(1.3rem, 1.8vw, 1.65rem); }
+  .categoria-texto { padding: 1.1rem; }
+  .categoria-icono { width: 2.85rem; height: 2.85rem; }
+}
+
+/* Títulos con <em> en cursiva terracota */
+.titulo-seccion h2 em { font-style: italic; font-weight: 500; }
+.bajada { margin: -.6rem 0 1.25rem; color: var(--tinta-suave); }
+
+/* ───────────── 4. Este finde ───────────── */
+/* Carrusel con scroll snap en mobile; en desktop, grilla de 3 con tarjetas grandes. */
+.finde { margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; }
+.finde .tarjeta-poster { aspect-ratio: 3 / 4; }
+.finde .tarjeta-poster h3 { font-size: 1.5rem; line-height: 1.05; }
+.finde .tarjeta-poster .texto { padding: 1.25rem; gap: .5rem; }
+.finde .vacio { grid-column: 1 / -1; }
+@media (min-width: 640px) { .finde { margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .finde { margin-inline: 0; padding-inline: 0; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .finde .tarjeta-poster { aspect-ratio: 4 / 5; }
+  .finde .tarjeta-poster h3 { font-size: 1.85rem; }
+  .finde .tarjeta-poster .texto { padding: 1.6rem; }
+}
+
+/* ───────────── 5. Banner destacado (a sangre) ───────────── */
+.banner-destacado {
+  position: relative; isolation: isolate; overflow: hidden; margin-block: 1.5rem;
+  min-height: 26rem; display: flex; align-items: flex-end; color: var(--blanco); background: var(--bosque-900);
+}
+.banner-foto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.banner-destacado::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bosque-900) 20%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 92%, transparent) 75%);
+}
+.banner-contenido { padding-block: 2.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.banner-titulo { color: var(--blanco); font-weight: 700; font-size: clamp(2.4rem, 9vw, 4.75rem); line-height: .98; }
+.banner-linea {
+  display: block; margin-top: .3rem; font-style: italic; font-weight: 500; font-size: .5em; color: var(--terracota-claro); /* terracota sobre bosque-900 da 3,71:1 y a 1,2 rem no alcanza */
+}
+.banner-datos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; font-size: 1.05rem; color: var(--crema); }
+.banner-datos li { display: flex; align-items: center; gap: .55rem; }
+.banner-datos svg { width: 1.15rem; height: 1.15rem; color: var(--terracota); flex-shrink: 0; }
+.banner-boton { margin-top: .4rem; }
+@media (min-width: 900px) {
+  .banner-destacado { min-height: 30rem; align-items: center; margin-block: 2.5rem; }
+  .banner-destacado::before {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bosque-900) 95%, transparent) 0%, color-mix(in srgb, var(--bosque-900) 70%, transparent) 45%, transparent 85%);
+  }
+  .banner-contenido { padding-block: 4rem; }
+  .banner-titulo, .banner-datos { max-width: 34rem; }
+  .banner-datos { flex-direction: row; flex-wrap: wrap; gap: .5rem 1.5rem; }
+}
+
+/* ───────────── 6. Lugares ───────────── */
+.lugares { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; }
+.tarjeta-lugar { display: flex; flex-direction: column; }
+.tarjeta-lugar .foto { aspect-ratio: 4 / 3; overflow: hidden; }
+.tarjeta-lugar .foto img, .tarjeta-lugar .foto .placeholder { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.tarjeta-lugar:hover .foto img { transform: scale(1.04); }
+.tarjeta-lugar .cuerpo { padding: .8rem .9rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
+.tarjeta-lugar h3 { font-size: 1.05rem; color: var(--tinta); }
+.tarjeta-lugar .meta { margin: 0; display: flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--tinta-suave); }
+.tarjeta-lugar .meta svg { width: .95rem; height: .95rem; color: var(--terracota); flex-shrink: 0; }
+@media (min-width: 1024px) {
+  .lugares { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .tarjeta-lugar .foto { aspect-ratio: 1 / 1; }
+  .tarjeta-lugar .cuerpo { padding: 1rem 1.1rem 1.2rem; }
+  .tarjeta-lugar h3 { font-size: 1.25rem; }
+  .tarjeta-lugar .meta { font-size: .95rem; }
+}
+
+/* ───────────── 7. Próximamente ───────────── */
+.proximamente { background: var(--crema-200) var(--textura-grano); }
+.proximamente .titulo-seccion h2 { white-space: normal; }
+/* En mobile «Ver agenda completa» no entra al lado del título: baja a su propia línea. */
+.proximamente .titulo-seccion { flex-wrap: wrap; row-gap: .5rem; }
+.proximamente .titulo-seccion .linea { display: none; }
+@media (min-width: 900px) {
+  .proximamente .titulo-seccion { flex-wrap: nowrap; }
+  .proximamente .titulo-seccion .linea { display: block; }
+  .proximamente .titulo-seccion h2 { white-space: nowrap; }
+}
+
+/* ───────────── 8. Barra naranja ───────────── */
+.barra-seccion { margin-top: 2.5rem; }
+.barra-whatsapp .parte > svg { width: 2rem; height: 2rem; flex-shrink: 0; }
+.barra-whatsapp .parte .lucide-chevron-right { display: none; }
+.barra-whatsapp .separador:first-of-type { display: none; }
+.btn-sumate { background: var(--bosque); color: var(--crema); align-self: flex-start; }
+.btn-sumate:hover { background: var(--bosque-900); }
+.wa-chico { display: inline-flex; }
+.wa-chico svg { width: 1.1rem; height: 1.1rem; }
+.barra-whatsapp a.subrayado:hover { text-decoration-thickness: 2px; }
+@media (min-width: 900px) {
+  .barra-whatsapp { gap: 1.25rem; }
+  .barra-whatsapp .separador:first-of-type { display: block; }
+  .barra-whatsapp .parte .lucide-chevron-right { display: block; width: 1.25rem; height: 1.25rem; }
+  .btn-sumate { align-self: center; }
+}
+
+/* Que el footer no se pegue a la barra */
+.home .footer { margin-top: 3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .categoria, .categoria-foto, .categoria::after, .categoria-icono, .categoria .cantidad svg, .tarjeta-lugar .foto img { transition: none; }
+  .categoria:hover, .categoria:focus-visible { transform: none; }
+  .categoria:hover .categoria-foto, .categoria:focus-visible .categoria-foto { transform: none; }
+  .categoria:hover .categoria-icono, .categoria:focus-visible .categoria-icono, .categoria:hover .cantidad svg, .categoria:focus-visible .cantidad svg { transform: none; }
+  .sugerencias { animation: none; }
+  /* Sin animaciones y sin video: queda la foto fija (el script además lo pausa). */
+  .hero-contenido > * { animation: none; }
+  .hero-video { display: none; }
+}
+
+/* Chips del hero en una sola línea (scroll horizontal si no entran) */
+.hero-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding: .2rem 1rem; }
+.hero-chips::-webkit-scrollbar { display: none; }
+@media (min-width: 640px) { .hero-chips { margin-inline: 0; padding-inline: 0; overflow: visible; } }
+/* v3: desde tablet los chips también van al bloque de la derecha. */
+@media (min-width: 768px) { .hero-chips { margin-left: auto; } }
+
+/* Las <p class="meta"> de QH.tarjetaEvento traen el margen por defecto del navegador */
+.proximamente .tarjeta-evento .meta { margin: 0; }

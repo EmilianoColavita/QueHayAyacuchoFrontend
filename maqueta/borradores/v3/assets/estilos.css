@@ -1,0 +1,336 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Que hay Ayacucho — Maqueta HTML · estilos compartidos
+   Los tokens replican app/globals.css (@theme de Tailwind v4).
+   Regla: fuera de este bloque :root no se escribe ningún hex suelto.
+   Cada pantalla agrega lo suyo en assets/<pantalla>.css.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Fondos */
+  --crema: #fbf7f0;
+  --crema-200: #f4ecdf;
+  --linea: #e6ddcf;
+  /* Verde principal */
+  --bosque: #1f4d3a;
+  --bosque-900: #163a2b;
+  --bosque-claro: #dcebd9;
+  /* Acento terracota */
+  --terracota: #e8622c;                     /* sólo decorativo: destello, íconos, bordes, foco, cursivas ≥ 1,5 rem */
+  --terracota-600: #cf5020;                 /* decorativo: no usar para texto */
+  --terracota-700: #b8441a;                 /* fondo de botones y etiquetas con texto blanco (5,41:1) */
+  --terracota-800: #a83e17;                 /* texto chico sobre fondos claros (≥ 5,08:1) y hover de 700 */
+  --terracota-claro: #fce3d5;
+  /* Texto */
+  --tinta: #1c1b19;
+  --tinta-suave: #5c5a55;
+  --blanco: #ffffff;
+  --peligro: #b42318;
+  --peligro-claro: #fde8e6;
+
+  /* Tipografías */
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+
+  /* Formas */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(28 27 25 / 0.04), 0 8px 24px -8px rgb(28 27 25 / 0.12);
+  --shadow-card-hover: 0 2px 4px rgb(28 27 25 / 0.06), 0 16px 36px -10px rgb(28 27 25 / 0.2);
+  --degrade-foto: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.78) 100%);
+
+  /* Textura (v3): grano fino de papel SOLO en los fondos de color liso (crema, crema-200, barra superior, menú,
+     barra de WhatsApp, footer y filtros de la agenda). Fotos, tarjetas y video quedan limpios. Ruido SVG en data URI
+     (~1 KB, sin imágenes), con motas claras y oscuras que se compensan. Contraste medido en Chrome sobre la ventana
+     de 6×6 px más desfavorable: terracota-800 sobre crema-200 4,87:1, tinta-suave sobre crema 5,89:1, blanco sobre
+     terracota-700 5,08:1, crema sobre bosque 8,01:1. */
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+
+  /* Layout */
+  --ancho: 76rem;
+  --header-alto: 4.75rem;
+}
+@media (min-width: 1024px) { :root { --header-alto: 5.75rem; } }
+
+/* ───────────── Base ───────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--crema) var(--textura-grano);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--terracota); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--terracota-claro); color: var(--tinta); }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.font-display {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.015em;
+}
+h1, h2, h3 { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.015em; line-height: 1.1; margin: 0; color: var(--bosque); }
+h1 em, h2 em, h3 em { color: var(--terracota); }
+
+.contenedor { width: 100%; max-width: var(--ancho); margin-inline: auto; padding-inline: 1rem; }
+@media (min-width: 640px) { .contenedor { padding-inline: 1.5rem; } }
+.seccion { padding-block: 2.5rem; }
+@media (min-width: 1024px) { .seccion { padding-block: 3.5rem; } }
+
+/* ───────────── Botones ───────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; padding: .6rem 1.2rem; border-radius: var(--radius-pill);
+  border: 1.5px solid transparent; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, transform .2s;
+}
+.btn:active { transform: scale(.98); }
+.btn-primario { background: var(--terracota-700); color: var(--blanco); }
+.btn-primario:hover { background: var(--terracota-800); }
+.btn-bosque { background: var(--bosque); color: var(--crema); }
+.btn-bosque:hover { background: var(--bosque-900); }
+.btn-borde { background: transparent; border-color: var(--bosque); color: var(--bosque); }
+.btn-borde:hover { background: var(--bosque); color: var(--crema); }
+.btn-icono { width: 2.75rem; padding: 0; background: transparent; color: var(--bosque); }
+.btn-icono:hover { background: var(--crema-200); }
+.btn svg { width: 1.15rem; height: 1.15rem; }
+
+/* ───────────── Chips (filtros tipo pastilla) ───────────── */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: .45rem 1rem;
+  border-radius: var(--radius-pill); background: var(--blanco); border: 1.5px solid var(--linea);
+  color: var(--bosque); font-weight: 600; font-size: .95rem; cursor: pointer; white-space: nowrap;
+}
+.chip:hover { border-color: var(--bosque); }
+.chip[aria-pressed="true"], .chip.activo { background: var(--bosque); border-color: var(--bosque); color: var(--crema); }
+
+/* ───────────── Etiquetas ───────────── */
+.etiqueta { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .7rem; border-radius: var(--radius-pill); font-size: .85rem; font-weight: 600; line-height: 1.4; }
+.etiqueta-gratis { background: var(--bosque-claro); color: var(--bosque); }
+.etiqueta-precio { background: var(--terracota-claro); color: var(--terracota-800); }
+.etiqueta-destacado { background: var(--terracota-700); color: var(--blanco); }
+.etiqueta-categoria { background: var(--crema-200); color: var(--bosque); }
+.etiqueta svg { width: .9rem; height: .9rem; }
+
+/* Badge de fecha: SÁB / 13 / DIC */
+.badge-fecha {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 3.25rem; padding: .35rem .5rem; border-radius: .8rem; background: var(--blanco); color: var(--bosque);
+  box-shadow: var(--shadow-card); line-height: 1; text-transform: uppercase;
+}
+.badge-fecha .dia-semana, .badge-fecha .mes { font-size: .68rem; font-weight: 700; letter-spacing: .04em; }
+.badge-fecha .numero { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 700; font-size: 1.5rem; margin-block: .1rem; }
+
+/* ───────────── Títulos de sección ───────────── */
+.titulo-seccion { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.titulo-seccion h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); white-space: nowrap; }
+.titulo-seccion .linea { flex: 1; height: 1px; background: var(--linea); }
+.ver-mas { display: inline-flex; align-items: center; gap: .25rem; color: var(--terracota-800); font-weight: 600; white-space: nowrap; }
+.ver-mas:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ver-mas svg { width: 1rem; height: 1rem; transition: transform .2s; }
+.ver-mas:hover svg { transform: translateX(3px); }
+
+/* ───────────── Tarjetas ───────────── */
+.tarjeta { background: var(--blanco); border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+a.tarjeta:hover, .tarjeta.enlace:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+
+/* Tarjeta de evento (horizontal-vertical clásica, con foto arriba) */
+.tarjeta-evento { display: flex; flex-direction: column; height: 100%; }
+.tarjeta-evento .foto { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+/* La imagen va absoluta para que el alto lo fije el aspect-ratio y no el tamaño de cada foto. */
+.tarjeta-evento .foto img, .tarjeta-evento .foto .placeholder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-evento .foto .badge-fecha { position: absolute; top: .75rem; left: .75rem; }
+.tarjeta-evento .foto .etiqueta-destacado { position: absolute; top: .75rem; right: .75rem; }
+.tarjeta-evento .cuerpo { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; flex: 1; }
+.tarjeta-evento h3 { font-size: 1.15rem; color: var(--tinta); }
+.tarjeta-evento .meta { margin: 0; display: flex; align-items: center; gap: .35rem; color: var(--tinta-suave); font-size: .9rem; }
+.tarjeta-evento .meta svg { width: 1rem; height: 1rem; color: var(--terracota); flex-shrink: 0; }
+.tarjeta-evento .pie { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+
+/* Tarjeta de evento "póster": foto a sangre con título en blanco sobre degradé */
+.tarjeta-poster { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-card); color: var(--blanco); }
+.tarjeta-poster img, .tarjeta-poster .placeholder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.tarjeta-poster:hover img { transform: scale(1.04); }
+.tarjeta-poster::after { content: ""; position: absolute; inset: 0; background: var(--degrade-foto); }
+.tarjeta-poster .badge-fecha { position: absolute; top: .9rem; left: .9rem; z-index: 1; }
+.tarjeta-poster .etiqueta-destacado { position: absolute; top: .9rem; right: .9rem; z-index: 1; }
+.tarjeta-poster .texto { position: absolute; inset: auto 0 0 0; z-index: 1; padding: 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.tarjeta-poster h3 { color: var(--blanco); font-size: 1.35rem; }
+.tarjeta-poster .meta { margin: 0; display: flex; align-items: center; gap: .35rem; font-size: .9rem; opacity: .92; }
+.tarjeta-poster .meta svg { width: 1rem; height: 1rem; }
+
+/* Placeholder de imagen (imagenUrl = null) */
+.placeholder {
+  display: grid; place-items: center; background: var(--crema-200);
+  background-image: radial-gradient(var(--linea) 1px, transparent 1px); background-size: 14px 14px; color: var(--bosque);
+}
+.placeholder svg { width: 2.5rem; height: 2.5rem; opacity: .55; }
+
+/* Carrusel horizontal con scroll snap (mobile) que pasa a grilla en desktop */
+.carrusel { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; scrollbar-width: none; }
+.carrusel::-webkit-scrollbar { display: none; }
+.carrusel > * { scroll-snap-align: start; }
+@media (min-width: 640px) { .carrusel { grid-auto-columns: 45%; } }
+@media (min-width: 1024px) { .carrusel { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; } }
+
+.grilla { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grilla { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; } }
+@media (min-width: 1024px) { .grilla-3 { grid-template-columns: repeat(3, 1fr); } .grilla-4 { grid-template-columns: repeat(4, 1fr); } }
+
+/* ───────────── Formularios ───────────── */
+.campo { display: flex; flex-direction: column; gap: .35rem; }
+.campo label { font-weight: 600; color: var(--bosque); }
+.campo .ayuda { font-size: .85rem; color: var(--tinta-suave); }
+.campo .error { font-size: .85rem; color: var(--peligro); display: flex; gap: .3rem; align-items: center; }
+.input, .select, .textarea {
+  width: 100%; min-height: 2.9rem; padding: .65rem .9rem; border-radius: .8rem; border: 1.5px solid var(--linea); background: var(--blanco);
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--bosque); box-shadow: 0 0 0 3px var(--bosque-claro); }
+.campo.con-error .input, .campo.con-error .select, .campo.con-error .textarea { border-color: var(--peligro); }
+.textarea { min-height: 8rem; resize: vertical; }
+
+/* Avisos */
+.aviso { display: flex; gap: .6rem; align-items: flex-start; padding: .9rem 1rem; border-radius: 1rem; font-size: .95rem; }
+.aviso svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; margin-top: .1rem; }
+.aviso-info { background: var(--crema-200); color: var(--bosque); }
+.aviso-exito { background: var(--bosque-claro); color: var(--bosque); }
+.aviso-error { background: var(--peligro-claro); color: var(--peligro); }
+.aviso-pasado { background: var(--terracota-claro); color: var(--terracota-800); }
+
+/* Estado vacío */
+.vacio { text-align: center; padding: 3rem 1rem; color: var(--tinta-suave); }
+.vacio > svg, .vacio > i > svg, .vacio > .icono-vacio { width: 3rem; height: 3rem; color: var(--terracota); margin-bottom: .75rem; }
+.vacio h3 { margin-bottom: .4rem; }
+
+/* Esqueleto (estado "cargando") */
+.esqueleto { background: linear-gradient(90deg, var(--crema-200) 25%, var(--linea) 50%, var(--crema-200) 75%); background-size: 200% 100%; animation: brillo 1.4s infinite; border-radius: .6rem; }
+@keyframes brillo { to { background-position: -200% 0; } }
+
+/* ───────────── Header ───────────── */
+/* v3: sin lupa. Logo + Agenda/Lugares bien a la izquierda (sin separador, la navegación arranca casi pegada al
+   logo) y a la derecha sólo «Publicá tu evento». En el Home (.header-sobre-hero) la barra es un PANEL crema a la
+   izquierda cuyo borde de abajo baja en una ola suave y se abre hacia la derecha, donde la barra se funde con el
+   video (ahí queda «Publicá tu evento»). Apenas se hace scroll (.solido) y en las demás pantallas es una barra crema entera. */
+.header {
+  position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--crema) 94%, transparent) var(--textura-grano); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linea); transition: background .3s, border-color .3s, box-shadow .3s, backdrop-filter .3s;
+}
+.header .contenedor { display: flex; align-items: center; height: var(--header-alto); gap: 1rem; }
+/* v3 (#24): logo en imagen (proporción 2,2:1). La barra crece un poco para que «AYACUCHO» se lea. */
+.logo { display: inline-flex; align-items: center; flex-shrink: 0; border-radius: .5rem; }
+.logo-img { display: block; height: 3.4rem; width: auto; transition: transform .3s; }
+.logo:hover .logo-img { transform: rotate(-1.5deg); }
+.logo:focus-visible { outline: 3px solid var(--terracota); outline-offset: 3px; }
+@media (min-width: 1024px) { .logo-img { height: 4.4rem; } }
+.nav-principal { display: none; align-items: center; gap: .1rem; margin-left: .25rem; }
+.nav-principal a {
+  position: relative; display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .8rem;
+  border-radius: var(--radius-pill); font-weight: 600; color: var(--tinta); transition: background .2s, color .2s;
+}
+.nav-principal a:hover { background: var(--crema-200); color: var(--bosque); }
+.nav-principal a:focus-visible, .header .btn:focus-visible { outline: 3px solid var(--terracota); outline-offset: 2px; }
+/* Página actual: verde lleno de texto y un punto terracota debajo. */
+.nav-principal a[aria-current="page"] { color: var(--bosque); }
+.nav-principal a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 50%; bottom: .1rem; width: .35rem; height: .35rem; margin-left: -.175rem;
+  border-radius: 50%; background: var(--terracota);
+}
+.header .acciones { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.header .btn-publicar { display: none; padding-inline: 1.1rem 1.3rem; box-shadow: 0 6px 16px -8px var(--terracota-600); }
+.header .btn-publicar svg { width: 1.05rem; height: 1.05rem; stroke-width: 2.5; }
+@media (min-width: 900px) { .nav-principal { display: flex; } .header .btn-publicar { display: inline-flex; } .header .btn-menu { display: none; } }
+@media (min-width: 1024px) { .nav-principal { margin-left: .5rem; } .nav-principal a { font-size: 1.05rem; } }
+
+/* Home: barra fija sobre el video (el hero sube por debajo). El fondo de la barra es transparente y el panel crema
+   con la ola es un ::before con una máscara SVG (preserveAspectRatio="none", así se estira con el ancho). */
+.header.header-sobre-hero { position: fixed; left: 0; right: 0; }
+.header-sobre-hero .contenedor { position: relative; z-index: 1; }
+.header-sobre-hero::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  width: 68%; height: calc(var(--header-alto) + 1.1rem);
+  background: var(--crema) var(--textura-grano);
+  -webkit-mask: var(--ola-barra) no-repeat 0 0 / 100% 100%; mask: var(--ola-barra) no-repeat 0 0 / 100% 100%;
+  transition: opacity .3s;
+}
+/* La ola: arriba recto en todo el ancho; abajo baja apenas a la izquierda, hace una panza y sube hasta la punta derecha. */
+.header-sobre-hero {
+  --ola-barra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100C93 3 87 22 77 42C66 64 52 86 34 92C21 96 10 90 0 84Z'/%3E%3C/svg%3E");
+}
+@media (min-width: 900px) {
+  .header-sobre-hero::before { width: max(60%, 46rem); height: calc(var(--header-alto) + 1.75rem); }
+}
+.header-sobre-hero:not(.solido) { background: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+.header-sobre-hero.solido::before { opacity: 0; }
+/* Sobre el video quedan el menú (celular) y «Publicá tu evento»: con sombra para despegarlos de la foto. */
+.header-sobre-hero:not(.solido) .btn-menu { color: var(--blanco); background: color-mix(in srgb, var(--bosque-900) 55%, transparent); }
+.header-sobre-hero:not(.solido) .btn-publicar { box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--tinta) 80%, transparent); }
+.header-sobre-hero.solido { box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--tinta) 45%, transparent); }
+/* Con el menú abierto la barra va entera y sólida, igual que el menú. */
+body.menu-abierto .header-sobre-hero { background: var(--crema) var(--textura-grano); border-bottom-color: var(--linea); }
+body.menu-abierto .header-sobre-hero::before { opacity: 0; }
+body.menu-abierto .header-sobre-hero .btn-menu { color: var(--bosque); background: transparent; }
+@media (prefers-reduced-motion: reduce) { .header, .header::before, .logo-img { transition: none; } .logo:hover .logo-img { transform: none; } }
+
+/* Menú mobile */
+.menu-mobile { position: fixed; inset: var(--header-alto) 0 0 0; z-index: 39; background: var(--crema) var(--textura-grano); padding: 1.5rem 1rem; display: none; flex-direction: column; gap: .25rem; }
+.menu-mobile.abierto { display: flex; }
+body.menu-abierto { overflow: hidden; }
+.menu-mobile a.item { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.75rem; color: var(--bosque); padding: .6rem 0; border-bottom: 1px solid var(--linea); }
+.menu-mobile .btn { margin-top: 1.25rem; }
+
+/* ───────────── Barra WhatsApp ───────────── */
+.barra-whatsapp { background: var(--terracota-700) var(--textura-grano); color: var(--blanco); border-radius: var(--radius-card); padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
+.barra-whatsapp .parte { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; }
+.barra-whatsapp .parte svg { width: 1.75rem; height: 1.75rem; }
+.barra-whatsapp a.subrayado { text-decoration: underline; text-underline-offset: 3px; }
+.barra-whatsapp .separador { height: 1px; background: color-mix(in srgb, var(--blanco) 35%, transparent); }
+@media (min-width: 900px) {
+  .barra-whatsapp { flex-direction: row; align-items: center; justify-content: space-between; padding: 1rem 1.75rem; border-radius: 1rem; }
+  .barra-whatsapp .separador { width: 1px; height: 2.25rem; }
+}
+
+/* ───────────── Footer ───────────── */
+.footer {
+  background: var(--bosque) var(--textura-grano); color: var(--crema); margin-top: 3rem;
+}
+.footer .logo-img { height: 4.25rem; }
+@media (min-width: 1024px) { .footer .logo-img { height: 4.75rem; } }
+.footer .contenedor { display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2.5rem; }
+.footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.footer nav a { opacity: .9; }
+.footer nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.footer .redes { display: flex; align-items: center; gap: 1rem; }
+.footer .redes a { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--crema) 40%, transparent); }
+.footer .redes svg { width: 1.2rem; height: 1.2rem; }
+.footer .hecho { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; opacity: .9; }
+.footer .hecho svg { width: 1rem; height: 1rem; color: var(--terracota); fill: var(--terracota); }
+@media (min-width: 900px) { .footer .contenedor { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+/* ───────────── Selector de estados (sólo maqueta) ─────────────
+   En mobile se pliega en el botón «Estados»; desde 640 px se ve siempre desplegado.
+   Cada pantalla puede subirlo con --estados-abajo (p. ej., si tiene una barra fija). */
+.maqueta-estados-toggle {
+  position: fixed; bottom: var(--estados-abajo, 1rem); right: 1rem; z-index: 60;
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: .3rem .85rem;
+  border: 0; border-radius: var(--radius-pill); background: var(--tinta); color: var(--crema);
+  box-shadow: var(--shadow-card-hover); font-size: .8rem; cursor: pointer;
+}
+.maqueta-estados-toggle svg { width: .95rem; height: .95rem; }
+.maqueta-estados-toggle[aria-expanded="true"] { background: var(--terracota-700); }
+.maqueta-estados:not(.abierto) { display: none; }
+.maqueta-estados { position: fixed; bottom: calc(var(--estados-abajo, 1rem) + 2.75rem); right: 1rem; z-index: 60; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 2rem); padding: .45rem; border-radius: var(--radius-pill); background: var(--tinta); box-shadow: var(--shadow-card-hover); font-size: .8rem; }
+.maqueta-estados span { color: var(--crema); padding: .3rem .5rem; opacity: .7; }
+.maqueta-estados button { border: 0; border-radius: var(--radius-pill); padding: .3rem .7rem; background: transparent; color: var(--crema); cursor: pointer; }
+.maqueta-estados button[aria-pressed="true"] { background: var(--terracota-700); }
+@media (min-width: 640px) {
+  .maqueta-estados-toggle { display: none; }
+  .maqueta-estados, .maqueta-estados:not(.abierto) { display: flex; bottom: var(--estados-abajo, 1rem); }
+}
+[data-estado]:not(.estado-visible) { display: none !important; }
