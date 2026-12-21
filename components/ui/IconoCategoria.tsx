@@ -1,4 +1,4 @@
-import { Baby, Drama, Music, Sparkles, Store, Trophy, Utensils, type LucideIcon } from "lucide-react";
+import { Drama, Music, Sparkles, Store, Trophy, Utensils, type LucideIcon } from "lucide-react";
 
 /** `icono` viene del backend como nombre de lucide. Si llega uno desconocido, va un genérico. */
 const iconos: Record<string, LucideIcon> = {
@@ -6,7 +6,7 @@ const iconos: Record<string, LucideIcon> = {
   drama: Drama,
   store: Store,
   trophy: Trophy,
-  baby: Baby,
+  sparkles: Sparkles,
   utensils: Utensils,
 };
 

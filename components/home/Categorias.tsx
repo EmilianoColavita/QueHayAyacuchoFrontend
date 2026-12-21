@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowRight, Baby, Drama, Music, Sparkles, Store, Trophy, Utensils, type LucideIcon } from "lucide-react";
+import { ArrowRight, Drama, Music, Sparkles, Store, Trophy, Utensils, type LucideIcon } from "lucide-react";
 import type { Categoria } from "@/lib/api";
 import { TituloSeccion } from "@/components/ui/TituloSeccion";
 
@@ -11,15 +11,15 @@ const iconos: Record<string, LucideIcon> = {
   drama: Drama,
   store: Store,
   trophy: Trophy,
-  baby: Baby,
+  sparkles: Sparkles,
   utensils: Utensils,
 };
 
 /**
- * Fotos locales (public/img/categorias/<slug>.webp, 640×800, Unsplash). Una categoría nueva
- * sin foto se muestra igual, con el fondo de su color.
+ * Fotos locales (public/img/categorias/<slug>.webp, 640×800, Unsplash). Una categoría sin foto
+ * (por ejemplo «Otros») se muestra igual, con el fondo de su color.
  */
-const conFoto = new Set(["musica", "teatro", "ferias", "deportes", "infantil", "gastronomia"]);
+const conFoto = new Set(["musica", "teatro", "ferias", "deportes", "gastronomia"]);
 
 function textoCantidad(n: number): string {
   if (n === 0) return "Pronto, más planes";

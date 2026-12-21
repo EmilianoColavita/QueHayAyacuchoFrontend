@@ -16,17 +16,16 @@ export const ETIQUETAS_CUANDO: Record<Cuando, string> = {
   mes: "Este mes",
 };
 
-/** Filtros de la agenda tal como viven en la URL: ?cuando=&categoria=&gratis=&q=&pagina= */
+/** Filtros de la agenda tal como viven en la URL: ?cuando=&categoria=&q=&pagina= */
 export interface FiltrosAgenda {
   cuando: Cuando | null;
   categoria: string | null;
-  gratis: boolean;
   q: string;
   /** Cuántas tandas de POR_PAGINA se muestran (1 = la primera). */
   pagina: number;
 }
 
-export const FILTROS_VACIOS: FiltrosAgenda = { cuando: null, categoria: null, gratis: false, q: "", pagina: 1 };
+export const FILTROS_VACIOS: FiltrosAgenda = { cuando: null, categoria: null, q: "", pagina: 1 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -44,7 +43,6 @@ export function leerFiltrosAgenda(sp: SearchParams, categorias: Pick<Categoria, 
   return {
     cuando: esCuando(cuando) ? cuando : null,
     categoria: categoria && categorias.some((c) => c.slug === categoria) ? categoria : null,
-    gratis: primero(sp.gratis) === "true",
     q: (primero(sp.q) ?? "").trim().slice(0, 100),
     pagina: Number.isFinite(pagina) ? Math.min(Math.max(pagina, 1), PAGINAS_MAXIMAS) : 1,
   };
@@ -55,7 +53,6 @@ export function urlAgenda(f: Partial<FiltrosAgenda>): string {
   const p = new URLSearchParams();
   if (f.cuando) p.set("cuando", f.cuando);
   if (f.categoria) p.set("categoria", f.categoria);
-  if (f.gratis) p.set("gratis", "true");
   if (f.q?.trim()) p.set("q", f.q.trim());
   if (f.pagina && f.pagina > 1) p.set("pagina", String(f.pagina));
   const qs = p.toString();
@@ -63,7 +60,7 @@ export function urlAgenda(f: Partial<FiltrosAgenda>): string {
 }
 
 /** Prende o apaga un filtro (los chips funcionan como toggle) y vuelve a la primera tanda. */
-export function alternar<K extends "cuando" | "categoria" | "gratis">(
+export function alternar<K extends "cuando" | "categoria">(
   f: FiltrosAgenda,
   clave: K,
   valor: FiltrosAgenda[K],
@@ -72,7 +69,7 @@ export function alternar<K extends "cuando" | "categoria" | "gratis">(
   return urlAgenda(nuevo);
 }
 
-export const hayFiltros = (f: FiltrosAgenda) => Boolean(f.cuando || f.categoria || f.gratis || f.q);
+export const hayFiltros = (f: FiltrosAgenda) => Boolean(f.cuando || f.categoria || f.q);
 
 /** Parámetros de GET /eventos para esos filtros. `rango` es el desde/hasta del `cuando` (o desde = hoy). */
 export function consultaEventos(f: FiltrosAgenda, rango: { desde: DiaISO; hasta?: DiaISO }): FiltrosEventos {
@@ -80,7 +77,6 @@ export function consultaEventos(f: FiltrosAgenda, rango: { desde: DiaISO; hasta?
     desde: rango.desde,
     hasta: rango.hasta,
     categoria: f.categoria ?? undefined,
-    gratis: f.gratis ? true : undefined,
     q: f.q || undefined,
     page: 0,
     size: Math.min(f.pagina * POR_PAGINA, SIZE_MAXIMO),
@@ -161,23 +157,21 @@ const FRASE_CUANDO: Record<Cuando, string> = { hoy: "hoy", finde: "este finde", 
  */
 export function metadatosAgenda(f: FiltrosAgenda, categoria: Pick<Categoria, "nombre"> | null) {
   const cuando = f.cuando ? ` ${FRASE_CUANDO[f.cuando]}` : "";
-  const gratis = f.gratis ? " gratis" : "";
-
   let titulo: string;
-  if (categoria) titulo = `${categoria.nombre}${gratis} en Ayacucho${cuando}`;
-  else if (f.cuando || f.gratis) titulo = `Qué hacer en Ayacucho${cuando}${gratis ? ": eventos gratis" : ""}`;
+  if (categoria) titulo = `${categoria.nombre} en Ayacucho${cuando}`;
+  else if (f.cuando) titulo = `Qué hacer en Ayacucho${cuando}`;
   else titulo = "Agenda: qué hacer en Ayacucho hoy, este finde y este mes";
 
-  const que = categoria ? categoria.nombre.toLowerCase() : "shows, teatro, ferias, deportes, actividades para chicos y gastronomía";
+  const que = categoria ? categoria.nombre.toLowerCase() : "shows, teatro, ferias, deportes, gastronomía y mucho más";
   const descripcion = f.cuando
-    ? `Todo lo que hay para hacer en Ayacucho${cuando}: ${que}${gratis ? ", con entrada gratis" : ""}. Fechas, horarios, lugares y precios.`
-    : `Agenda cultural de Ayacucho: ${que}${gratis ? " con entrada gratis" : ""}. Filtrá por hoy, este finde o este mes y armá el plan.`;
+    ? `Todo lo que hay para hacer en Ayacucho${cuando}: ${que}. Fechas, horarios, lugares y precios.`
+    : `Agenda cultural de Ayacucho: ${que}. Filtrá por hoy, este finde o este mes y armá el plan.`;
 
   return {
     titulo,
     descripcion,
     /** Canonical: sin búsqueda libre ni paginación. */
-    canonical: urlAgenda({ cuando: f.cuando, categoria: f.categoria, gratis: f.gratis }),
+    canonical: urlAgenda({ cuando: f.cuando, categoria: f.categoria }),
     /** Las búsquedas por texto no se indexan (contenido duplicado y casi infinito). */
     indexable: !f.q,
   };

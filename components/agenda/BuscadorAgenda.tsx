@@ -54,7 +54,6 @@ export function BuscadorAgenda({ filtros }: { filtros: FiltrosAgenda }) {
     >
       {filtros.cuando && <input type="hidden" name="cuando" value={filtros.cuando} />}
       {filtros.categoria && <input type="hidden" name="categoria" value={filtros.categoria} />}
-      {filtros.gratis && <input type="hidden" name="gratis" value="true" />}
 
       <label htmlFor="buscar" className="sr-only">
         Buscar eventos

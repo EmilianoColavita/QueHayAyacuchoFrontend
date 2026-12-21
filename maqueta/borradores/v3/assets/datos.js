@@ -10,8 +10,9 @@
     { id: 2, slug: "teatro", nombre: "Teatro", icono: "drama" },
     { id: 3, slug: "ferias", nombre: "Ferias", icono: "store" },
     { id: 4, slug: "deportes", nombre: "Deportes", icono: "trophy" },
-    { id: 5, slug: "infantil", nombre: "Infantil", icono: "baby" },
     { id: 6, slug: "gastronomia", nombre: "Gastronomía", icono: "utensils" },
+    // Como el backend (Flyway V6): «Infantil» pasó a «Otros».
+    { id: 7, slug: "otros", nombre: "Otros", icono: "sparkles" },
   ];
 
   const lugares = [
@@ -47,7 +48,7 @@
       descripcion: "Comedia romántica del elenco estable del Teatro Español. Una historia de pueblo, cartas perdidas y segundas oportunidades." },
     { slug: "feria-de-emprendedores", titulo: "Feria de Emprendedores", dia: "dom", inicio: "16:00", fin: "21:00", precio: null, gratis: true, imagenUrl: img("1488459716781-31db52582fe9"), destacado: true, categoria: "ferias", lugar: "plaza-san-martin", organizador: cultura, linkEntradas: null,
       descripcion: "Más de 40 puestos de productores y emprendedores locales: comida, artesanías, ropa y plantas." },
-    { slug: "tarde-de-juegos", titulo: "Tarde de Juegos", dia: "dom", inicio: "17:00", fin: "19:30", precio: null, gratis: true, imagenUrl: img("1503454537195-1dcabb73ffb9"), destacado: false, categoria: "infantil", lugar: "centro-cultural-municipal", organizador: cultura, linkEntradas: null,
+    { slug: "tarde-de-juegos", titulo: "Tarde de Juegos", dia: "dom", inicio: "17:00", fin: "19:30", precio: null, gratis: true, imagenUrl: img("1503454537195-1dcabb73ffb9"), destacado: false, categoria: "otros", lugar: "centro-cultural-municipal", organizador: cultura, linkEntradas: null,
       descripcion: "Inflables, juegos de kermés y merienda para chicos y chicas de 3 a 10 años." },
     { slug: "torneo-de-futbol-infantil", titulo: "Torneo de fútbol infantil", dia: 3, precio: null, gratis: true, imagenUrl: img("1574629810360-7efbbe195018"), destacado: false, categoria: "deportes", lugar: null, organizador: null, linkEntradas: null,
       descripcion: "Categorías 2014 a 2018. Inscripción en el lugar." },
@@ -61,7 +62,7 @@
       descripcion: "Recorrido de 12 km por la ciudad. Llevá luces y casco." },
     { slug: "festival-de-verano", titulo: "Festival de Verano", dia: 18, inicio: "19:00", fin: "01:00", precio: 6000, gratis: false, imagenUrl: img("1470229722913-7c0e2dbbafd3"), destacado: false, categoria: "musica", lugar: "predio-ferial", organizador: null, linkEntradas: "https://example.com/entradas",
       descripcion: "Bandas regionales, food trucks y feria de diseño." },
-    { slug: "titeres-en-la-plaza", titulo: "Títeres en la plaza", dia: 24, inicio: "18:30", fin: "19:30", precio: null, gratis: true, imagenUrl: null, destacado: false, categoria: "infantil", lugar: "plaza-san-martin", organizador: null, linkEntradas: null,
+    { slug: "titeres-en-la-plaza", titulo: "Títeres en la plaza", dia: 24, inicio: "18:30", fin: "19:30", precio: null, gratis: true, imagenUrl: null, destacado: false, categoria: "otros", lugar: "plaza-san-martin", organizador: null, linkEntradas: null,
       descripcion: "Función de títeres para toda la familia." },
     { slug: "noche-de-tango", titulo: "Noche de tango", dia: 27, inicio: "21:30", fin: "00:30", precio: 3500, gratis: false, imagenUrl: img("1514525253161-7a46d19cd819"), destacado: false, categoria: "musica", lugar: "teatro-espanol", organizador: null, linkEntradas: null,
       descripcion: "Orquesta típica en vivo y clase abierta para principiantes." },

@@ -155,11 +155,11 @@
         ? dia(e.fechaInicio) <= hasta && e.fechaFin >= desde
         : dia(e.fechaInicio) >= desde && dia(e.fechaInicio) <= hasta;
 
-      // 3. Categorías (v3): tarjetas con foto como la v2 (assets/img/categorias/), con título visible y sin «Infantil».
-      // La categoría sigue existiendo en los datos y en la agenda; sólo se saca del Home.
+      // 3. Categorías (v3): tarjetas con foto como la v2 (assets/img/categorias/), con título visible.
+      // «Otros» (ex «Infantil») no tiene foto: sigue en los datos y en la agenda, pero no va en el Home de la maqueta.
       const porCategoria = (slug) => proximos.filter((e) => e.categoria.slug === slug).length;
       const textoCantidad = (n) => n === 0 ? "Pronto, más planes" : n === 1 ? "1 próximo evento" : `${n} próximos eventos`;
-      const categoriasHome = categorias.filter((c) => c.slug !== "infantil");
+      const categoriasHome = categorias.filter((c) => c.slug !== "otros");
       $("categorias").innerHTML = categoriasHome.map((c, i) => `
         <li style="--i:${i}"><a class="categoria ${i % 2 ? "terracota" : "bosque"}" href="agenda.html?categoria=${encodeURIComponent(c.slug)}">
           <img class="categoria-foto" src="assets/img/categorias/${c.slug}.webp" alt="" width="640" height="800" loading="lazy" decoding="async">

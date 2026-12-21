@@ -91,7 +91,7 @@ Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagoni
 ```text
 app/
 ├── page.tsx                   Home
-├── agenda/page.tsx            Filtros por query params: ?cuando=hoy|finde|mes&categoria=&gratis=&q=
+├── agenda/page.tsx            Filtros por query params: ?cuando=hoy|finde|mes&categoria=&q=
 ├── eventos/[slug]/page.tsx    Ficha: foto grande, fecha/hora, lugar con mapa, precio, link de entradas,
 │                              "Agregar al calendario" (.ics), "Compartir por WhatsApp"
 ├── lugares/page.tsx  ·  lugares/[slug]/page.tsx
@@ -135,7 +135,7 @@ Detalles del contrato:
 - **"Publicá tu evento" (etapa 6):** si el envío pasa por el servidor de Next, **reenviar la IP real del cliente en `X-Forwarded-For`**. El backend limita las propuestas por IP.
 - **Fechas:** ISO con offset `-03:00`. Se muestran siempre en `America/Argentina/Buenos_Aires` y en español.
 - **Campos que pueden venir en `null`** (la UI lo tiene que contemplar): `fechaFin`, `precio`, `imagenUrl` (hoy siempre es `null` en el backend → placeholder), `lugar` ("Lugar a confirmar"), `organizador`, `descripcion`, `linkEntradas`, coordenadas y `googleMapsUrl`.
-- **Íconos de categoría:** `icono` es un nombre de lucide (`music`, `drama`, `store`, `trophy`, `baby`, `utensils`).
+- **Íconos de categoría:** `icono` es un nombre de lucide (`music`, `drama`, `store`, `trophy`, `utensils`, `sparkles`).
 - **"Cómo llegar":** si hay `googleMapsUrl` se usa ese; si no, una búsqueda por coordenadas. Está resuelto en `urlComoLlegar()` de `lib/formato.ts`.
 - **Errores:** ProblemDetail con `detail` en español, listo para mostrar, y `errores` por campo en los 400.
 

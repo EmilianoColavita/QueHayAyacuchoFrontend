@@ -21,7 +21,7 @@ export interface Pagina<T> {
 export interface CategoriaRef {
   slug: string;
   nombre: string;
-  /** Nombre de ícono de lucide: music, drama, store, trophy, baby, utensils. */
+  /** Nombre de ícono de lucide: music, drama, store, trophy, utensils, sparkles. */
   icono: string | null;
 }
 

@@ -40,44 +40,26 @@ export function FiltrosAgenda({ filtros: f, categorias }: { filtros: Filtros; ca
             ))}
           </ul>
 
-          <Separador />
+          {/* En desktop las categorías bajan a su propia línea: el separador solo queda si sigue "Limpiar filtros". */}
+          <Separador className={hayFiltros(f) ? "" : "lg:hidden"} />
 
           {categorias.length > 0 && (
-            <>
-              <ul aria-label="Categoría" className="flex shrink-0 gap-2 lg:order-1 lg:basis-full lg:flex-wrap">
-                {categorias.map((c) => (
-                  <li key={c.slug}>
-                    <Link
-                      href={alternar(f, "categoria", c.slug)}
-                      scroll={false}
-                      aria-current={f.categoria === c.slug ? "true" : undefined}
-                      className={`${chip} ${f.categoria === c.slug ? activo : inactivo}`}
-                    >
-                      <IconoCategoria icono={c.icono} />
-                      {c.nombre}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Separador className="lg:hidden" />
-            </>
+            <ul aria-label="Categoría" className="flex shrink-0 gap-2 lg:order-1 lg:basis-full lg:flex-wrap">
+              {categorias.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={alternar(f, "categoria", c.slug)}
+                    scroll={false}
+                    aria-current={f.categoria === c.slug ? "true" : undefined}
+                    className={`${chip} ${f.categoria === c.slug ? activo : inactivo}`}
+                  >
+                    <IconoCategoria icono={c.icono} />
+                    {c.nombre}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
-
-          <Link
-            href={alternar(f, "gratis", true)}
-            scroll={false}
-            aria-current={f.gratis ? "true" : undefined}
-            className={`${chip} ${f.gratis ? "border-bosque bg-bosque-claro text-bosque" : inactivo}`}
-          >
-            {/* Interruptor visual; el estado lo anuncia aria-current. */}
-            <span
-              aria-hidden="true"
-              className={`relative h-[1.15rem] w-8 shrink-0 rounded-full transition-colors after:absolute after:top-[0.15rem] after:left-[0.15rem] after:size-[0.85rem] after:rounded-full after:bg-white after:shadow-card after:transition-transform ${
-                f.gratis ? "bg-bosque after:translate-x-[0.85rem]" : "bg-linea"
-              }`}
-            />
-            Sólo gratis
-          </Link>
 
           {hayFiltros(f) && (
             <Link
