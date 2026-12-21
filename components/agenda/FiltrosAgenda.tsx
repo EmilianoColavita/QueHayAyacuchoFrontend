@@ -22,7 +22,7 @@ const Separador = ({ className = "" }: { className?: string }) => (
  */
 export function FiltrosAgenda({ filtros: f, categorias }: { filtros: Filtros; categorias: Categoria[] }) {
   return (
-    <nav aria-label="Filtros de la agenda" className="sticky top-16 z-30 border-b border-linea bg-crema md:top-20">
+    <nav aria-label="Filtros de la agenda" className="sticky top-(--alto-barra) z-30 border-b border-linea bg-crema grano">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="sin-scrollbar -mx-5 flex items-center gap-2 overflow-x-auto px-5 py-3 lg:mx-0 lg:flex-wrap lg:gap-y-3 lg:overflow-visible lg:px-0 lg:py-3.5">
           <ul aria-label="Cuándo" className="flex shrink-0 gap-2">
@@ -80,7 +80,7 @@ export function FiltrosAgenda({ filtros: f, categorias }: { filtros: Filtros; ca
 /** Lugar reservado para la barra mientras se leen los filtros de la URL. */
 export function FiltrosAgendaEsqueleto() {
   return (
-    <div aria-hidden="true" className="sticky top-16 z-30 border-b border-linea bg-crema md:top-20">
+    <div aria-hidden="true" className="sticky top-(--alto-barra) z-30 border-b border-linea bg-crema grano">
       <div className="mx-auto flex max-w-7xl gap-2 overflow-hidden px-5 py-3 lg:px-8 lg:py-3.5">
         {Array.from({ length: 6 }, (_, i) => (
           <span key={i} className="h-10 w-24 shrink-0 animate-pulse rounded-full bg-crema-200" />

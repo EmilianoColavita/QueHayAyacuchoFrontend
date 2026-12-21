@@ -9,15 +9,19 @@ import { navegacion } from "@/lib/site";
 export function MenuMobile() {
   const [abierto, setAbierto] = useState(false);
 
-  // Cerrar con Escape y bloquear el scroll del fondo mientras está abierto.
+  // Cerrar con Escape y bloquear el scroll del fondo mientras está abierto. Con el menú abierto la
+  // barra superior va entera y sólida (en el Home deja de ser el panel con ola): data-menu-abierto.
   useEffect(() => {
     if (!abierto) return;
+    const barra = document.getElementById("barra");
+    barra?.setAttribute("data-menu-abierto", "");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      barra?.removeAttribute("data-menu-abierto");
     };
   }, [abierto]);
 
@@ -31,6 +35,7 @@ export function MenuMobile() {
         aria-expanded={abierto}
         aria-controls="menu-mobile"
         aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+        data-boton-menu
         className="grid size-11 place-items-center rounded-full text-bosque transition-colors hover:bg-crema-200"
       >
         {abierto ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -38,11 +43,11 @@ export function MenuMobile() {
 
       {abierto && (
         <>
-          <div className="fixed inset-0 top-16 z-40 bg-tinta/30" onClick={cerrar} aria-hidden="true" />
+          <div className="fixed inset-0 top-(--alto-barra) z-40 bg-tinta/30" onClick={cerrar} aria-hidden="true" />
           <nav
             id="menu-mobile"
             aria-label="Menú principal"
-            className="fixed inset-x-0 top-16 z-50 border-t border-linea bg-crema px-5 pt-4 pb-8 shadow-card"
+            className="fixed inset-x-0 top-(--alto-barra) z-50 border-t border-linea bg-crema grano px-5 pt-4 pb-8 shadow-card"
           >
             <ul className="flex flex-col">
               {navegacion.map((item) => (

@@ -12,7 +12,7 @@ export function esSeccionActual(pathname: string | null, href: string): boolean 
 /** Links de la barra superior. La página actual lleva `aria-current` y un punto terracota debajo. */
 export function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <ul className="flex items-center gap-1">
+    <ul className="flex items-center gap-0.5">
       {navegacion.map((item) => {
         const actual = esSeccionActual(pathname, item.href);
         return (
@@ -20,7 +20,7 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
             <Link
               href={item.href}
               aria-current={actual ? "page" : undefined}
-              className={`relative inline-flex min-h-10 items-center rounded-full px-3.5 font-semibold transition-colors hover:bg-crema-200 hover:text-bosque lg:px-4 lg:text-[1.05rem] ${
+              className={`relative inline-flex min-h-10 items-center rounded-full px-3 font-semibold transition-colors hover:bg-crema-200 hover:text-bosque lg:px-3.5 lg:text-[1.05rem] ${
                 actual
                   ? "text-bosque after:absolute after:bottom-0.5 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full after:bg-terracota"
                   : "text-tinta"

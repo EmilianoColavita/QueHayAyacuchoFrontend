@@ -20,16 +20,19 @@ const atajos = [
 const entra = "motion-safe:animate-entra";
 
 /**
- * Hero (maqueta v2): título, buscador predictivo y atajos en un bloque angosto a la izquierda,
- * con el video limpio del centro a la derecha. En el celular el bloque queda abajo.
+ * Hero (maqueta v3): título, buscador predictivo y atajos en un bloque angosto a la DERECHA, así la
+ * catedral (a la izquierda del video) queda limpia. En el celular el bloque queda abajo y el video se
+ * recorta hacia la izquierda para que se vea la catedral. La barra superior flota encima (por eso el
+ * `data-hero-home` y el padding de arriba) y al pie hay una ola crema (`ola-hero`).
  */
 export function Hero({ indice }: { indice: EntradaBusqueda[] }) {
   return (
     <section
       aria-labelledby="hero-titulo"
+      data-hero-home
       // overflow-x-clip (y no hidden): el panel de sugerencias tiene que poder salir por abajo del hero.
       // z-10: ese panel queda por encima de la sección siguiente.
-      className="relative isolate z-10 flex h-[calc(88svh-4rem)] max-h-184 min-h-136 items-end overflow-x-clip bg-bosque-900 text-white md:h-[calc(88svh-5rem)] md:items-center lg:h-[70vh] lg:max-h-208 lg:min-h-144"
+      className="ola-hero relative isolate z-10 flex h-[88svh] max-h-200 min-h-144 items-end overflow-x-clip bg-bosque-900 pt-(--alto-barra) text-white md:items-center lg:h-[76vh] lg:max-h-224 lg:min-h-152"
     >
       {/* Capas: foto de respaldo < video < velo oscuro < texto. */}
       <Image
@@ -39,13 +42,13 @@ export function Hero({ indice }: { indice: EntradaBusqueda[] }) {
         preload
         fetchPriority="high"
         sizes="100vw"
-        className="-z-30 object-cover object-[center_40%]"
+        className="-z-30 object-cover object-[18%_40%] md:object-[center_40%]"
       />
-      <HeroVideo srcMovil={VIDEO_HERO_MOVIL} srcEscritorio={VIDEO_HERO} className="absolute inset-0 -z-20 size-full object-cover object-[center_40%]" />
-      {/* Velo: oscurece sólo donde está el texto (abajo en el celular, a la izquierda desde tablet). */}
+      <HeroVideo srcMovil={VIDEO_HERO_MOVIL} srcEscritorio={VIDEO_HERO} className="absolute inset-0 -z-20 size-full object-cover object-[18%_40%] md:object-[center_40%]" />
+      {/* Velo: oscurece sólo donde está el texto (abajo en el celular, a la derecha desde tablet). */}
       <div aria-hidden="true" className="velo-hero absolute inset-0 -z-10" />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 pt-8 pb-7 md:py-12 md:*:max-w-120 lg:gap-5 lg:px-8 lg:py-16 lg:*:max-w-124">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 pt-8 pb-14 md:pt-12 md:pb-16 md:*:ml-auto md:*:w-full md:*:max-w-120 lg:gap-5 lg:px-8 lg:pt-16 lg:pb-20 lg:*:max-w-128">
         <p
           className={`${entra} inline-flex items-center gap-2.5 text-[0.8rem] font-semibold tracking-[0.14em] text-crema uppercase [animation-delay:100ms] before:h-0.5 before:w-7 before:bg-terracota`}
         >
@@ -53,7 +56,7 @@ export function Hero({ indice }: { indice: EntradaBusqueda[] }) {
         </p>
         <h1
           id="hero-titulo"
-          className={`${entra} font-display max-w-[12ch]! text-[clamp(2.4rem,10vw,4.5rem)] leading-[0.98] font-bold text-white [animation-delay:250ms] [text-shadow:0_2px_24px_rgb(28_27_25/0.4)]`}
+          className={`${entra} font-display text-[clamp(2.4rem,10vw,4.5rem)] leading-[0.98] font-bold text-white [animation-delay:250ms] [text-shadow:0_2px_24px_rgb(28_27_25/0.4)]`}
         >
           ¿Qué hacemos en <em className="font-semibold text-terracota">Ayacucho</em>?
         </h1>

@@ -29,8 +29,9 @@ function textoCantidad(n: number): string {
 export type CategoriaConCantidad = Categoria & { cantidadProximos: number };
 
 /**
- * Categorías como tarjetas con foto (maqueta v2): ícono, nombre y cantidad de próximos eventos.
- * Carrusel con scroll snap en el celular, 3 columnas en tablet y 6 en escritorio.
+ * Categorías como tarjetas con foto (maqueta v3, que retoma las de la v2): ícono, nombre y cantidad de
+ * próximos eventos, con un borde blanco de «papel» y sombra marcada sobre el fondo con grano. Arrancan
+ * pegadas a la ola crema del hero. Carrusel con scroll snap en celular y tablet; columnas en escritorio.
  * Zoom y velo de color al pasar el mouse o con foco; entrada escalonada al hacer scroll.
  * Con `prefers-reduced-motion` no hay animaciones.
  */
@@ -38,7 +39,7 @@ export function Categorias({ categorias }: { categorias: CategoriaConCantidad[] 
   if (categorias.length === 0) return null;
 
   return (
-    <section aria-labelledby="categorias-titulo" className="pt-10 pb-4 lg:pt-14" data-revela>
+    <section aria-labelledby="categorias-titulo" className="pt-4 pb-4 lg:pt-6" data-revela>
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <TituloSeccion id="categorias-titulo">
           Explorá por <em>categoría</em>
@@ -46,7 +47,7 @@ export function Categorias({ categorias }: { categorias: CategoriaConCantidad[] 
 
         <ul
           data-escalonado
-          className="sin-scrollbar -mx-5 grid snap-x snap-mandatory scroll-px-5 auto-cols-[46%] grid-flow-col gap-3 overflow-x-auto px-5 pt-1 pb-4 sm:mx-0 sm:snap-none sm:grid-flow-row sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6 lg:gap-4.5"
+          className="sin-scrollbar -mx-5 grid snap-x snap-mandatory scroll-px-5 auto-cols-[46%] grid-flow-col gap-3 overflow-x-auto px-5 pt-1 pb-5 sm:auto-cols-[30%] sm:gap-4 lg:mx-0 lg:snap-none lg:grid-flow-row lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0"
         >
           {categorias.map((c, i) => {
             const Icono = (c.icono && iconos[c.icono]) || Sparkles;
@@ -55,7 +56,7 @@ export function Categorias({ categorias }: { categorias: CategoriaConCantidad[] 
               <li key={c.slug} className="min-w-0 snap-start" style={{ "--i": i } as CSSProperties}>
                 <Link
                   href={`/agenda?categoria=${encodeURIComponent(c.slug)}`}
-                  className={`group relative isolate flex aspect-4/5 flex-col justify-end overflow-hidden rounded-card text-white shadow-card transition duration-350 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1 hover:shadow-card-hover focus-visible:-translate-y-1 focus-visible:shadow-card-hover focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 sm:aspect-4/3 lg:aspect-3/4 ${
+                  className={`group relative isolate flex aspect-4/5 flex-col justify-end overflow-hidden rounded-card border-4 border-white text-white shadow-[0_2px_4px_rgb(28_27_25/0.06),0_14px_30px_-14px_rgb(28_27_25/0.45)] transition duration-350 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-1 hover:shadow-card-hover focus-visible:-translate-y-1 focus-visible:shadow-card-hover focus-visible:outline-3 focus-visible:outline-offset-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 lg:aspect-3/4 ${
                     terracota ? "bg-terracota-600" : "bg-bosque"
                   }`}
                 >
@@ -64,7 +65,7 @@ export function Categorias({ categorias }: { categorias: CategoriaConCantidad[] 
                       src={`/img/categorias/${c.slug}.webp`}
                       alt=""
                       fill
-                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 46vw"
+                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 30vw, 46vw"
                       className="-z-20 object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-108 group-focus-visible:scale-108 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
                     />
                   )}
@@ -82,14 +83,14 @@ export function Categorias({ categorias }: { categorias: CategoriaConCantidad[] 
                   />
                   <span
                     aria-hidden="true"
-                    className={`absolute top-3 left-3 grid size-10 place-items-center rounded-full shadow-[0_6px_14px_-6px_rgb(28_27_25/0.7)] transition-transform duration-350 group-hover:-rotate-8 group-hover:scale-108 group-focus-visible:-rotate-8 group-focus-visible:scale-108 motion-reduce:transition-none motion-reduce:group-hover:transform-none motion-reduce:group-focus-visible:transform-none ${
+                    className={`absolute top-3 left-3 grid size-10 place-items-center lg:size-11.5 rounded-full shadow-[0_6px_14px_-6px_rgb(28_27_25/0.7)] transition-transform duration-350 group-hover:-rotate-8 group-hover:scale-108 group-focus-visible:-rotate-8 group-focus-visible:scale-108 motion-reduce:transition-none motion-reduce:group-hover:transform-none motion-reduce:group-focus-visible:transform-none ${
                       terracota ? "bg-terracota-700 text-white" : "bg-bosque text-crema"
                     }`}
                   >
                     <Icono className="size-5" strokeWidth={2} />
                   </span>
-                  <span className="flex flex-col gap-0.5 p-3.5 lg:p-4">
-                    <span className="font-display text-[1.2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] hyphens-auto [text-shadow:0_1px_12px_rgb(28_27_25/0.5)] sm:text-[1.4rem] lg:text-[clamp(1.1rem,1.55vw,1.45rem)]">
+                  <span className="flex flex-col gap-0.5 p-3.5 lg:p-4.5">
+                    <span className="font-display text-[1.2rem] leading-[1.05] font-bold [overflow-wrap:anywhere] hyphens-auto [text-shadow:0_1px_12px_rgb(28_27_25/0.5)] sm:text-[1.35rem] lg:text-[clamp(1.1rem,1.5vw,1.45rem)]">
                       {c.nombre}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[0.82rem] font-medium text-crema">

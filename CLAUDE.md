@@ -46,7 +46,7 @@ que-hay-ayacucho/
 
 ## Diseño
 
-Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagonistas, al estilo de un sitio de turismo editorial.
+Referencia visual vigente: la maqueta `maqueta/borradores/v3` (la app quedó con su diseño; el estado anterior, v2, está en el tag `app-v2`). Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagonistas, al estilo de un sitio de turismo editorial.
 
 - **Paleta:**
   - fondo crema `#FBF7F0`
@@ -57,11 +57,13 @@ Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagoni
 - **Tipografía (buscamos originalidad, que no parezca "otra web más"):**
   - **Fraunces**: títulos, logo y números destacados, con la clase `font-display`. Es una serif "blanda" con los ejes variables `SOFT` 100 y `WONK` 1, que le dan un aire editorial y cálido. La cursiva (`<em>`) se usa como acento, por ejemplo en naranja.
   - **Outfit**: texto, botones, chips y menú, con `font-sans`, que es el default. Sans geométrica redondeada, muy legible en mobile.
-- **Logo:** wordmark "Que hay / Ayacucho" en Fraunces bold, en dos líneas, con un destello naranja en SVG ([components/layout/Logo.tsx](components/layout/Logo.tsx)).
+- **Logo** (maqueta v3): el cartel antiguo «AYACUCHO» con «Que hay» y las sierras, en imagen con fondo transparente: `public/img/logo/logo-fondo-claro.webp` (barra crema) y `logo-fondo-oscuro.webp` (footer verde), 640×291, con next/image ([components/layout/Logo.tsx](components/layout/Logo.tsx)).
 - **Tokens de Tailwind v4:** se definen en `app/globals.css` con `@theme`, porque no hay `tailwind.config`.
   - Colores: `crema`, `crema-200`, `linea`, `bosque`, `bosque-900`, `bosque-claro`, `terracota`, `terracota-600`, `terracota-700`, `terracota-800`, `terracota-claro`, `tinta`, `tinta-suave`.
   - **Texto blanco sobre naranja:** usar `bg-terracota-700` (hover `terracota-800`). El `terracota` de marca da 3,4:1 con blanco y no llega a AA.
   - Formas: `rounded-card`, `shadow-card`, `shadow-card-hover`.
+  - **Grano de papel** (maqueta v3): utilidad `grano` (`--textura-grano`, ruido SVG en data URI) **solo sobre fondos de color liso**: body crema, barra, menú, filtros de la agenda, «Próximamente», barra de WhatsApp y footer. Fotos, tarjetas y video quedan limpios.
+  - `--alto-barra` (4,75rem; 5,75rem desde `lg`): alto de la barra superior, para los `sticky` y el menú del celular.
 - **Componentes:**
   - tarjetas con bordes redondeados y sombra suave
   - chips de filtro tipo pastilla (el activo, en verde lleno)
@@ -76,9 +78,9 @@ Basado en `../docs/mockup-home.png`, pero con imágenes más grandes y protagoni
 
 ### Home (de arriba hacia abajo)
 
-1. **Header** (maqueta v2): logo con Agenda y Lugares pegados (separador fino, punto terracota en la página actual); a la derecha, lupa y botón "Publicá tu evento". En mobile, lupa + menú hamburguesa.
-2. **Hero:** video de fondo en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos). Título "¿Qué hacemos en Ayacucho?", buscador con **búsqueda predictiva** (`BuscadorPredictivo`, combobox ARIA 1.2; el índice de próximos eventos y lugares lo arma el servidor, lógica en `lib/busqueda.ts`) y chips Hoy / Este finde / Este mes, que llevan a `/agenda` con el filtro aplicado. Desde tablet el bloque va a la izquierda con un degradé (`velo-hero`); en el celular, abajo.
-3. **Categorías:** tarjetas con foto (`public/img/categorias/<slug>.webp`), ícono, nombre y cantidad de próximos eventos; carrusel en el celular, 3 columnas en tablet y 6 en escritorio, con entrada escalonada (sin animaciones con movimiento reducido).
+1. **Header** (maqueta v3): logo (cartel) con Agenda y Lugares pegados a la izquierda (punto terracota en la página actual); a la derecha solo "Publicá tu evento" (en mobile, el menú). **Sin lupa.** En el Home flota fija sobre el video como un panel crema con grano cuyo borde baja en una ola y se funde con el video hacia la derecha; apenas se hace scroll (`data-solida`, `BarraAlScroll`) o con el menú abierto pasa a la barra crema entera. Se activa con `body:has([data-hero-home])`; estilos en `.barra` de `app/globals.css`.
+2. **Hero:** video de fondo en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos). Título "¿Qué hacemos en Ayacucho?", buscador con **búsqueda predictiva** (`BuscadorPredictivo`, combobox ARIA 1.2; el índice de próximos eventos y lugares lo arma el servidor, lógica en `lib/busqueda.ts`) y chips Hoy / Este finde / Este mes, que llevan a `/agenda` con el filtro aplicado. Desde tablet el bloque va a la **derecha** con un degradé de derecha a izquierda (`velo-hero`), así la catedral queda limpia; en el celular, abajo, con el video recortado hacia la izquierda. Al pie, una ola crema (`ola-hero`).
+3. **Categorías** («Explorá por categoría»): tarjetas con foto (`public/img/categorias/<slug>.webp`) y borde blanco de «papel», ícono, nombre y cantidad de próximos eventos; «Otros» no tiene foto y va con fondo de color. Carrusel en celular y tablet, 6 columnas en escritorio, con entrada escalonada (sin animaciones con movimiento reducido).
 4. **"Este finde":** tarjetas grandes de eventos y "Ver más →".
 5. **Banner** del evento destacado.
 6. **"Lugares":** tarjetas con foto y cantidad de próximos eventos.

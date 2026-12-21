@@ -1,39 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type LogoProps = {
-  /** "oscuro" = texto verde (sobre crema); "claro" = texto crema (sobre verde). */
+  /** "oscuro" = logo original, para la barra crema; "claro" = «Que hay» en crema y sierras aclaradas, para el footer verde. */
   variante?: "oscuro" | "claro";
+  /** Clases del <img> (alto); el ancho sale de la proporción del cartel (2,2:1). */
+  imgClassName?: string;
   className?: string;
+  /** Precarga: sólo en la barra, que se ve en la primera pantalla. */
+  preload?: boolean;
 };
 
-/** Wordmark "Que hay / Ayacucho" con un destello naranja. */
-export function Logo({ variante = "oscuro", className = "" }: LogoProps) {
-  const color = variante === "oscuro" ? "text-bosque" : "text-crema";
+/**
+ * Logo (maqueta v3, #24): el cartel antiguo «AYACUCHO» con «Que hay» y las sierras, en imagen con
+ * fondo transparente. Dos versiones según el fondo: `public/img/logo/logo-fondo-{claro,oscuro}.webp` (640×291).
+ */
+export function Logo({ variante = "oscuro", imgClassName = "h-13.5 lg:h-17.5", className = "", preload = false }: LogoProps) {
+  const archivo = variante === "oscuro" ? "logo-fondo-claro" : "logo-fondo-oscuro";
 
   return (
     <Link
       href="/"
-      aria-label="Que hay Ayacucho — inicio"
-      className={`group inline-flex items-start gap-1 ${color} ${className}`}
+      className={`group inline-flex shrink-0 items-center rounded-lg focus-visible:outline-3 focus-visible:outline-offset-3 ${className}`}
     >
-      <span className="font-display text-[1.45rem] leading-[0.92] font-bold sm:text-[1.65rem]">
-        <span className="block">Que hay</span>
-        <span className="block">Ayacucho</span>
-      </span>
-      <Destello className="mt-0.5 size-5 shrink-0 text-terracota transition-transform duration-300 group-hover:rotate-12 sm:size-6" />
+      <Image
+        src={`/img/logo/${archivo}.webp`}
+        alt="Que hay Ayacucho"
+        width={640}
+        height={291}
+        sizes="(min-width: 1024px) 160px, 120px"
+        preload={preload}
+        className={`block w-auto transition-transform duration-300 group-hover:-rotate-[1.5deg] motion-reduce:transition-none motion-reduce:group-hover:rotate-0 ${imgClassName}`}
+      />
     </Link>
-  );
-}
-
-function Destello({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-      <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-        <path d="M5 12.5 3.5 6" />
-        <path d="M9.5 10.5 12 3.5" />
-        <path d="M12.5 14 19 10" />
-        <path d="M13 18.5 20 18" />
-      </g>
-    </svg>
   );
 }
