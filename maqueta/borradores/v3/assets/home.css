@@ -131,7 +131,7 @@
 /* ───────────── Ola crema al pie del hero (mismo lenguaje curvo que la barra) ───────────── */
 .hero::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.75rem; z-index: 0; pointer-events: none;
-  background: var(--crema);
+  background: var(--crema) var(--textura-grano);
   --ola-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 38C14 8 27 2 42 22S68 70 84 46S96 8 100 14V100H0Z'/%3E%3C/svg%3E");
   -webkit-mask: var(--ola-hero) no-repeat 0 0 / 100% 100%; mask: var(--ola-hero) no-repeat 0 0 / 100% 100%;
 }
@@ -287,7 +287,7 @@
 }
 
 /* ───────────── 7. Próximamente ───────────── */
-.proximamente { background: var(--crema-200); }
+.proximamente { background: var(--crema-200) var(--textura-grano); }
 .proximamente .titulo-seccion h2 { white-space: normal; }
 /* En mobile «Ver agenda completa» no entra al lado del título: baja a su propia línea. */
 .proximamente .titulo-seccion { flex-wrap: wrap; row-gap: .5rem; }
