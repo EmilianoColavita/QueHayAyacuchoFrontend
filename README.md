@@ -40,7 +40,7 @@ La idea es simple: que cualquier vecino entre y sepa **qué hay hoy, este finde 
 | Ruta | Qué es |
 | --- | --- |
 | `/` | Home: hero con buscador, categorías, "Este finde", evento destacado, lugares, noticias |
-| `/agenda` | Listado con filtros (`?cuando=hoy\|finde\|mes&categoria=&gratis=&q=`) |
+| `/agenda` | Listado con filtros (`?cuando=hoy\|finde\|mes&categoria=&q=`) |
 | `/eventos/[slug]` | Ficha del evento: foto, fecha, lugar con mapa, precio, entradas, "Agregar al calendario", "Compartir por WhatsApp" |
 | `/lugares`, `/lugares/[slug]` | Lugares de la ciudad y sus próximos eventos |
 | `/noticias`, `/noticias/[slug]` | Noticias culturales |
@@ -285,7 +285,7 @@ La **fuente de verdad** es la documentación OpenAPI del backend: **Swagger UI**
 | GET | `/eventos?desde=&hasta=&categoria=&gratis=&destacado=&q=&page=&size=` | Página de `EventoResumen` (solo los que no terminaron) |
 | GET | `/eventos/{slug}` | `EventoDetalle` (un evento pasado también responde 200) |
 | GET | `/lugares` · `/lugares/{slug}` | Lugares con `cantidadProximosEventos` · detalle con los próximos eventos |
-| GET | `/categorias` | Música, Teatro, Ferias, Deportes, Infantil, Gastronomía |
+| GET | `/categorias` | Música, Teatro, Ferias, Deportes, Gastronomía, Otros |
 | GET | `/noticias?page=&size=` · `/noticias/{slug}` | Noticias |
 | GET | `/sitemap` | Slugs indexables con `actualizadoEn` |
 | POST | `/eventos/propuestas` | Propuesta pública "Publicá tu evento" (multipart: `datos` JSON + `imagen` opcional). Queda pendiente de moderación |

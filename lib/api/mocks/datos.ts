@@ -12,8 +12,9 @@ export const categoriasMock: Categoria[] = [
   { id: 2, slug: "teatro", nombre: "Teatro", icono: "drama" },
   { id: 3, slug: "ferias", nombre: "Ferias", icono: "store" },
   { id: 4, slug: "deportes", nombre: "Deportes", icono: "trophy" },
-  { id: 5, slug: "infantil", nombre: "Infantil", icono: "baby" },
   { id: 6, slug: "gastronomia", nombre: "Gastronomía", icono: "utensils" },
+  // Flyway V6 del backend: «Infantil» pasó a «Otros» (lo que no entra en las demás).
+  { id: 7, slug: "otros", nombre: "Otros", icono: "sparkles" },
 ];
 
 const cat = (slug: string) => {
@@ -206,7 +207,7 @@ const semillas: Semilla[] = [
     gratis: true,
     imagenUrl: img("1503454537195-1dcabb73ffb9"),
     destacado: false,
-    categoria: cat("infantil"),
+    categoria: cat("otros"),
     lugar: lugarUbic("centro-cultural-municipal"),
     descripcion: "Inflables, pintacaritas, juegos de kermés y merienda para chicos de 3 a 12 años.",
     linkEntradas: null,
@@ -366,7 +367,7 @@ const semillas: Semilla[] = [
     gratis: true,
     imagenUrl: null,
     destacado: false,
-    categoria: cat("infantil"),
+    categoria: cat("otros"),
     lugar: lugarUbic("plaza-san-martin"),
     descripcion: "La compañía Hilos Mágicos presenta \"El ternero que quería volar\".",
     linkEntradas: null,

@@ -2,7 +2,7 @@
 export const site = {
   nombre: "Que hay Ayacucho",
   descripcion:
-    "Agenda cultural de Ayacucho, provincia de Buenos Aires: eventos, shows, ferias, teatro, deportes, actividades infantiles y gastronomía. Enterate qué hay hoy, este finde o este mes.",
+    "Agenda cultural de Ayacucho, provincia de Buenos Aires: eventos, shows, ferias, teatro, deportes, gastronomía y mucho más. Enterate qué hay hoy, este finde o este mes.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   // TODO: confirmar cuenta real de Instagram y link del grupo/canal de WhatsApp.
   instagram: "https://www.instagram.com/quehayayacucho",
