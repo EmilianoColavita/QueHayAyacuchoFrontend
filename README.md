@@ -338,6 +338,17 @@ Reglas importantes:
   - **Outfit** para texto e interfaz
 - Referencia visual: [`docs/mockup-home.png`](docs/mockup-home.png), con imágenes más grandes y un estilo editorial de turismo.
 
+#### Fotos de las categorías
+
+`public/img/categorias/<slug>.webp`: 640×800 (4:5), WebP, de 15 a 105 KB. Todas de Unsplash, con la
+[licencia Unsplash](https://unsplash.com/license): uso libre, comercial incluido, sin atribución obligatoria. Las
+fuentes de `musica`, `teatro`, `ferias`, `deportes` y `gastronomia` están en el
+[README de la maqueta v2](maqueta/borradores/v2/README.md#fuentes-de-las-fotos-de-categorías).
+
+| Archivo | Foto original | Autor |
+| --- | --- | --- |
+| `otros.webp` | [Comparsa de tinkus en la peregrinación a Luján](https://unsplash.com/photos/people-in-colorful-traditional-festival-costumes-kn0qJLnwCUI) (Luján, Buenos Aires) | Diego Costa ([@diegocoxta](https://unsplash.com/@diegocoxta)) |
+
 ---
 
 ## Cosas que conviene saber (gotchas)
