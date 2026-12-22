@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Propuestas · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    .moderacion { display: grid; gap: 1.25rem; }
+    @media (min-width: 1024px) { .moderacion { grid-template-columns: 22rem minmax(0, 1fr); align-items: start; } .cola { position: sticky; top: 1.5rem; } }
+    .cola-lista { list-style: none; margin: 0; padding: .4rem; display: grid; gap: .25rem; }
+    .cola-item { width: 100%; display: flex; gap: .75rem; align-items: center; padding: .65rem; border: 1.5px solid transparent; border-radius: var(--radius-control); background: transparent; text-align: left; cursor: pointer; }
+    .cola-item:hover { background: var(--crema); }
+    .cola-item[aria-current="true"] { background: var(--crema); border-color: var(--bosque); }
+    .cola-item .cuerpo { min-width: 0; flex: 1; }
+    .cola-item strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tinta); }
+    .cola-item span { font-size: .82rem; color: var(--tinta-suave); }
+    .cola-item .miniatura { width: 3.6rem; }
+    /* En el celular, la lista o el detalle (no los dos) */
+    @media (max-width: 1023px) {
+      .moderacion.viendo-detalle .cola { display: none; }
+      .moderacion:not(.viendo-detalle) .detalle { display: none; }
+    }
+    @media (min-width: 1024px) { .volver-cola { display: none !important; } }
+
+    .detalle-foto { aspect-ratio: 1200 / 630; max-height: 18rem; width: 100%; background: var(--crema-200); border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; display: grid; place-items: center; color: var(--tinta-suave); text-align: center; }
+    .detalle-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .detalle-foto svg { width: 2.5rem; height: 2.5rem; margin: 0 auto .4rem; }
+    .detalle-cuerpo { display: grid; gap: 1.25rem; padding: 1.25rem; }
+    @media (min-width: 640px) { .detalle-cuerpo { padding: 1.5rem 1.75rem; } }
+    .detalle-cabeza { display: grid; gap: .5rem; }
+    .detalle-cabeza h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+    .chips-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .ficha { display: grid; gap: .9rem; margin: 0; }
+    @media (min-width: 700px) { .ficha { grid-template-columns: 1fr 1fr; } }
+    .ficha div { display: flex; gap: .65rem; }
+    .ficha svg { width: 1.15rem; height: 1.15rem; color: var(--terracota); flex: none; margin-top: .15rem; }
+    .ficha dt { font-size: .8rem; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
+    .ficha dd { margin: 0; font-weight: 500; }
+    .ficha a { color: var(--bosque); font-weight: 600; }
+    .descripcion { white-space: pre-line; line-height: 1.65; padding: 1rem 1.1rem; border-radius: var(--radius-control); background: var(--crema); }
+    .controles { display: grid; gap: .5rem; padding-top: 1.1rem; border-top: 1px solid var(--linea); }
+    .chequeo { margin: 0; padding-left: 1.2rem; font-size: .9rem; color: var(--tinta-suave); display: grid; gap: .2rem; }
+    .botonera { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .botonera .btn-primario { flex: 1 1 14rem; }
+    @media (max-width: 639px) { .botonera .btn { flex: 1 1 100%; } }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <h1>Propuestas</h1>
+            <p class="bajada">Lo que llega desde «Publicá tu evento». Nada se ve en el sitio hasta que lo aprobás.</p>
+          </div>
+        </div>
+
+        <div class="pestanas" role="tablist" aria-label="Filtrar propuestas">
+          <button type="button" role="tab" aria-selected="true" id="tab-pend">Pendientes <span class="n" id="n-pend"></span></button>
+          <button type="button" role="tab" aria-selected="false" id="tab-rech">Rechazadas <span class="n" id="n-rech"></span></button>
+        </div>
+
+        <!-- Con pendientes -->
+        <div class="moderacion" id="moderacion" data-estado="con pendientes">
+          <section class="panel cola" aria-labelledby="t-cola">
+            <div class="panel-titulo"><h2 id="t-cola">En cola</h2><span class="chico suave">la más vieja primero</span></div>
+            <ul class="cola-lista" id="cola"></ul>
+          </section>
+
+          <article class="panel detalle" id="detalle" aria-live="polite"></article>
+        </div>
+
+        <!-- Vacío -->
+        <section class="panel" data-estado="al día">
+          <div class="vacio">
+            <span class="icono-grande"><i data-lucide="check-check"></i></span>
+            <h2>¡Estás al día!</h2>
+            <p class="suave">No hay propuestas esperando revisión. Cuando alguien publique un evento, aparece acá.</p>
+            <a class="btn btn-borde" href="index.html" style="margin-top:.5rem">Volver al inicio</a>
+          </div>
+        </section>
+
+        <!-- Error -->
+        <div class="aviso aviso-error" role="alert" data-estado="error"><i data-lucide="wifi-off"></i><div><strong>No pudimos cargar las propuestas.</strong>El servidor no responde. <a href="propuestas.html">Reintentar</a></div></div>
+      </div></main>
+    </div>
+  </div>
+
+  <!-- Diálogo: rechazar -->
+  <dialog class="dialogo" id="dlg-rechazar" aria-labelledby="t-rechazar">
+    <form method="dialog">
+      <div class="dialogo-cabeza"><h2 id="t-rechazar">¿Rechazar la propuesta?</h2><button type="button" class="btn btn-icono" aria-label="Cerrar" data-cerrar-dialogo><i data-lucide="x"></i></button></div>
+      <div class="dialogo-cuerpo">
+        <p>«<b id="rechazar-titulo"></b>» no se va a publicar. Queda en <b>Rechazadas</b> y la podés volver a la cola cuando quieras.</p>
+        <fieldset class="campo">
+          <legend>Motivo <span class="opcional">(opcional)</span></legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="motivo" value="no-es-evento"><span><strong>No es un evento</strong><span>Publicidad, venta, pedido…</span></span></label>
+            <label class="opcion"><input type="radio" name="motivo" value="duplicado"><span><strong>Ya está publicado</strong><span>Es un duplicado</span></span></label>
+            <label class="opcion"><input type="radio" name="motivo" value="fuera"><span><strong>No es en Ayacucho</strong><span>Fuera del partido</span></span></label>
+            <label class="opcion"><input type="radio" name="motivo" value="otro"><span><strong>Otro</strong><span>Lo explico abajo</span></span></label>
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="motivo-texto">Nota para quien lo propuso <span class="opcional">(opcional)</span></label>
+          <textarea class="textarea" id="motivo-texto" maxlength="500" style="min-height:5rem"></textarea>
+        </div>
+        <div class="aviso aviso-propuesta"><i data-lucide="construction"></i><div><strong>Propuesta para el backend.</strong>Hoy <code>PATCH /admin/eventos/{id}/estado</code> sólo recibe el estado: el motivo no se guarda ni se avisa por email. Ver el PR.</div></div>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="btn btn-borde" data-cerrar-dialogo>Cancelar</button>
+        <button type="submit" class="btn btn-peligro" value="rechazar"><i data-lucide="x-circle"></i>Rechazar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div data-selector-estados="con pendientes,al día,error"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { propuestas, rechazadas, eventos, yaPaso } = QA_DATOS;
+    document.getElementById("n-pend").textContent = propuestas.length;
+    document.getElementById("n-rech").textContent = rechazadas.length;
+    let lista = propuestas, modo = "pend";
+    let actual = lista.find((e) => String(e.id) === QA.param("id")) || lista[0];
+    const mod = document.getElementById("moderacion");
+    if (QA.param("id")) mod.classList.add("viendo-detalle");
+
+    const pintarCola = () => {
+      document.getElementById("cola").innerHTML = lista.map((e) => `
+        <li><button type="button" class="cola-item" data-id="${e.id}" aria-current="${e === actual}">
+          ${QA.miniatura(e.imagenUrl)}
+          <span class="cuerpo"><strong>${e.titulo}</strong><span>${QA.cuando(e)}</span><br><span>Llegó ${QA.hace(e.creadoEn)}</span></span>
+        </button></li>`).join("");
+    };
+
+    // Posible duplicado: mismo día y mismo lugar que un evento ya publicado (se puede resolver en el front con GET /eventos?desde=&hasta=).
+    const duplicadoDe = (e) => eventos.find((o) => o !== e && o.estado === "PUBLICADO" && QA.diaISO(o.fechaInicio) === QA.diaISO(e.fechaInicio) && o.lugar && e.lugar && o.lugar.id === e.lugar.id);
+
+    const pintarDetalle = () => {
+      const e = actual;
+      const dup = duplicadoDe(e);
+      const org = e.organizador;
+      document.getElementById("detalle").innerHTML = `
+        <div class="detalle-foto">${e.imagenUrl ? `<img src="${e.imagenUrl}" alt="Imagen que mandaron para «${e.titulo}»">` : `<div><i data-lucide="image-off"></i><p>No mandaron imagen.<br>Se va a ver con el placeholder.</p></div>`}</div>
+        <div class="detalle-cuerpo">
+          <button type="button" class="btn btn-chico btn-borde volver-cola" style="justify-self:start"><i data-lucide="arrow-left"></i>Volver a la cola</button>
+          <div class="detalle-cabeza">
+            <div class="chips-meta">${QA.estado(e.estado)}<span class="etiqueta etiqueta-origen"><i data-lucide="send"></i>${QA.origen(e.origen)} · ${QA.hace(e.creadoEn)}</span></div>
+            <h2>${e.titulo}</h2>
+          </div>
+          ${dup ? `<div class="aviso aviso-alerta"><i data-lucide="copy"></i><div><strong>¿Es un duplicado?</strong>Ya está publicado «${dup.titulo}» el mismo día en ${dup.lugar.nombre}. <a href="evento.html?id=${dup.id}">Ver ese evento</a></div></div>` : ""}
+          ${yaPaso(e) ? `<div class="aviso aviso-error"><i data-lucide="calendar-x"></i><div><strong>La fecha ya pasó.</strong>Conviene rechazarla.</div></div>` : ""}
+          <dl class="ficha">
+            <div><i data-lucide="calendar"></i><span><dt>Cuándo</dt><dd>${QA.rango(e)}</dd></span></div>
+            <div><i data-lucide="map-pin"></i><span><dt>Dónde</dt><dd>${e.lugar ? `<a href="lugares.html?id=${e.lugar.id}">${e.lugar.nombre}</a>` : "Lugar a confirmar"}</dd></span></div>
+            <div><i data-lucide="tag"></i><span><dt>Categoría</dt><dd>${e.categoria.nombre}</dd></span></div>
+            <div><i data-lucide="ticket"></i><span><dt>Precio</dt><dd>${QA.precio(e)}${e.linkEntradas ? ` · <a href="${e.linkEntradas}" target="_blank" rel="noopener">Link de entradas</a>` : ""}</dd></span></div>
+            <div><i data-lucide="users"></i><span><dt>Organiza</dt><dd>${org ? org.nombre + (org.instagram ? ` · <a href="https://instagram.com/${org.instagram}" target="_blank" rel="noopener">@${org.instagram}</a>` : "") : "Sin organizador"}</dd></span></div>
+            <div><i data-lucide="mail"></i><span><dt>Contacto (no se publica)</dt><dd><a href="mailto:${e.contactoEmail}">${e.contactoEmail}</a></dd></span></div>
+          </dl>
+          ${e.descripcion ? `<div><h3 class="sr-only">Descripción</h3><p class="descripcion">${e.descripcion}</p></div>` : `<p class="suave">Sin descripción.</p>`}
+          <div class="controles">
+            ${modo === "pend" ? `
+            <details><summary class="chico" style="cursor:pointer;color:var(--bosque);font-weight:600">Antes de aprobar, revisá</summary>
+              <ul class="chequeo"><li>Que la fecha y la hora sean correctas.</li><li>Que la imagen no tenga texto ilegible ni datos personales.</li><li>Que la categoría sea la que corresponde.</li></ul></details>
+            <div class="botonera">
+              <button type="button" class="btn btn-primario" data-accion="aprobar"><i data-lucide="check"></i>Aprobar y publicar</button>
+              <a class="btn btn-borde" href="evento.html?id=${e.id}"><i data-lucide="pencil"></i>Editar antes</a>
+              <button type="button" class="btn btn-peligro-borde" data-abrir-dialogo="dlg-rechazar"><i data-lucide="x"></i>Rechazar</button>
+            </div>` : `
+            <div class="botonera">
+              <button type="button" class="btn btn-borde" data-accion="volver"><i data-lucide="undo-2"></i>Volver a la cola</button>
+              <button type="button" class="btn btn-peligro-borde" data-accion="borrar"><i data-lucide="trash-2"></i>Borrar definitivamente</button>
+            </div>`}
+          </div>
+        </div>`;
+      document.getElementById("rechazar-titulo").textContent = e.titulo;
+      QA.iconos();
+    };
+
+    const pintar = () => { pintarCola(); pintarDetalle(); QA.iconos(); };
+    pintar();
+
+    document.getElementById("cola").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-id]"); if (!b) return;
+      actual = lista.find((e) => String(e.id) === b.dataset.id);
+      mod.classList.add("viendo-detalle"); pintar();
+      document.getElementById("detalle").focus?.();
+    });
+    document.getElementById("detalle").addEventListener("click", (ev) => {
+      if (ev.target.closest(".volver-cola")) { mod.classList.remove("viendo-detalle"); return; }
+      const a = ev.target.closest("[data-accion]"); if (!a) return;
+      const textos = { aprobar: `Publicado. Ya se ve en el sitio.`, volver: "Volvió a la cola de pendientes.", borrar: "Propuesta borrada." };
+      QA.toast(textos[a.dataset.accion], a.dataset.accion === "aprobar" ? "Deshacer" : null);
+    });
+    document.getElementById("dlg-rechazar").addEventListener("close", (ev) => {
+      if (ev.target.returnValue === "rechazar") QA.toast("Propuesta rechazada.", "Deshacer");
+    });
+    const tabs = { pend: document.getElementById("tab-pend"), rech: document.getElementById("tab-rech") };
+    Object.entries(tabs).forEach(([k, t]) => t.addEventListener("click", () => {
+      modo = k; lista = k === "pend" ? propuestas : rechazadas; actual = lista[0];
+      Object.values(tabs).forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+      document.getElementById("t-cola").textContent = k === "pend" ? "En cola" : "Rechazadas";
+      pintar();
+    }));
+    QA.iniciar("propuestas");
+  </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Noticias · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <h1>Noticias</h1>
+            <p class="bajada">Las últimas cargadas primero. Una noticia con fecha futura queda programada y sale sola.</p>
+          </div>
+          <a class="btn btn-primario" href="noticia.html"><i data-lucide="plus"></i>Escribir noticia</a>
+        </div>
+
+        <nav class="pestanas" aria-label="Estado">
+          <a href="#" data-f="" aria-current="page">Todas <span class="n" id="n-"></span></a>
+          <a href="#" data-f="PUBLICADO">Publicadas y programadas <span class="n" id="n-PUBLICADO"></span></a>
+          <a href="#" data-f="PENDIENTE">Borradores <span class="n" id="n-PENDIENTE"></span></a>
+          <a href="#" data-f="RECHAZADO">Ocultas <span class="n" id="n-RECHAZADO"></span></a>
+        </nav>
+
+        <section class="panel tabla-envoltura" aria-labelledby="t-lista" data-estado="con datos">
+          <h2 id="t-lista" class="sr-only">Lista de noticias</h2>
+          <table class="tabla">
+            <thead><tr><th scope="col">Noticia</th><th scope="col">Publicación</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+          <div class="paginacion"><span id="resumen"></span></div>
+        </section>
+
+        <section class="panel" data-estado="vacío">
+          <div class="vacio">
+            <span class="icono-grande"><i data-lucide="newspaper"></i></span>
+            <h2>Todavía no hay noticias</h2>
+            <p class="suave">Contale a la gente qué se viene: inscripciones, convocatorias, novedades de la cultura local.</p>
+            <a class="btn btn-primario" href="noticia.html" style="margin-top:.5rem"><i data-lucide="plus"></i>Escribir la primera</a>
+          </div>
+        </section>
+      </div></main>
+    </div>
+  </div>
+
+  <div data-selector-estados="con datos,vacío"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { noticias } = QA_DATOS;
+    let f = QA.param("estado") || "";
+    ["", "PUBLICADO", "PENDIENTE", "RECHAZADO"].forEach((s) => { document.getElementById("n-" + s).textContent = noticias.filter((n) => !s || n.estado === s).length; });
+    const pintar = () => {
+      document.querySelectorAll("[data-f]").forEach((a) => { if (a.dataset.f === f) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      const lista = noticias.filter((n) => !f || n.estado === f);
+      document.getElementById("filas").innerHTML = lista.map((n) => `
+        <tr>
+          <td class="td-principal"><div class="celda-evento">${QA.miniatura(n.imagenUrl)}<div><a href="noticia.html?id=${n.id}">${n.titulo}</a><br><span class="slug">${n.resumen ?? ""}</span></div></div></td>
+          <td data-label="Publicación">${n.publicadaEn ? QA.fechaHora(n.publicadaEn) : '<span class="suave">Sin fecha</span>'}</td>
+          <td data-label="Estado">${QA.estadoNoticia(n)}</td>
+          <td><div class="acciones-fila">
+            <a class="btn btn-icono" href="noticia.html?id=${n.id}" aria-label="Editar «${n.titulo}»" title="Editar"><i data-lucide="pencil"></i></a>
+            ${n.visible
+              ? `<button type="button" class="btn btn-icono" data-t="Noticia ocultada." aria-label="Ocultar «${n.titulo}»" title="Ocultar"><i data-lucide="eye-off"></i></button>`
+              : n.estado !== "PUBLICADO" ? `<button type="button" class="btn btn-icono" data-t="Noticia publicada." aria-label="Publicar ahora «${n.titulo}»" title="Publicar ahora"><i data-lucide="send"></i></button>` : ""}
+            <button type="button" class="btn btn-icono" data-t="Noticia borrada." aria-label="Borrar «${n.titulo}»" title="Borrar"><i data-lucide="trash-2"></i></button>
+          </div></td>
+        </tr>`).join("");
+      document.getElementById("resumen").textContent = `${lista.length} noticias`;
+      QA.iconos();
+    };
+    document.querySelectorAll("[data-f]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); f = a.dataset.f; pintar(); }));
+    document.getElementById("filas").addEventListener("click", (ev) => { const b = ev.target.closest("[data-t]"); if (b) QA.toast(b.dataset.t); });
+    pintar();
+    QA.iniciar("noticias");
+  </script>
+</body>
+</html>

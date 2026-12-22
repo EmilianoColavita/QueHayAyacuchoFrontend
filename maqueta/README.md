@@ -10,6 +10,7 @@ abrí cada versión en su pestaña. No necesitan servidor, pero sí internet (fu
 | **v1** | [`v1/`](v1/) | **Vigente.** Congelada: no se modifica. | `maqueta/v1/index.html` |
 | **v2** | [`borradores/v2/`](borradores/v2/) | Borrador del rediseño del Home. Queda **intacto** para comparar. | `maqueta/borradores/v2/index.html` |
 | **v3** | [`borradores/v3/`](borradores/v3/) | **Borrador en curso** (tarjetas #17 a #24) | `maqueta/borradores/v3/index.html` |
+| **admin-v1** | [`borradores/admin-v1/`](borradores/admin-v1/) | Borrador del **panel de administración** (tarjeta #32). Aparte de las versiones del sitio público. | `maqueta/borradores/admin-v1/login.html` |
 
 - **v1** es la maqueta de `main` al 15/12/2026, tal como se aprobó (sin el ajuste de contraste del terracota, que
   está aparte en la rama `EmilianoColavita/contraste-terracota`). También quedó marcada con el **tag git `maqueta-v1`**:

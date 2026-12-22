@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Evento · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    /* Vista previa: la tarjeta vertical de «Este finde» del sitio, en chico */
+    .previa { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-card); overflow: hidden; background: var(--bosque) var(--textura-grano); color: var(--blanco); }
+    .previa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .previa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .8) 100%); }
+    .previa .badge { position: absolute; top: .75rem; left: .75rem; z-index: 1; background: var(--blanco); color: var(--bosque); border-radius: .75rem; padding: .3rem .6rem; text-align: center; line-height: 1.05; font-weight: 700; font-size: .7rem; }
+    .previa .badge b { display: block; font-family: var(--font-serif); font-size: 1.4rem; }
+    .previa .dest { position: absolute; top: .75rem; right: .75rem; z-index: 1; }
+    .previa .pie { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 1; }
+    .previa h3 { color: var(--blanco); font-size: 1.3rem; }
+    .previa p { font-size: .85rem; opacity: .9; }
+    .previa-sin-foto { position: absolute; inset: 0; display: grid; place-items: center; opacity: .5; }
+    .previa-sin-foto svg { width: 3rem; height: 3rem; }
+    .lugar-fila { display: flex; gap: .5rem; align-items: flex-end; }
+    .lugar-fila .campo { flex: 1; }
+    .zona-peligro { border: 1.5px solid var(--peligro-claro); }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <p class="miga"><a href="eventos.html">Eventos</a><i data-lucide="chevron-right"></i><span id="miga-actual">Nuevo</span></p>
+            <h1 id="titulo-pagina">Cargar evento</h1>
+          </div>
+          <div class="acciones" id="acciones-cabeza"></div>
+        </div>
+
+        <div class="aviso aviso-error" role="alert" data-estado="con errores" style="margin-bottom:1rem" tabindex="-1"><i data-lucide="alert-circle"></i><div><strong>Revisá 2 campos.</strong><a href="#titulo">El título es obligatorio</a> · <a href="#link">El link de entradas tiene que empezar con http:// o https://</a></div></div>
+
+        <form class="edicion" id="form" novalidate>
+          <div class="seccion-form">
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-datos">
+              <h2 id="s-datos"><i data-lucide="file-text"></i>Datos del evento</h2>
+              <div class="campo" id="c-titulo">
+                <label for="titulo">Título</label>
+                <input class="input" id="titulo" maxlength="200" required aria-describedby="e-titulo">
+                <p class="error" id="e-titulo" data-estado="con errores"><i data-lucide="alert-circle"></i>El título es obligatorio</p>
+              </div>
+              <div class="grilla-form dos">
+                <div class="campo"><label for="categoria">Categoría</label><select class="select" id="categoria" required></select></div>
+                <div class="campo"><label for="slug">Dirección en el sitio</label><input class="input" id="slug" disabled aria-describedby="a-slug"><p class="ayuda" id="a-slug">Se arma con el título al crear y no cambia después, así los links compartidos siguen andando.</p></div>
+              </div>
+              <div class="campo">
+                <label for="descripcion">Descripción <span class="opcional">(opcional)</span></label>
+                <textarea class="textarea" id="descripcion" maxlength="5000" rows="5"></textarea>
+                <span class="contador-letras" id="cont-desc">0 / 5000</span>
+              </div>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-cuando">
+              <h2 id="s-cuando"><i data-lucide="calendar"></i>Cuándo</h2>
+              <div class="grilla-form tres">
+                <div class="campo"><label for="fecha">Día</label><input class="input" id="fecha" type="date" required></div>
+                <div class="campo"><label for="hora-ini">Empieza</label><input class="input" id="hora-ini" type="time"></div>
+                <div class="campo"><label for="hora-fin">Termina <span class="opcional">(opcional)</span></label><input class="input" id="hora-fin" type="time"></div>
+              </div>
+              <label class="interruptor"><input type="checkbox" role="switch" id="hac">Hora a confirmar <span class="opcional">— se muestra sólo el día</span></label>
+              <details>
+                <summary class="chico" style="cursor:pointer;color:var(--bosque);font-weight:600">Dura más de un día</summary>
+                <div class="campo" style="margin-top:.6rem;max-width:16rem"><label for="fecha-fin">Último día</label><input class="input" id="fecha-fin" type="date"></div>
+                <p class="ayuda">Si dura más de 24 h, aparece en todos los días que abarca. Si termina pasada la medianoche (una peña de 21 a 01), es del día en que empieza.</p>
+              </details>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-donde">
+              <h2 id="s-donde"><i data-lucide="map-pin"></i>Dónde</h2>
+              <div class="lugar-fila">
+                <div class="campo"><label for="lugar">Lugar</label><select class="select" id="lugar"></select></div>
+                <button type="button" class="btn btn-borde" data-abrir-dialogo="dlg-lugar"><i data-lucide="map-pin-plus"></i><span>Nuevo lugar</span></button>
+              </div>
+              <p class="ayuda">Si el lugar no está en la lista, sumalo con Google Maps. «Lugar a confirmar» se muestra así en el sitio.</p>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-entradas">
+              <h2 id="s-entradas"><i data-lucide="ticket"></i>Entrada</h2>
+              <label class="interruptor"><input type="checkbox" role="switch" id="gratis">Es gratis</label>
+              <div class="grilla-form dos">
+                <div class="campo"><label for="precio">Precio <span class="opcional">(opcional)</span></label><div class="prefijo"><span>$</span><input class="input" id="precio" type="number" min="0" step="100" inputmode="numeric"></div></div>
+                <div class="campo" id="c-link"><label for="link">Link de entradas <span class="opcional">(opcional)</span></label><input class="input" id="link" type="url" placeholder="https://" aria-describedby="e-link">
+                  <p class="error" id="e-link" data-estado="con errores"><i data-lucide="alert-circle"></i>Tiene que empezar con http:// o https://</p></div>
+              </div>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-imagen">
+              <h2 id="s-imagen"><i data-lucide="image"></i>Imagen</h2>
+              <div id="imagen-zona"></div>
+              <p class="ayuda">JPG, PNG o WebP hasta 5 MB. Ideal 1200 × 630 (es la que aparece al compartir por WhatsApp). Se recorta para llenar la tarjeta: evitá texto en los bordes.</p>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-org">
+              <h2 id="s-org"><i data-lucide="users"></i>Quién organiza <span class="opcional">(opcional)</span></h2>
+              <div class="grilla-form dos">
+                <div class="campo"><label for="org-nombre">Nombre</label><input class="input" id="org-nombre" maxlength="150"></div>
+                <div class="campo"><label for="org-ig">Instagram</label><div class="prefijo"><span>@</span><input class="input" id="org-ig" maxlength="200" aria-describedby="a-ig"></div><p class="ayuda" id="a-ig">Pegá el usuario o el link del perfil.</p></div>
+                <div class="campo ocupa-todo"><label for="contacto">Email de contacto <span class="opcional">(no se publica)</span></label><input class="input" id="contacto" type="email" maxlength="255"></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="costado">
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-pub">
+              <h2 id="s-pub"><i data-lucide="eye"></i>Publicación</h2>
+              <fieldset class="opciones" id="estados"><legend class="sr-only">Estado</legend></fieldset>
+              <div style="display:grid;gap:.6rem;padding-top:.8rem;border-top:1px solid var(--linea)">
+                <label class="interruptor"><input type="checkbox" role="switch" id="destacado">Destacado <i data-lucide="star" style="width:1rem;color:var(--terracota)"></i></label>
+                <div class="campo" id="c-dest-hasta"><label for="dest-hasta">Hasta <span class="opcional">(vacío = sin vencimiento)</span></label><input class="input" id="dest-hasta" type="date"></div>
+                <p class="ayuda">Sale en el banner del Home y con la etiqueta «Destacado».</p>
+              </div>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-previa">
+              <h2 id="s-previa"><i data-lucide="smartphone"></i>Así se ve</h2>
+              <div class="previa" id="previa" aria-hidden="true"></div>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-meta" id="meta" hidden>
+              <h2 id="s-meta"><i data-lucide="info"></i>Datos</h2>
+              <dl class="datos-meta" id="meta-dl"></dl>
+            </section>
+
+            <section class="panel panel-cuerpo seccion-form zona-peligro" id="peligro" hidden aria-labelledby="s-borrar">
+              <h2 id="s-borrar" style="color:var(--peligro)"><i data-lucide="trash-2" style="color:var(--peligro)"></i>Borrar evento</h2>
+              <p class="ayuda">El link deja de andar. Para sacarlo del sitio sin perderlo, pasalo a Pendiente.</p>
+              <button type="button" class="btn btn-peligro-borde" style="justify-self:start"><i data-lucide="trash-2"></i>Borrar</button>
+            </section>
+          </div>
+        </form>
+
+        <div class="barra-guardar">
+          <span class="estado-guardado" data-estado="formulario|con errores"><i data-lucide="circle-dot"></i><span id="nota-guardado">Sin guardar</span></span>
+          <span class="estado-guardado" data-estado="guardando"><i data-lucide="loader-2" class="girando"></i>Guardando…</span>
+          <span class="estado-guardado" data-estado="guardado"><i data-lucide="check-circle-2" style="color:var(--bosque)"></i>Guardado recién</span>
+          <a class="btn btn-borde" href="eventos.html">Cancelar</a>
+          <button type="submit" form="form" class="btn btn-primario" id="btn-guardar"><i data-lucide="save"></i><span id="txt-guardar">Guardar y publicar</span></button>
+        </div>
+      </div></main>
+    </div>
+  </div>
+
+  <!-- Diálogo: nuevo lugar con Google Maps -->
+  <dialog class="dialogo" id="dlg-lugar" aria-labelledby="t-lugar">
+    <form method="dialog">
+      <div class="dialogo-cabeza"><h2 id="t-lugar">Nuevo lugar</h2><button type="button" class="btn btn-icono" aria-label="Cerrar" data-cerrar-dialogo><i data-lucide="x"></i></button></div>
+      <div class="dialogo-cuerpo">
+        <div class="campo"><label for="buscar-maps">Buscar en Google Maps</label><div class="buscar"><i data-lucide="search"></i><input class="input" id="buscar-maps" value="Club Atlético Ayacucho" autocomplete="off"></div>
+          <p class="ayuda">Al elegirlo se completan la dirección y el mapa. El resto (foto, descripción) se edita en Lugares.</p></div>
+        <div class="aviso aviso-info"><i data-lucide="map-pin"></i><div><strong>Club Atlético Ayacucho</strong>Calle de ejemplo 300, Ayacucho, Provincia de Buenos Aires</div></div>
+      </div>
+      <div class="dialogo-pie"><button type="button" class="btn btn-borde" data-cerrar-dialogo>Cancelar</button><button class="btn btn-bosque" value="ok"><i data-lucide="check"></i>Sumar y elegir</button></div>
+    </form>
+  </dialog>
+
+  <div data-selector-estados="formulario,con errores,guardando,guardado"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { eventos, categorias, lugares } = QA_DATOS;
+    const $ = (id) => document.getElementById(id);
+    const e = eventos.find((x) => String(x.id) === QA.param("id"));
+    const editando = !!e;
+
+    $("categoria").innerHTML = `<option value="">Elegí una</option>` + categorias.map((c) => `<option value="${c.slug}">${c.nombre}</option>`).join("");
+    $("lugar").innerHTML = `<option value="">Lugar a confirmar</option>` + lugares.map((l) => `<option value="${l.id}">${l.nombre}</option>`).join("");
+
+    // Estado: al crear nace PUBLICADO (se puede pedir PENDIENTE). Al editar se ve el actual, incluido RECHAZADO.
+    const opciones = [
+      { v: "PUBLICADO", t: "Publicado", d: "Se ve en el sitio ya." },
+      { v: "PENDIENTE", t: "Pendiente", d: "No se ve. Queda en la cola para revisarlo." },
+    ];
+    if (editando && e.estado === "RECHAZADO") opciones.push({ v: "RECHAZADO", t: "Rechazado", d: "No se ve. Fuera de la cola." });
+    const est = editando ? e.estado : "PUBLICADO";
+    $("estados").insertAdjacentHTML("beforeend", opciones.map((o) => `<label class="opcion"><input type="radio" name="estado" value="${o.v}"${o.v === est ? " checked" : ""}><span><strong>${o.t}</strong><span>${o.d}</span></span></label>`).join(""));
+
+    const zonaImagen = (url) => {
+      $("imagen-zona").innerHTML = url
+        ? `<div class="imagen-cargada"><img src="${url}" alt="Imagen actual del evento"><div class="acciones"><label class="btn btn-chico btn-borde"><i data-lucide="replace"></i>Cambiar<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label><button type="button" class="btn btn-chico btn-peligro-borde" id="quitar-img"><i data-lucide="trash-2"></i>Quitar</button></div></div>`
+        : `<label class="subida"><i data-lucide="image-plus"></i><strong>Subí una imagen</strong><span class="ayuda">Arrastrala acá o tocá para elegirla</span><input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>`;
+      QA.iconos();
+      const q = $("quitar-img"); if (q) q.addEventListener("click", () => { zonaImagen(null); previa(); });
+    };
+
+    if (editando) {
+      document.title = `${e.titulo} · Panel · Que hay Ayacucho (maqueta)`;
+      $("titulo-pagina").textContent = "Editar evento";
+      $("miga-actual").textContent = e.titulo;
+      $("titulo").value = e.titulo; $("slug").value = "/eventos/" + e.slug;
+      $("categoria").value = e.categoria.slug; $("descripcion").value = e.descripcion ?? "";
+      $("fecha").value = QA.diaISO(e.fechaInicio);
+      $("hac").checked = e.horaAConfirmar;
+      if (!e.horaAConfirmar) { $("hora-ini").value = QA.hora(e.fechaInicio); if (e.fechaFin) $("hora-fin").value = QA.hora(e.fechaFin); }
+      if (e.fechaFin && (e.fechaFin - e.fechaInicio) / 864e5 > 1) $("fecha-fin").value = QA.diaISO(e.fechaFin);
+      $("lugar").value = e.lugar ? e.lugar.id : "";
+      $("gratis").checked = e.gratis; $("precio").value = e.precio ?? ""; $("link").value = e.linkEntradas ?? "";
+      $("org-nombre").value = e.organizador?.nombre ?? ""; $("org-ig").value = e.organizador?.instagram ?? ""; $("contacto").value = e.contactoEmail ?? "";
+      $("destacado").checked = e.destacado; if (e.destacadoHasta) $("dest-hasta").value = QA.diaISO(e.destacadoHasta);
+      $("meta").hidden = false; $("peligro").hidden = false;
+      $("meta-dl").innerHTML = `<dt>Origen</dt><dd>${QA.origen(e.origen)}</dd><dt>Creado</dt><dd>${QA.fechaHora(e.creadoEn)}</dd><dt>Editado</dt><dd>${QA.fechaHora(e.actualizadoEn)}</dd>`;
+      $("nota-guardado").textContent = `Última edición ${QA.hace(e.actualizadoEn)}`;
+      $("acciones-cabeza").innerHTML = e.estado === "PUBLICADO" ? `<a class="btn btn-borde" href="../v3/evento.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Ver en el sitio</a>` : "";
+      zonaImagen(e.imagenUrl);
+    } else {
+      $("slug").placeholder = "Se arma al guardar";
+      zonaImagen(null);
+    }
+
+    const sincronizar = () => {
+      const hac = $("hac").checked;
+      $("hora-ini").disabled = hac; $("hora-fin").disabled = hac;
+      $("precio").disabled = $("gratis").checked;
+      $("dest-hasta").disabled = !$("destacado").checked;
+      const pub = document.querySelector('[name="estado"]:checked').value;
+      $("txt-guardar").textContent = !editando ? (pub === "PUBLICADO" ? "Guardar y publicar" : "Guardar como pendiente") : "Guardar cambios";
+      $("cont-desc").textContent = `${$("descripcion").value.length} / 5000`;
+      previa();
+    };
+    const previa = () => {
+      const f = $("fecha").value ? new Date($("fecha").value + "T12:00:00") : new Date();
+      const b = QA.partesBadge(f);
+      const l = lugares.find((x) => String(x.id) === $("lugar").value);
+      const imgEl = document.querySelector(".imagen-cargada img");
+      $("previa").innerHTML = `${imgEl ? `<img src="${imgEl.src}" alt="">` : `<div class="previa-sin-foto"><i data-lucide="image"></i></div>`}
+        <span class="badge">${b.dia}<b>${b.numero}</b>${b.mes}</span>
+        ${$("destacado").checked ? `<span class="etiqueta etiqueta-destacado dest"><i data-lucide="star"></i>Destacado</span>` : ""}
+        <div class="pie"><h3>${$("titulo").value || "Título del evento"}</h3><p>${$("hac").checked ? "Hora a confirmar" : ($("hora-ini").value || "--:--") + " h"} · ${l ? l.nombre : "Lugar a confirmar"}</p></div>`;
+      QA.iconos();
+    };
+    $("form").addEventListener("input", sincronizar);
+    $("form").addEventListener("submit", (ev) => { ev.preventDefault(); QA.toast(editando ? "Cambios guardados." : "Evento cargado y publicado.", editando ? null : "Ver en el sitio"); });
+    $("dlg-lugar").addEventListener("close", (ev) => {
+      if (ev.target.returnValue !== "ok") return;
+      $("lugar").insertAdjacentHTML("beforeend", `<option value="99">Club Atlético Ayacucho</option>`); $("lugar").value = "99"; previa();
+      QA.toast("Lugar sumado y elegido.");
+    });
+    sincronizar();
+    QA.iniciar("eventos");
+    const marcarErrores = () => {
+      const on = document.querySelector('[data-ir="con errores"][aria-pressed="true"]');
+      $("c-titulo").classList.toggle("con-error", !!on); $("c-link").classList.toggle("con-error", !!on);
+      $("titulo").setAttribute("aria-invalid", String(!!on)); $("link").setAttribute("aria-invalid", String(!!on));
+      if (on) { $("titulo").value = ""; $("link").value = "www.entradas"; }
+    };
+    document.getElementById("maqueta-estados").addEventListener("click", () => setTimeout(marcarErrores));
+    marcarErrores();
+  </script>
+</body>
+</html>

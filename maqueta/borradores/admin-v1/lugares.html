@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Lugares · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    .mapa-mini { aspect-ratio: 16 / 7; border-radius: var(--radius-control); background: var(--bosque-claro) var(--textura-grano); display: grid; place-items: center; color: var(--bosque); font-size: .85rem; text-align: center; }
+    .mapa-mini svg { width: 1.6rem; height: 1.6rem; color: var(--terracota-700); margin: 0 auto .2rem; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <h1>Lugares</h1>
+            <p class="bajada">Salas, bares, plazas y clubes. Los que llegan con una propuesta se crean solos desde Google Maps.</p>
+          </div>
+          <button type="button" class="btn btn-primario" data-abrir-dialogo="dlg-lugar" data-nuevo><i data-lucide="plus"></i>Sumar lugar</button>
+        </div>
+
+        <div class="aviso aviso-error" role="alert" id="error-409" hidden style="margin-bottom:1rem"><i data-lucide="alert-circle"></i><div><strong>No se puede borrar «Teatro Español».</strong>Tiene eventos cargados (en cualquier estado). Pasá esos eventos a otro lugar o borralos primero.</div></div>
+
+        <section class="panel tabla-envoltura" aria-labelledby="t-lista">
+          <h2 id="t-lista" class="sr-only">Lista de lugares</h2>
+          <table class="tabla">
+            <thead><tr><th scope="col">Lugar</th><th scope="col">Dirección</th><th scope="col">Instagram</th><th scope="col">Mapa</th><th scope="col" class="num">Eventos</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+          <div class="paginacion"><span id="resumen"></span></div>
+        </section>
+      </div></main>
+    </div>
+  </div>
+
+  <dialog class="dialogo ancho-grande" id="dlg-lugar" aria-labelledby="t-dlg">
+    <form method="dialog">
+      <div class="dialogo-cabeza"><h2 id="t-dlg">Sumar lugar</h2><button type="button" class="btn btn-icono" aria-label="Cerrar" data-cerrar-dialogo><i data-lucide="x"></i></button></div>
+      <div class="dialogo-cuerpo">
+        <div class="campo"><label for="maps">Buscar en Google Maps</label><div class="buscar"><i data-lucide="search"></i><input class="input" id="maps" autocomplete="off" placeholder="Nombre o dirección"></div>
+          <p class="ayuda">Completa la dirección, las coordenadas y el link de «Cómo llegar».</p></div>
+        <div class="mapa-mini" id="mapa"><div><i data-lucide="map-pin"></i><span id="mapa-txt">Elegí un lugar para ver dónde queda</span></div></div>
+        <div class="grilla-form dos">
+          <div class="campo"><label for="l-nombre">Nombre</label><input class="input" id="l-nombre" maxlength="150" required></div>
+          <div class="campo"><label for="l-dir">Dirección <span class="opcional">(opcional)</span></label><input class="input" id="l-dir" maxlength="255"></div>
+          <div class="campo"><label for="l-ig">Instagram <span class="opcional">(opcional)</span></label><div class="prefijo"><span>@</span><input class="input" id="l-ig" maxlength="200"></div></div>
+          <div class="campo"><label for="l-slug">Dirección en el sitio</label><input class="input" id="l-slug" disabled placeholder="Se arma al guardar"></div>
+          <div class="campo ocupa-todo"><label for="l-desc">Descripción <span class="opcional">(opcional)</span></label><textarea class="textarea" id="l-desc" maxlength="5000" rows="3" style="min-height:5rem"></textarea></div>
+          <div class="campo ocupa-todo"><span class="rotulo">Foto <span class="opcional">(opcional)</span></span>
+            <label class="subida" style="padding:1rem"><i data-lucide="image-plus"></i><strong>Subí una foto</strong><span class="ayuda">JPG, PNG o WebP hasta 5 MB</span><input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label></div>
+        </div>
+        <details><summary class="chico" style="cursor:pointer;color:var(--bosque);font-weight:600">Datos del mapa (avanzado)</summary>
+          <div class="grilla-form dos" style="margin-top:.6rem">
+            <div class="campo"><label for="l-lat">Latitud</label><input class="input" id="l-lat" inputmode="decimal"></div>
+            <div class="campo"><label for="l-lng">Longitud</label><input class="input" id="l-lng" inputmode="decimal"></div>
+            <div class="campo ocupa-todo"><label for="l-url">Link de Google Maps</label><input class="input" id="l-url" type="url" placeholder="https://"></div>
+          </div>
+        </details>
+      </div>
+      <div class="dialogo-pie"><button type="button" class="btn btn-borde" data-cerrar-dialogo>Cancelar</button><button class="btn btn-bosque" value="ok"><i data-lucide="save"></i>Guardar</button></div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { lugares } = QA_DATOS;
+    const $ = (id) => document.getElementById(id);
+    $("filas").innerHTML = lugares.map((l) => `
+      <tr>
+        <td class="td-principal"><div class="celda-evento">${QA.miniatura(l.imagenUrl)}<div><button type="button" class="btn-link" data-abrir-dialogo="dlg-lugar" data-id="${l.id}" style="all:unset;cursor:pointer;font-weight:600">${l.nombre}</button><br><span class="slug">/lugares/${l.slug}</span></div></div></td>
+        <td data-label="Dirección">${l.direccion ?? '<span class="suave">—</span>'}</td>
+        <td data-label="Instagram">${l.instagram ? "@" + l.instagram : '<span class="suave">—</span>'}</td>
+        <td data-label="Mapa">${l.googlePlaceId ? '<span class="etiqueta etiqueta-gratis"><i data-lucide="check"></i>Google</span>' : l.latitud ? '<span class="etiqueta etiqueta-neutra">Coordenadas</span>' : '<span class="etiqueta etiqueta-precio">Falta</span>'}</td>
+        <td data-label="Eventos" class="num">${l.cantidadEventos}</td>
+        <td><div class="acciones-fila">
+          <button type="button" class="btn btn-icono" data-abrir-dialogo="dlg-lugar" data-id="${l.id}" aria-label="Editar «${l.nombre}»" title="Editar"><i data-lucide="pencil"></i></button>
+          <button type="button" class="btn btn-icono" data-borrar="${l.id}" aria-label="Borrar «${l.nombre}»" title="Borrar"><i data-lucide="trash-2"></i></button>
+        </div></td>
+      </tr>`).join("");
+    $("resumen").textContent = `${lugares.length} lugares`;
+    $("dlg-lugar").addEventListener("abrir", (ev) => {
+      const l = lugares.find((x) => String(x.id) === ev.detail.dataset.id);
+      $("t-dlg").textContent = l ? "Editar lugar" : "Sumar lugar";
+      $("maps").value = l ? l.nombre : ""; $("l-nombre").value = l?.nombre ?? ""; $("l-dir").value = l?.direccion ?? ""; $("l-ig").value = l?.instagram ?? "";
+      $("l-slug").value = l ? "/lugares/" + l.slug : ""; $("l-desc").value = l?.descripcion ?? "";
+      $("l-lat").value = l?.latitud ?? ""; $("l-lng").value = l?.longitud ?? ""; $("l-url").value = l?.googleMapsUrl ?? "";
+      $("mapa-txt").textContent = l?.latitud ? `${l.nombre} · ${l.latitud}, ${l.longitud}` : "Elegí un lugar para ver dónde queda";
+    });
+    $("dlg-lugar").addEventListener("close", (ev) => { if (ev.target.returnValue === "ok") QA.toast("Lugar guardado."); });
+    $("filas").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-borrar]"); if (!b) return;
+      const l = lugares.find((x) => String(x.id) === b.dataset.borrar);
+      if (l.cantidadEventos) { $("error-409").hidden = false; $("error-409").querySelector("strong").textContent = `No se puede borrar «${l.nombre}».`; $("error-409").scrollIntoView({ block: "center" }); }
+      else QA.toast(`«${l.nombre}» borrado.`);
+    });
+    if (QA.param("nuevo")) addEventListener("load", () => document.querySelector("[data-nuevo]").click());
+    QA.iniciar("lugares");
+  </script>
+</body>
+</html>

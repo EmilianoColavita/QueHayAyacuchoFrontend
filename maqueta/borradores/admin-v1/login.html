@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ingresar · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    .login { min-height: 100vh; display: grid; }
+    @media (min-width: 900px) { .login { grid-template-columns: 1.1fr 1fr; } }
+    .login-foto { display: none; position: relative; overflow: hidden; background: var(--bosque) var(--textura-grano); }
+    @media (min-width: 900px) { .login-foto { display: block; } }
+    .login-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+    .login-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .65) 100%); }
+    .login-foto .texto { z-index: 1; position: absolute; left: 2.5rem; right: 2.5rem; bottom: 2.5rem; color: var(--crema); }
+    .login-foto h2 { color: var(--crema); font-size: 2.4rem; }
+    .login-foto h2 em { color: var(--terracota-claro); }
+    .login-lado { display: grid; place-items: center; padding: 2rem 1.25rem; }
+    .login-caja { width: min(26rem, 100%); display: grid; gap: 1.25rem; }
+    .login-caja .logo img { width: 15rem; height: auto; margin-inline: auto; }
+    .login-caja h1 { font-size: 1.9rem; text-align: center; }
+    .login-caja .panel-cuerpo { display: grid; gap: 1rem; }
+    .clave { position: relative; }
+    .clave .input { padding-right: 3rem; }
+    .clave .btn-icono { position: absolute; right: .2rem; top: 50%; translate: 0 -50%; }
+    .volver { text-align: center; font-size: .9rem; }
+    .volver a { color: var(--bosque); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="login">
+    <div class="login-foto" aria-hidden="true">
+      <img src="https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?auto=format&fit=crop&w=1400&q=70" alt="">
+      <div class="texto">
+        <h2>Lo que pasa en Ayacucho, <em>en orden</em>.</h2>
+        <p>Moderá propuestas, cargá eventos y mantené la agenda al día.</p>
+      </div>
+    </div>
+
+    <div class="login-lado">
+      <div class="login-caja">
+        <a class="logo" href="../v3/index.html"><img src="assets/img/logo-fondo-claro-640.webp" width="640" height="291" alt="Que hay Ayacucho · Ir al sitio"></a>
+        <h1>Panel de administración</h1>
+
+        <div class="aviso aviso-alerta" role="alert" data-estado="sesión vencida"><i data-lucide="clock"></i><div><strong>Tu sesión venció.</strong>Por seguridad, la sesión dura 8 horas. Ingresá de nuevo para seguir.</div></div>
+        <div class="aviso aviso-error" role="alert" data-estado="datos incorrectos"><i data-lucide="alert-circle"></i><div><strong>Email o contraseña incorrectos.</strong>Revisalos y probá de nuevo.</div></div>
+        <div class="aviso aviso-error" role="alert" data-estado="demasiados intentos"><i data-lucide="shield-alert"></i><div><strong>Demasiados intentos fallidos.</strong>Esperá unos 15 minutos y volvé a probar.</div></div>
+
+        <form class="panel" action="index.html" novalidate>
+          <div class="panel-cuerpo">
+            <div class="campo">
+              <label for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="username" required value="admin@example.com">
+            </div>
+            <div class="campo">
+              <label for="clave">Contraseña</label>
+              <div class="clave">
+                <input class="input" id="clave" name="password" type="password" autocomplete="current-password" required value="contraseña">
+                <button type="button" class="btn btn-icono" aria-label="Mostrar contraseña" aria-pressed="false" id="ver-clave"><i data-lucide="eye"></i></button>
+              </div>
+            </div>
+            <button class="btn btn-bosque" type="submit" data-estado="formulario|sesión vencida|datos incorrectos|demasiados intentos"><i data-lucide="log-in"></i>Ingresar</button>
+            <button class="btn btn-bosque" type="button" disabled data-estado="ingresando"><i data-lucide="loader-2" class="girando"></i>Ingresando…</button>
+          </div>
+        </form>
+        <p class="volver suave">¿Te perdiste? <a href="../v3/index.html">Volver al sitio</a></p>
+      </div>
+    </div>
+  </main>
+
+  <div data-selector-estados="formulario,ingresando,datos incorrectos,demasiados intentos,sesión vencida"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const btn = document.getElementById("ver-clave"), clave = document.getElementById("clave");
+    btn.addEventListener("click", () => {
+      const ver = clave.type === "password";
+      clave.type = ver ? "text" : "password";
+      btn.setAttribute("aria-pressed", String(ver));
+      btn.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+    });
+    QA.iniciar("");
+  </script>
+</body>
+</html>
