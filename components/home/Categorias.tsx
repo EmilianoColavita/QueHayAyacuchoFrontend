@@ -16,10 +16,10 @@ const iconos: Record<string, LucideIcon> = {
 };
 
 /**
- * Fotos locales (public/img/categorias/<slug>.webp, 640×800, Unsplash). Una categoría sin foto
- * (por ejemplo «Otros») se muestra igual, con el fondo de su color.
+ * Fotos locales (public/img/categorias/<slug>.webp, 640×800, Unsplash; créditos en el README).
+ * Una categoría nueva sin foto todavía se muestra igual, con el fondo de su color.
  */
-const conFoto = new Set(["musica", "teatro", "ferias", "deportes", "gastronomia"]);
+const conFoto = new Set(["musica", "teatro", "ferias", "deportes", "gastronomia", "otros"]);
 
 function textoCantidad(n: number): string {
   if (n === 0) return "Pronto, más planes";
