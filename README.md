@@ -340,14 +340,14 @@ Reglas importantes:
 
 #### Fotos de las categorías
 
-`public/img/categorias/<slug>.webp`: 640×800 (4:5), WebP, de 15 a 105 KB. Todas de Unsplash, con la
+`public/img/categorias/<slug>.webp`: 640×800 (4:5), WebP, de 14 a 90 KB. Todas de Unsplash, con la
 [licencia Unsplash](https://unsplash.com/license): uso libre, comercial incluido, sin atribución obligatoria. Las
 fuentes de `musica`, `teatro`, `ferias`, `deportes` y `gastronomia` están en el
 [README de la maqueta v2](maqueta/borradores/v2/README.md#fuentes-de-las-fotos-de-categorías).
 
 | Archivo | Foto original | Autor |
 | --- | --- | --- |
-| `otros.webp` | [Comparsa de tinkus en la peregrinación a Luján](https://unsplash.com/photos/people-in-colorful-traditional-festival-costumes-kn0qJLnwCUI) (Luján, Buenos Aires) | Diego Costa ([@diegocoxta](https://unsplash.com/@diegocoxta)) |
+| `otros.webp` | [Manos en el torno de un taller de cerámica](https://unsplash.com/photos/hands-shaping-clay-on-pottery-wheel-Et_IqYSNv2A) | Vitaly Gariev ([@silverkblack](https://unsplash.com/@silverkblack)) |
 
 ---
 
