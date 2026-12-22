@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Inicio · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    .atajos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .atajo { display: flex; align-items: center; gap: .75rem; padding: 1rem; text-decoration: none; transition: box-shadow .15s; }
+    .atajo:hover { box-shadow: var(--shadow-card-hover); }
+    .atajo .kpi-icono { width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); display: grid; place-items: center; background: var(--terracota-claro); color: var(--terracota-800); flex: none; }
+    .atajo .kpi-icono svg { width: 1.2rem; height: 1.2rem; }
+    .atajo strong { display: block; color: var(--bosque); }
+    .atajo span { font-size: .85rem; color: var(--tinta-suave); }
+    .pila { display: grid; gap: 1.25rem; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <h1>Buen día, <em>Ayacucho</em></h1>
+            <p class="bajada" id="hoy"></p>
+          </div>
+          <div class="acciones">
+            <a class="btn btn-borde" href="noticia.html"><i data-lucide="pen-line"></i>Escribir noticia</a>
+            <a class="btn btn-primario" href="evento.html"><i data-lucide="plus"></i>Cargar evento</a>
+          </div>
+        </div>
+
+        <div class="aviso aviso-error" role="alert" data-estado="error" style="margin-bottom:1rem"><i data-lucide="wifi-off"></i><div><strong>No pudimos cargar el resumen.</strong>El servidor no responde. Probá de nuevo en un rato. <a href="index.html">Reintentar</a></div></div>
+
+        <section class="kpis" aria-label="Resumen" data-estado="con datos|al día">
+          <a class="panel kpi" id="kpi-propuestas" href="propuestas.html"></a>
+          <a class="panel kpi" href="eventos.html?cuando=finde"><span class="kpi-icono"><i data-lucide="party-popper"></i></span><span class="numero" id="n-finde"></span><span class="rotulo">Este finde</span><span class="nota">eventos publicados</span></a>
+          <a class="panel kpi" href="eventos.html?cuando=proximos"><span class="kpi-icono"><i data-lucide="calendar-days"></i></span><span class="numero" id="n-proximos"></span><span class="rotulo">Próximos</span><span class="nota">publicados y sin terminar</span></a>
+          <a class="panel kpi" href="eventos.html?destacado=true"><span class="kpi-icono"><i data-lucide="star"></i></span><span class="numero" id="n-destacados"></span><span class="rotulo">Destacados</span><span class="nota">vigentes en el sitio</span></a>
+        </section>
+        <section class="kpis" aria-label="Resumen (cargando)" data-estado="cargando">
+          <div class="panel kpi"><div class="esqueleto" style="width:2.2rem;height:2.2rem"></div><div class="esqueleto" style="width:50%;height:2rem"></div><div class="esqueleto" style="width:70%"></div></div>
+          <div class="panel kpi"><div class="esqueleto" style="width:2.2rem;height:2.2rem"></div><div class="esqueleto" style="width:50%;height:2rem"></div><div class="esqueleto" style="width:70%"></div></div>
+          <div class="panel kpi"><div class="esqueleto" style="width:2.2rem;height:2.2rem"></div><div class="esqueleto" style="width:50%;height:2rem"></div><div class="esqueleto" style="width:70%"></div></div>
+          <div class="panel kpi"><div class="esqueleto" style="width:2.2rem;height:2.2rem"></div><div class="esqueleto" style="width:50%;height:2rem"></div><div class="esqueleto" style="width:70%"></div></div>
+        </section>
+
+        <div class="columnas" data-estado="con datos|al día|cargando">
+          <section class="panel" aria-labelledby="t-moderar">
+            <div class="panel-titulo"><h2 id="t-moderar">Para moderar</h2><a class="ver-mas" href="propuestas.html">Ir a la cola <i data-lucide="arrow-right"></i></a></div>
+            <ul class="lista" id="cola" data-estado="con datos"></ul>
+            <div class="vacio" data-estado="al día">
+              <span class="icono-grande"><i data-lucide="check-check"></i></span>
+              <h2>¡Estás al día!</h2>
+              <p class="suave">No hay propuestas esperando revisión.</p>
+            </div>
+            <ul class="lista" data-estado="cargando" aria-busy="true">
+              <li><div class="esqueleto" style="width:4.5rem;height:2.4rem"></div><div class="cuerpo"><div class="esqueleto" style="width:70%"></div></div></li>
+              <li><div class="esqueleto" style="width:4.5rem;height:2.4rem"></div><div class="cuerpo"><div class="esqueleto" style="width:55%"></div></div></li>
+            </ul>
+          </section>
+
+          <div class="pila">
+            <section class="panel" aria-labelledby="t-semana">
+              <div class="panel-titulo"><h2 id="t-semana">Próximos 7 días</h2><a class="ver-mas" href="eventos.html">Ver eventos <i data-lucide="arrow-right"></i></a></div>
+              <ul class="lista" id="semana"></ul>
+            </section>
+            <section class="panel" aria-labelledby="t-contenido">
+              <div class="panel-titulo"><h2 id="t-contenido">Contenido</h2></div>
+              <ul class="lista" id="contenido-resumen"></ul>
+            </section>
+          </div>
+        </div>
+
+        <h2 class="sr-only">Atajos</h2>
+        <div class="atajos" style="margin-top:1.25rem">
+          <a class="panel atajo" href="evento.html"><span class="kpi-icono"><i data-lucide="calendar-plus"></i></span><span><strong>Cargar evento</strong><span>Nace publicado</span></span></a>
+          <a class="panel atajo" href="noticia.html"><span class="kpi-icono"><i data-lucide="pen-line"></i></span><span><strong>Escribir noticia</strong><span>Publicala o programala</span></span></a>
+          <a class="panel atajo" href="lugares.html?nuevo=1"><span class="kpi-icono"><i data-lucide="map-pin-plus"></i></span><span><strong>Sumar lugar</strong><span>Con Google Maps</span></span></a>
+        </div>
+      </div></main>
+    </div>
+  </div>
+
+  <div data-selector-estados="con datos,al día,cargando,error"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { eventos, propuestas, noticias, lugares, hoy, ahora, yaPaso, sumar } = QA_DATOS;
+    document.getElementById("hoy").textContent = `${QA.fechaLarga(ahora)} · esto es lo que hay para revisar hoy.`;
+
+    const publicados = eventos.filter((e) => e.estado === "PUBLICADO" && !yaPaso(e));
+    // Próximo finde (vie a dom), como en el sitio.
+    const dow = hoy.getDay(), vie = sumar(hoy, dow === 0 ? -2 : dow === 6 ? -1 : 5 - dow), dom = sumar(vie, 3);
+    const finde = publicados.filter((e) => e.fechaInicio >= vie && e.fechaInicio < dom);
+    document.getElementById("n-finde").textContent = finde.length;
+    document.getElementById("n-proximos").textContent = publicados.length;
+    document.getElementById("n-destacados").textContent = eventos.filter((e) => e.destacadoVigente && e.estado === "PUBLICADO").length;
+
+    const k = document.getElementById("kpi-propuestas");
+    k.classList.add("kpi-alerta");
+    const masVieja = propuestas[0];
+    k.innerHTML = `<span class="kpi-icono"><i data-lucide="inbox"></i></span><span class="numero">${propuestas.length}</span><span class="rotulo">Propuestas pendientes</span><span class="nota">la más vieja llegó ${QA.hace(masVieja.creadoEn)}</span>`;
+
+    document.getElementById("cola").innerHTML = propuestas.slice(0, 4).map((e) => `
+      <li>
+        ${QA.miniatura(e.imagenUrl)}
+        <div class="cuerpo"><strong>${e.titulo}</strong><span>${QA.cuando(e)} · llegó ${QA.hace(e.creadoEn)}</span></div>
+        <a class="btn btn-chico btn-borde" href="propuestas.html?id=${e.id}">Revisar<span class="sr-only"> «${e.titulo}»</span></a>
+      </li>`).join("");
+
+    const enSemana = publicados.filter((e) => e.fechaInicio < sumar(hoy, 8)).slice().sort((a, b) => a.fechaInicio - b.fechaInicio).slice(0, 5);
+    document.getElementById("semana").innerHTML = enSemana.map((e) => { const b = QA.partesBadge(e.fechaInicio); return `
+      <li>
+        <span class="badge-fecha"><small>${b.dia}</small><b>${b.numero}</b><small>${b.mes}</small></span>
+        <div class="cuerpo"><strong>${e.titulo}</strong><span>${e.horaAConfirmar ? "Hora a confirmar" : QA.hora(e.fechaInicio) + " h"} · ${e.lugar ? e.lugar.nombre : "Lugar a confirmar"}</span></div>
+        ${e.destacadoVigente ? '<span class="etiqueta etiqueta-destacado"><i data-lucide="star"></i>Destacado</span>' : ""}
+      </li>`; }).join("");
+
+    const programadas = noticias.filter((n) => n.estado === "PUBLICADO" && !n.visible).length;
+    const borradores = noticias.filter((n) => n.estado === "PENDIENTE").length;
+    const sinFoto = lugares.filter((l) => !l.imagenUrl).length;
+    document.getElementById("contenido-resumen").innerHTML = `
+      <li><span class="kpi-icono" style="display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.75rem;background:var(--aviso-claro);color:var(--aviso)"><i data-lucide="calendar-clock"></i></span><div class="cuerpo"><strong>${programadas} noticia programada</strong><span>Sale sola en la fecha elegida</span></div><a class="ver-mas" href="noticias.html">Ver</a></li>
+      <li><span class="kpi-icono" style="display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.75rem;background:var(--crema-200);color:var(--tinta-suave)"><i data-lucide="file-pen"></i></span><div class="cuerpo"><strong>${borradores} borrador de noticia</strong><span>No se ve en el sitio</span></div><a class="ver-mas" href="noticias.html?estado=PENDIENTE">Ver</a></li>
+      <li><span class="kpi-icono" style="display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.75rem;background:var(--crema-200);color:var(--tinta-suave)"><i data-lucide="image-off"></i></span><div class="cuerpo"><strong>${sinFoto} lugares sin foto</strong><span>Se ven con el placeholder</span></div><a class="ver-mas" href="lugares.html">Ver</a></li>`;
+
+    QA.iniciar("inicio");
+  </script>
+</body>
+</html>

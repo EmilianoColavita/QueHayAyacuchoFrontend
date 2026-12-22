@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Categorías · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    .icono-cat { width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); display: grid; place-items: center; background: var(--crema-200); color: var(--bosque); flex: none; }
+    .icono-cat svg { width: 1.2rem; height: 1.2rem; }
+    .iconos-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr)); gap: .4rem; }
+    .iconos-grilla label { display: grid; place-items: center; aspect-ratio: 1; border: 1.5px solid var(--linea); border-radius: var(--radius-control); cursor: pointer; color: var(--bosque); }
+    .iconos-grilla label:has(input:checked) { border-color: var(--bosque); background: var(--bosque); color: var(--crema); }
+    .iconos-grilla label:has(input:focus-visible) { outline: 2px solid var(--terracota); outline-offset: 2px; }
+    .iconos-grilla svg { width: 1.25rem; height: 1.25rem; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho" style="max-width:56rem">
+        <div class="encabezado">
+          <div>
+            <h1>Categorías</h1>
+            <p class="bajada">Ordenan la agenda y los filtros. Aparecen en el sitio en este orden.</p>
+          </div>
+          <button type="button" class="btn btn-primario" data-abrir-dialogo="dlg-cat"><i data-lucide="plus"></i>Nueva categoría</button>
+        </div>
+
+        <section class="panel tabla-envoltura" aria-labelledby="t-lista">
+          <h2 id="t-lista" class="sr-only">Lista de categorías</h2>
+          <table class="tabla">
+            <thead><tr><th scope="col">Categoría</th><th scope="col">Dirección</th><th scope="col" class="num">Eventos</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </section>
+        <p class="ayuda" style="margin-top:.75rem">Sólo se puede borrar una categoría sin eventos (en ningún estado). La foto de cada categoría en el Home es fija del sitio: una categoría nueva se muestra con fondo de color, como «Otros».</p>
+      </div></main>
+    </div>
+  </div>
+
+  <dialog class="dialogo" id="dlg-cat" aria-labelledby="t-dlg">
+    <form method="dialog">
+      <div class="dialogo-cabeza"><h2 id="t-dlg">Nueva categoría</h2><button type="button" class="btn btn-icono" aria-label="Cerrar" data-cerrar-dialogo><i data-lucide="x"></i></button></div>
+      <div class="dialogo-cuerpo">
+        <div class="campo"><label for="c-nombre">Nombre</label><input class="input" id="c-nombre" maxlength="80" required></div>
+        <fieldset class="campo"><legend>Ícono</legend><div class="iconos-grilla" id="iconos"></div></fieldset>
+        <p class="error" id="c-409" hidden><i data-lucide="alert-circle"></i>Ya existe una categoría con ese nombre.</p>
+      </div>
+      <div class="dialogo-pie"><button type="button" class="btn btn-borde" data-cerrar-dialogo>Cancelar</button><button class="btn btn-bosque" value="ok"><i data-lucide="save"></i>Guardar</button></div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { categorias } = QA_DATOS;
+    const $ = (id) => document.getElementById(id);
+    const ICONOS = ["music", "drama", "store", "trophy", "utensils", "sparkles", "clapperboard", "palette", "book-open", "baby", "tent", "church", "mic", "bike", "graduation-cap", "heart-handshake"];
+    $("iconos").innerHTML = ICONOS.map((i) => `<label title="${i}"><input type="radio" name="icono" value="${i}" class="sr-only"><i data-lucide="${i}"></i><span class="sr-only">${i}</span></label>`).join("");
+    $("filas").innerHTML = categorias.map((c) => `
+      <tr>
+        <td class="td-principal"><div class="celda-evento"><span class="icono-cat"><i data-lucide="${c.icono}"></i></span><strong>${c.nombre}</strong></div></td>
+        <td data-label="Dirección"><code>/agenda?categoria=${c.slug}</code></td>
+        <td data-label="Eventos" class="num">${c.cantidadEventos}</td>
+        <td><div class="acciones-fila">
+          <button type="button" class="btn btn-icono" data-abrir-dialogo="dlg-cat" data-id="${c.id}" aria-label="Editar «${c.nombre}»" title="Editar"><i data-lucide="pencil"></i></button>
+          <button type="button" class="btn btn-icono" ${c.cantidadEventos ? `aria-disabled="true" title="Tiene ${c.cantidadEventos} eventos: no se puede borrar"` : 'title="Borrar"'} aria-label="Borrar «${c.nombre}»${c.cantidadEventos ? " (no disponible: tiene eventos)" : ""}"><i data-lucide="trash-2"></i></button>
+        </div></td>
+      </tr>`).join("");
+    $("dlg-cat").addEventListener("abrir", (ev) => {
+      const c = categorias.find((x) => String(x.id) === ev.detail.dataset.id);
+      $("t-dlg").textContent = c ? "Editar categoría" : "Nueva categoría";
+      $("c-nombre").value = c?.nombre ?? "";
+      document.querySelectorAll('[name="icono"]').forEach((r) => { r.checked = c ? r.value === c.icono : r.value === "clapperboard"; });
+    });
+    $("dlg-cat").addEventListener("close", (ev) => { if (ev.target.returnValue === "ok") QA.toast("Categoría guardada."); });
+    QA.iniciar("categorias");
+  </script>
+</body>
+</html>

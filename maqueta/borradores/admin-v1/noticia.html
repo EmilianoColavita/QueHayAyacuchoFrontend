@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Noticia · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+  <style>
+    .titulo-grande { font-family: var(--font-serif); font-variation-settings: "SOFT" 100, "WONK" 1; font-size: 1.6rem; color: var(--bosque); }
+    .contenido-largo { min-height: 18rem; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <p class="miga"><a href="noticias.html">Noticias</a><i data-lucide="chevron-right"></i><span id="miga-actual">Nueva</span></p>
+            <h1 id="titulo-pagina">Escribir noticia</h1>
+          </div>
+        </div>
+
+        <form class="edicion" id="form" novalidate>
+          <div class="seccion-form">
+            <section class="panel panel-cuerpo seccion-form" aria-label="Texto de la noticia">
+              <div class="campo"><label for="titulo">Título</label><input class="input titulo-grande" id="titulo" maxlength="200" required></div>
+              <div class="campo"><label for="resumen">Resumen <span class="opcional">(opcional, sale en la lista y al compartir)</span></label>
+                <textarea class="textarea" id="resumen" maxlength="500" rows="2" style="min-height:4.5rem"></textarea><span class="contador-letras" id="cont-resumen">0 / 500</span></div>
+              <div class="campo"><label for="cuerpo">Contenido</label>
+                <textarea class="textarea contenido-largo" id="cuerpo" maxlength="50000" aria-describedby="a-cuerpo"></textarea>
+                <p class="ayuda" id="a-cuerpo">Dejá una línea en blanco entre párrafos.</p></div>
+            </section>
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-img">
+              <h2 id="s-img"><i data-lucide="image"></i>Imagen <span class="opcional">(opcional)</span></h2>
+              <div id="imagen-zona"></div>
+              <p class="ayuda">JPG, PNG o WebP hasta 5 MB. Ideal 1200 × 630.</p>
+            </section>
+          </div>
+
+          <div class="costado">
+            <section class="panel panel-cuerpo seccion-form" aria-labelledby="s-pub">
+              <h2 id="s-pub"><i data-lucide="send"></i>Publicación</h2>
+              <fieldset class="opciones">
+                <legend class="sr-only">Cuándo se publica</legend>
+                <label class="opcion"><input type="radio" name="pub" value="ahora" checked><span><strong>Publicar ahora</strong><span>Se ve en el sitio al guardar.</span></span></label>
+                <label class="opcion"><input type="radio" name="pub" value="programar"><span><strong>Programar</strong><span>Sale sola en la fecha y hora que elijas.</span></span></label>
+                <label class="opcion"><input type="radio" name="pub" value="borrador"><span><strong>Guardar como borrador</strong><span>No se ve en el sitio.</span></span></label>
+              </fieldset>
+              <div class="grilla-form dos" id="programar" hidden>
+                <div class="campo"><label for="p-dia">Día</label><input class="input" id="p-dia" type="date"></div>
+                <div class="campo"><label for="p-hora">Hora</label><input class="input" id="p-hora" type="time" value="09:00"></div>
+              </div>
+            </section>
+            <section class="panel panel-cuerpo seccion-form" id="meta" hidden aria-labelledby="s-meta">
+              <h2 id="s-meta"><i data-lucide="info"></i>Datos</h2>
+              <dl class="datos-meta" id="meta-dl"></dl>
+              <button type="button" class="btn btn-peligro-borde" style="justify-self:start"><i data-lucide="trash-2"></i>Borrar noticia</button>
+            </section>
+          </div>
+        </form>
+
+        <div class="barra-guardar">
+          <span class="estado-guardado"><i data-lucide="circle-dot"></i><span id="nota">Sin guardar</span></span>
+          <a class="btn btn-borde" href="noticias.html">Cancelar</a>
+          <button type="submit" form="form" class="btn btn-primario"><i data-lucide="save"></i><span id="txt">Publicar</span></button>
+        </div>
+      </div></main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { noticias } = QA_DATOS;
+    const $ = (id) => document.getElementById(id);
+    const n = noticias.find((x) => String(x.id) === QA.param("id"));
+    const zona = (url) => {
+      $("imagen-zona").innerHTML = url
+        ? `<div class="imagen-cargada"><img src="${url}" alt="Imagen actual de la noticia"><div class="acciones"><label class="btn btn-chico btn-borde"><i data-lucide="replace"></i>Cambiar<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label><button type="button" class="btn btn-chico btn-peligro-borde" id="quitar"><i data-lucide="trash-2"></i>Quitar</button></div></div>`
+        : `<label class="subida"><i data-lucide="image-plus"></i><strong>Subí una imagen</strong><span class="ayuda">Arrastrala acá o tocá para elegirla</span><input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>`;
+      QA.iconos(); const q = $("quitar"); if (q) q.addEventListener("click", () => zona(null));
+    };
+    if (n) {
+      $("titulo-pagina").textContent = "Editar noticia"; $("miga-actual").textContent = n.titulo;
+      $("titulo").value = n.titulo; $("resumen").value = n.resumen ?? ""; $("cuerpo").value = n.contenido ?? "";
+      const val = n.visible ? "ahora" : n.estado === "PUBLICADO" ? "programar" : "borrador";
+      document.querySelector(`[name="pub"][value="${val}"]`).checked = true;
+      if (n.publicadaEn) { $("p-dia").value = QA.diaISO(n.publicadaEn); $("p-hora").value = QA.hora(n.publicadaEn); }
+      $("meta").hidden = false;
+      $("meta-dl").innerHTML = `<dt>Estado</dt><dd>${QA.estadoNoticia(n)}</dd><dt>Dirección</dt><dd>/noticias/${n.slug}</dd><dt>Editada</dt><dd>${QA.hace(n.actualizadoEn)}</dd>`;
+      $("nota").textContent = "Sin cambios";
+      zona(n.imagenUrl);
+    } else zona(null);
+    const sinc = () => {
+      const v = document.querySelector('[name="pub"]:checked').value;
+      $("programar").hidden = v !== "programar";
+      $("txt").textContent = n ? "Guardar cambios" : { ahora: "Publicar", programar: "Programar", borrador: "Guardar borrador" }[v];
+      $("cont-resumen").textContent = `${$("resumen").value.length} / 500`;
+    };
+    $("form").addEventListener("input", sinc);
+    $("form").addEventListener("submit", (ev) => { ev.preventDefault(); QA.toast("Noticia guardada."); });
+    sinc();
+    QA.iniciar("noticias");
+  </script>
+</body>
+</html>

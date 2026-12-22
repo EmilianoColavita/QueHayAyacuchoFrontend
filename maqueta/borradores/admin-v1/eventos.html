@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Eventos · Panel · Que hay Ayacucho (maqueta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,0..100,0..1;1,9..144,400..800,0..100,0..1&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="admin">
+    <div data-lateral></div>
+    <div>
+      <div data-barra-movil></div>
+      <main id="contenido" class="principal"><div class="ancho">
+        <div class="encabezado">
+          <div>
+            <h1>Eventos</h1>
+            <p class="bajada">Todos los eventos, en cualquier estado. Los pasados quedan en gris.</p>
+          </div>
+          <a class="btn btn-primario" href="evento.html"><i data-lucide="plus"></i>Cargar evento</a>
+        </div>
+
+        <div class="aviso aviso-alerta" role="alert" data-estado="sesión vencida" style="margin-bottom:1rem"><i data-lucide="clock"></i><div><strong>Tu sesión venció.</strong>No se guardó nada. <a href="login.html?estado=sesión%20vencida">Ingresá de nuevo</a> y volvé a esta pantalla.</div></div>
+
+        <nav class="pestanas" aria-label="Estado">
+          <a href="#" data-filtro-estado="" aria-current="page">Todos <span class="n" id="n-todos"></span></a>
+          <a href="#" data-filtro-estado="PUBLICADO">Publicados <span class="n" id="n-PUBLICADO"></span></a>
+          <a href="#" data-filtro-estado="PENDIENTE">Pendientes <span class="n" id="n-PENDIENTE"></span></a>
+          <a href="#" data-filtro-estado="RECHAZADO">Rechazados <span class="n" id="n-RECHAZADO"></span></a>
+        </nav>
+
+        <form class="filtros" role="search" aria-label="Filtrar eventos" onsubmit="return false">
+          <div class="campo"><label for="q">Buscar</label><div class="buscar"><i data-lucide="search"></i><input class="input" id="q" type="search" placeholder="Título, lugar u organizador"></div></div>
+          <div class="campo"><label for="f-cuando">Cuándo</label>
+            <select class="select" id="f-cuando"><option value="proximos">Próximos</option><option value="pasados">Ya pasaron</option><option value="">Todas las fechas</option></select></div>
+          <div class="campo"><label for="f-cat">Categoría</label><select class="select" id="f-cat"><option value="">Todas</option></select></div>
+          <div class="campo"><label for="f-origen">Origen</label>
+            <select class="select" id="f-origen"><option value="">Todos</option><option value="ADMIN">Cargado por admin</option><option value="FORMULARIO">Publicá tu evento</option><option value="INSTAGRAM">Instagram</option></select></div>
+          <label class="interruptor chico" style="min-height:2.75rem"><input type="checkbox" role="switch" id="f-dest">Sólo destacados</label>
+        </form>
+
+        <section class="panel tabla-envoltura" aria-labelledby="t-lista" data-estado="con datos|sesión vencida">
+          <h2 id="t-lista" class="sr-only">Lista de eventos</h2>
+          <table class="tabla">
+            <thead><tr><th scope="col">Evento</th><th scope="col">Fecha</th><th scope="col">Lugar</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Destacado</span><i data-lucide="star" style="width:1rem;height:1rem" aria-hidden="true"></i></th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+          <div class="vacio" id="sin-resultados" hidden>
+            <span class="icono-grande"><i data-lucide="search-x"></i></span>
+            <h2>No hay eventos con esos filtros</h2>
+            <p class="suave">Probá con otra búsqueda o mirá «Todas las fechas».</p>
+          </div>
+          <div class="paginacion">
+            <span id="resumen"></span>
+            <nav aria-label="Páginas"><a href="#" aria-label="Página anterior"><i data-lucide="chevron-left" style="width:1rem"></i></a><a href="#" aria-current="page">1</a><a href="#">2</a><a href="#" aria-label="Página siguiente"><i data-lucide="chevron-right" style="width:1rem"></i></a></nav>
+          </div>
+        </section>
+
+        <section class="panel" data-estado="cargando" aria-busy="true">
+          <ul class="lista">
+            <li><div class="esqueleto" style="width:4.5rem;height:2.4rem"></div><div class="cuerpo"><div class="esqueleto" style="width:60%"></div></div></li>
+            <li><div class="esqueleto" style="width:4.5rem;height:2.4rem"></div><div class="cuerpo"><div class="esqueleto" style="width:45%"></div></div></li>
+            <li><div class="esqueleto" style="width:4.5rem;height:2.4rem"></div><div class="cuerpo"><div class="esqueleto" style="width:70%"></div></div></li>
+          </ul>
+        </section>
+        <div class="aviso aviso-error" role="alert" data-estado="error"><i data-lucide="wifi-off"></i><div><strong>No pudimos cargar los eventos.</strong>El servidor no responde. <a href="eventos.html">Reintentar</a></div></div>
+
+        <div class="aviso aviso-propuesta chico" style="margin-top:1rem"><i data-lucide="construction"></i><div><strong>Filtros que necesitan backend.</strong><code>GET /admin/eventos</code> hoy sólo filtra por <code>estado</code>. Buscar, cuándo, categoría, origen y destacados son una propuesta (ver el PR); mientras tanto, se pueden resolver en el front sobre la página cargada.</div></div>
+      </div></main>
+    </div>
+  </div>
+
+  <dialog class="dialogo" id="dlg-borrar" aria-labelledby="t-borrar">
+    <form method="dialog">
+      <div class="dialogo-cabeza"><h2 id="t-borrar">¿Borrar el evento?</h2><button type="button" class="btn btn-icono" aria-label="Cerrar" data-cerrar-dialogo><i data-lucide="x"></i></button></div>
+      <div class="dialogo-cuerpo"><p>«<b id="borrar-titulo"></b>» se borra para siempre y su link deja de andar (da 404). Si sólo querés sacarlo del sitio, pasalo a <b>Pendiente</b>.</p></div>
+      <div class="dialogo-pie"><button type="button" class="btn btn-borde" data-cerrar-dialogo>Cancelar</button><button class="btn btn-peligro" value="borrar"><i data-lucide="trash-2"></i>Borrar</button></div>
+    </form>
+  </dialog>
+
+  <div data-selector-estados="con datos,cargando,error,sesión vencida"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/datos.js"></script>
+  <script src="assets/admin.js"></script>
+  <script>
+    const { eventos, categorias, yaPaso } = QA_DATOS;
+    document.getElementById("f-cat").insertAdjacentHTML("beforeend", categorias.map((c) => `<option value="${c.slug}">${c.nombre}</option>`).join(""));
+    document.getElementById("n-todos").textContent = eventos.length;
+    ["PUBLICADO", "PENDIENTE", "RECHAZADO"].forEach((s) => { document.getElementById("n-" + s).textContent = eventos.filter((e) => e.estado === s).length; });
+
+    let estado = QA.param("estado") || "";
+    if (QA.param("destacado")) document.getElementById("f-dest").checked = true;
+    const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+    const pintar = () => {
+      const q = norm(document.getElementById("q").value), cuando = document.getElementById("f-cuando").value;
+      const cat = document.getElementById("f-cat").value, origen = document.getElementById("f-origen").value, dest = document.getElementById("f-dest").checked;
+      document.querySelectorAll("[data-filtro-estado]").forEach((a) => { if (a.dataset.filtroEstado === estado) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      let lista = eventos.filter((e) => (!estado || e.estado === estado)
+        && (!cuando || (cuando === "pasados" ? yaPaso(e) : !yaPaso(e)))
+        && (!cat || e.categoria.slug === cat) && (!origen || e.origen === origen) && (!dest || e.destacado)
+        && (!q || norm([e.titulo, e.lugar?.nombre, e.organizador?.nombre].join(" ")).includes(q)));
+      lista = lista.sort((a, b) => cuando === "pasados" ? b.fechaInicio - a.fechaInicio : a.fechaInicio - b.fechaInicio);
+      document.getElementById("filas").innerHTML = lista.map((e) => `
+        <tr class="${yaPaso(e) ? "fila-pasada" : ""}">
+          <td class="td-principal"><div class="celda-evento">${QA.miniatura(e.imagenUrl)}<div><a href="evento.html?id=${e.id}">${e.titulo}</a><br><span class="slug">${e.categoria.nombre} · ${QA.origen(e.origen)}</span></div></div></td>
+          <td data-label="Fecha">${QA.cuando(e)}${yaPaso(e) ? ' <span class="etiqueta etiqueta-neutra">Ya pasó</span>' : ""}</td>
+          <td data-label="Lugar">${e.lugar ? e.lugar.nombre : '<span class="suave">A confirmar</span>'}</td>
+          <td data-label="Estado">${QA.estado(e.estado)}</td>
+          <td data-label="Destacado"><button type="button" class="btn btn-icono estrella" aria-pressed="${e.destacado}" aria-label="Destacado: «${e.titulo}»" title="${e.destacado ? (e.destacadoHasta ? "Destacado hasta el " + QA.fechaCorta(e.destacadoHasta) : "Destacado sin vencimiento") : "Marcar como destacado"}"><i data-lucide="star"></i></button></td>
+          <td><div class="acciones-fila">
+            <a class="btn btn-icono" href="evento.html?id=${e.id}" aria-label="Editar «${e.titulo}»" title="Editar"><i data-lucide="pencil"></i></a>
+            ${e.estado === "PUBLICADO" ? `<a class="btn btn-icono" href="../v3/evento.html" target="_blank" rel="noopener" aria-label="Ver «${e.titulo}» en el sitio (otra pestaña)" title="Ver en el sitio"><i data-lucide="external-link"></i></a>` : ""}
+            <button type="button" class="btn btn-icono" data-abrir-dialogo="dlg-borrar" data-titulo="${e.titulo}" aria-label="Borrar «${e.titulo}»" title="Borrar"><i data-lucide="trash-2"></i></button>
+          </div></td>
+        </tr>`).join("");
+      document.getElementById("sin-resultados").hidden = lista.length > 0;
+      document.querySelector(".tabla").hidden = lista.length === 0;
+      document.getElementById("resumen").textContent = `${lista.length} de ${eventos.length} eventos`;
+      QA.iconos();
+    };
+    document.querySelector(".filtros").addEventListener("input", pintar);
+    document.querySelectorAll("[data-filtro-estado]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); estado = a.dataset.filtroEstado; pintar(); }));
+    document.getElementById("filas").addEventListener("click", (ev) => {
+      const s = ev.target.closest(".estrella");
+      if (s) { const on = s.getAttribute("aria-pressed") !== "true"; s.setAttribute("aria-pressed", String(on)); QA.toast(on ? "Marcado como destacado." : "Ya no es destacado."); }
+    });
+    document.getElementById("dlg-borrar").addEventListener("abrir", (ev) => { document.getElementById("borrar-titulo").textContent = ev.detail.dataset.titulo; });
+    document.getElementById("dlg-borrar").addEventListener("close", (ev) => { if (ev.target.returnValue === "borrar") QA.toast("Evento borrado."); });
+    pintar();
+    QA.iniciar("eventos");
+  </script>
+</body>
+</html>
