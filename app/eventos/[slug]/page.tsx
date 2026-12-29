@@ -12,6 +12,7 @@ import {
 } from "@/lib/evento";
 import { site } from "@/lib/site";
 import { SLUG_RELLENO } from "@/lib/prerender";
+import { anunciosSeguros } from "@/lib/anuncios";
 import { FichaEvento, type Relacionados } from "@/components/eventos/FichaEvento";
 
 /**
@@ -90,13 +91,16 @@ export default async function EventoPage({ params }: PageProps<"/eventos/[slug]"
   if (!evento) notFound();
 
   const pasado = yaPaso(evento, new Date(instante));
-  const relacionados = await buscarRelacionados(evento);
+  const [relacionados, anuncios] = await Promise.all([
+    buscarRelacionados(evento),
+    pasado ? [] : anunciosSeguros("ENTRE_EVENTOS", evento.categoria.slug),
+  ]);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLdEvento(evento)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLdMigas(evento)) }} />
-      <FichaEvento evento={evento} pasado={pasado} relacionados={relacionados} />
+      <FichaEvento evento={evento} pasado={pasado} relacionados={relacionados} anuncios={anuncios} />
     </>
   );
 }

@@ -53,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluta("/lugares"), lastModified: lugares, changeFrequency: "weekly", priority: 0.6 },
     { url: absoluta("/noticias"), lastModified: noticias, changeFrequency: "weekly", priority: 0.6 },
     { url: absoluta("/publicar"), changeFrequency: "monthly", priority: 0.4 },
+    { url: absoluta("/anunciar"), changeFrequency: "monthly", priority: 0.4 },
   ];
 
   return [

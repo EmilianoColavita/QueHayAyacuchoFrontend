@@ -10,7 +10,8 @@ export async function Footer() {
   "use cache";
   cacheLife("days");
 
-  const links = [...navegacion, { href: "/publicar", label: "Publicá tu evento" }, { href: site.contacto, label: "Contacto" }];
+  const links = [...navegacion, { href: "/publicar", label: "Sumá tu evento" },
+    { href: "/anunciar", label: "Anunciá tu comercio" }, { href: site.contacto, label: "Contacto" }];
 
   return (
     <footer className="mt-auto bg-bosque grano text-crema">

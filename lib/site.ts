@@ -8,7 +8,14 @@ export const site = {
   instagram: "https://www.instagram.com/quehayayacucho",
   whatsapp: "https://wa.me/",
   contacto: "mailto:hola@quehayayacucho.com.ar",
+  // TODO: número de WhatsApp del equipo (solo dígitos, con 549 + característica, p. ej. 5492296…).
+  // Vacío, wa.me abre el selector de contactos de WhatsApp con el mensaje armado.
+  whatsappEquipo: "",
 } as const;
+
+/** Chat de WhatsApp con el equipo, con el mensaje ya escrito ("Sumá tu evento", "Anunciá tu comercio"). */
+export const urlWhatsappEquipo = (mensaje: string) =>
+  `https://wa.me/${site.whatsappEquipo}?text=${encodeURIComponent(mensaje)}`;
 
 /** Navegación principal (header y menú mobile). Maqueta v2: sólo Agenda y Lugares, pegados al logo. */
 export const navegacion = [

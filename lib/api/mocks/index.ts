@@ -137,3 +137,5 @@ export function mockSitemap(ahora: Date): Sitemap {
     noticias: construirNoticiasMock(ahora).map((n) => ({ slug: n.slug, actualizadoEn: n.publicadaEn })),
   };
 }
+
+export { mockAnuncios, mockClic, preciosMock } from "./anuncios";

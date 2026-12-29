@@ -18,6 +18,10 @@ import { BannerDestacado } from "@/components/home/BannerDestacado";
 import { LugaresHome } from "@/components/home/LugaresHome";
 import { Proximamente } from "@/components/home/Proximamente";
 import { BarraWhatsapp } from "@/components/home/BarraWhatsapp";
+import { DestacadoMovil } from "@/components/home/DestacadoMovil";
+import { AnuncioDestacado } from "@/components/anuncios/AnuncioDestacado";
+import { Vidriera } from "@/components/anuncios/Vidriera";
+import { anunciosSeguros } from "@/lib/anuncios";
 import { RevelarAlScroll } from "@/components/ui/RevelarAlScroll";
 
 export const metadata: Metadata = {
@@ -94,17 +98,26 @@ async function conCantidades(categorias: Categoria[]) {
 export default async function Home() {
   const rangoFinde = await getRangoCuando("finde");
 
-  const [categorias, finde, destacados, despues, lugares, proximos100] = await Promise.all([
+  const [categorias, finde, destacados, despues, lugares, proximos100, [anuncioArriba], [anuncioEntre], vidriera] = await Promise.all([
     seguro(getCategorias(), [], "las categorías").then(conCantidades),
     seguro(getEventos({ ...rangoFinde, size: 12 }), paginaVacia, "los eventos del finde"),
     seguro(getEventos({ destacado: true, size: 10 }), paginaVacia, "los destacados"),
     seguro(getEventos({ desde: sumarDias(rangoFinde.hasta, 1), size: 7 }), paginaVacia, "los próximos eventos"),
     seguro(getLugares(), [], "los lugares"),
     seguro(getEventos({ size: EVENTOS_INDICE }), paginaVacia, "el índice de búsqueda"),
+    // Publicidad, con moderación: un destacado, UN anuncio entre eventos y la vidriera.
+    anunciosSeguros("DESTACADO_ARRIBA"),
+    anunciosSeguros("ENTRE_EVENTOS"),
+    anunciosSeguros("VIDRIERA"),
   ]);
 
   // Banner: el próximo destacado de varios días (una fiesta); si no hay, el próximo destacado.
   const destacado = destacados.content.find(duraMasDeUnDia) ?? destacados.content[0] ?? null;
+
+  // Celular: arriba de todo, SOLO el próximo evento destacado (el que pagó por ese lugar).
+  // Si es el mismo del banner, el banner no se repite en el celular.
+  const destacadoMovil = destacados.content[0] ?? null;
+  const bannerSoloEscritorio = destacadoMovil !== null && destacadoMovil.id === destacado?.id;
 
   // Próximamente: lo que viene después del finde, sin repetir el evento del banner.
   const proximos = despues.content.filter((e) => e.id !== destacado?.id).slice(0, 6);
@@ -115,12 +128,19 @@ export default async function Home() {
 
   return (
     <div className="pb-12">
-      <Hero indice={armarIndice(proximos100.content, lugares)} />
+      {destacadoMovil && <DestacadoMovil evento={destacadoMovil} />}
+      <Hero indice={armarIndice(proximos100.content, lugares)} debajoDelDestacado={destacadoMovil !== null} />
       <Categorias categorias={categorias} />
       <EsteFinde eventos={finde.content} rango={rangoFinde} />
-      {destacado && <BannerDestacado evento={destacado} />}
+      {anuncioArriba && (
+        <div className="mx-auto max-w-7xl px-5 lg:px-8" data-revela>
+          <AnuncioDestacado anuncio={anuncioArriba} />
+        </div>
+      )}
+      {destacado && <BannerDestacado evento={destacado} soloEscritorio={bannerSoloEscritorio} />}
       <LugaresHome lugares={lugaresHome} />
-      <Proximamente eventos={proximos} />
+      <Proximamente eventos={proximos} anuncio={anuncioEntre ?? null} />
+      <Vidriera anuncios={vidriera} className="mx-auto mt-10 max-w-7xl px-5 lg:px-8" />
       <BarraWhatsapp />
       <RevelarAlScroll />
     </div>

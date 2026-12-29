@@ -44,7 +44,9 @@ La idea es simple: que cualquier vecino entre y sepa **qué hay hoy, este finde 
 | `/eventos/[slug]` | Ficha del evento: foto, fecha, lugar con mapa, precio, entradas, "Agregar al calendario", "Compartir por WhatsApp" |
 | `/lugares`, `/lugares/[slug]` | Lugares de la ciudad y sus próximos eventos |
 | `/noticias`, `/noticias/[slug]` | Noticias culturales |
-| `/publicar` | Formulario público para proponer un evento |
+| `/publicar` | «Sumá tu evento» (gratis): formulario público para proponer un evento, o el flyer por WhatsApp |
+| `/anunciar` | «Anunciá tu comercio»: precios de los espacios de publicidad (`GET /publicidad/precios`) y contacto por WhatsApp |
+| `/a/[id]` | Clic en un anuncio: registra el clic (`POST /anuncios/{id}/clic`) y redirige 302 al comercio |
 | `/admin` | Panel de moderación (más adelante) |
 
 ---
@@ -362,6 +364,7 @@ fuentes de `musica`, `teatro`, `ferias`, `deportes` y `gastronomia` están en el
 3. **Los 404 de la API devuelven `null`, no lanzan un error.** Patrón: `const e = await getEvento(slug); if (!e) notFound();`. Un error lanzado dentro de `"use cache"` pierde su clase al serializarse.
 4. **Postgres de dev escucha en el puerto 5433**, no en el 5432, para no chocar con un Postgres instalado localmente.
 5. **`MEDIA_URL` se lee en el build**, no en runtime. Si cambia el dominio de las imágenes, hay que volver a compilar el frontend.
+7. **Publicidad («Auspicia»):** los anuncios vienen de `GET /anuncios?espacio=&categoria=` (`getAnuncios`, tag `anuncios`) y **nunca linkean directo al destino**: van a `/a/{id}`, que cuenta el clic desde el servidor (con la IP en `X-Forwarded-For`) y redirige. Los links llevan `rel="sponsored nofollow"` y `/a/` está bloqueado en `robots.txt`. Espacios: `DESTACADO_ARRIBA` (arriba de la agenda y de Lugares; en el Home, después de «Este finde»), `ENTRE_EVENTOS` (cada 3 eventos en la agenda —en escritorio, en la columna lateral—, uno solo en «Próximamente» del Home y «Para completar la salida» en la ficha, según la categoría) y `VIDRIERA` (tira de logos). Si el backend falla, la página sale sin anuncios. El número de WhatsApp del equipo va en `site.whatsappEquipo` (`lib/site.ts`, pendiente).
 6. **Formulario "Publicá tu evento":** se envía con una Server Action (`app/publicar/actions.ts`), que reenvía la IP real del cliente en `X-Forwarded-For` porque el backend limita las propuestas por IP. El límite de cuerpo de las Server Actions se subió a 6 MB (`experimental.serverActions.bodySizeLimit` en `next.config.ts`) para la imagen de hasta 5 MB; si hay un proxy delante, tiene que aceptar ese tamaño.
 
 ---

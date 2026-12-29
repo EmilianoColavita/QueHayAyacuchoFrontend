@@ -78,7 +78,8 @@ Referencia visual vigente: la maqueta `maqueta/borradores/v3` (la app quedó con
 
 ### Home (de arriba hacia abajo)
 
-1. **Header** (maqueta v3): logo (cartel) con Agenda y Lugares pegados a la izquierda (punto terracota en la página actual); a la derecha solo "Publicá tu evento" (en mobile, el menú). **Sin lupa.** En el Home flota fija sobre el video como un panel crema con grano cuyo borde baja en una ola y se funde con el video hacia la derecha; apenas se hace scroll (`data-solida`, `BarraAlScroll`) o con el menú abierto pasa a la barra crema entera. Se activa con `body:has([data-hero-home])`; estilos en `.barra` de `app/globals.css`.
+1. **Header** (maqueta v3): logo (cartel) con Agenda y Lugares pegados a la izquierda (punto terracota en la página actual); a la derecha, separados, "Anunciá tu comercio" (crema, secundario) y "Sumá tu evento" (terracota, gratis); en mobile, el menú. **Sin lupa.** En el Home flota fija sobre el video como un panel crema con grano cuyo borde baja en una ola y se funde con el video hacia la derecha; apenas se hace scroll (`data-solida`, `BarraAlScroll`) o con el menú abierto pasa a la barra crema entera. Se activa con `body:has([data-hero-home])`; estilos en `.barra` de `app/globals.css`.
+   - **Celular, arriba de todo** (pedido del owner): SOLO el próximo evento destacado (`DestacadoMovil`, el que pagó ese lugar), a pantalla casi completa; el hero viene después y más bajo. Desde tablet no se muestra.
 2. **Hero:** video de fondo en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos). Título "¿Qué hacemos en Ayacucho?", buscador con **búsqueda predictiva** (`BuscadorPredictivo`, combobox ARIA 1.2; el índice de próximos eventos y lugares lo arma el servidor, lógica en `lib/busqueda.ts`) y chips Hoy / Este finde / Este mes, que llevan a `/agenda` con el filtro aplicado. Desde tablet el bloque va a la **derecha** con un degradé de derecha a izquierda (`velo-hero`), así la catedral queda limpia; en el celular, abajo, con el video recortado hacia la izquierda. Al pie, una ola crema (`ola-hero`).
 3. **Categorías** («Explorá por categoría»): tarjetas con foto (`public/img/categorias/<slug>.webp`) y borde blanco de «papel», ícono, nombre y cantidad de próximos eventos (también «Otros»; créditos en el README). Una categoría nueva sin foto va con fondo de color. Carrusel en celular y tablet, 6 columnas en escritorio, con entrada escalonada (sin animaciones con movimiento reducido).
 4. **"Este finde":** tarjetas grandes de eventos y "Ver más →".
@@ -86,6 +87,7 @@ Referencia visual vigente: la maqueta `maqueta/borradores/v3` (la app quedó con
 6. **"Lugares":** tarjetas con foto y cantidad de próximos eventos.
 7. **"Próximamente en la agenda":** tarjetas de los eventos que vienen después del finde (reemplaza a "Noticias", según la maqueta aprobada en `maqueta/`).
 8. **Barra naranja:** "Recibí la agenda del finde por WhatsApp" con el botón "Sumate", y "¿Organizás un evento? Publicalo gratis".
+   - **Publicidad** («Auspicia», con moderación): el anuncio `DESTACADO_ARRIBA` después de «Este finde», UN anuncio `ENTRE_EVENTOS` en «Próximamente» y la `Vidriera` antes de la barra naranja. Detalle en el README.
 9. **Footer** verde oscuro: logo, links, Instagram, "Hecho en Ayacucho ♥".
 
 ## Rutas
@@ -98,7 +100,9 @@ app/
 │                              "Agregar al calendario" (.ics), "Compartir por WhatsApp"
 ├── lugares/page.tsx  ·  lugares/[slug]/page.tsx
 ├── noticias/page.tsx ·  noticias/[slug]/page.tsx
-├── publicar/page.tsx          Formulario público con subida de imagen
+├── publicar/page.tsx          «Sumá tu evento»: formulario público con subida de imagen (o el flyer por WhatsApp)
+├── anunciar/page.tsx          «Anunciá tu comercio»: precios de publicidad y contacto por WhatsApp
+├── a/[id]/route.ts            Clic en un anuncio: POST /anuncios/{id}/clic y 302 al destino
 └── admin/...                  Panel de moderación (más adelante)
 ```
 
@@ -123,6 +127,9 @@ app/
 | GET | `/noticias/{slug}` | `NoticiaDetalle` |
 | GET | `/sitemap` | `Sitemap` (`{ eventos, lugares, noticias }` con `slug` y `actualizadoEn`; incluye eventos pasados) |
 | POST | `/eventos/propuestas` | `PropuestaRecibida` (201). Multipart: `datos` (JSON) + `imagen` opcional; lugar como Place de Google. Se usa desde `app/publicar/actions.ts` |
+| GET | `/anuncios?espacio=&categoria=` | `Anuncio[]` (vigentes; `DESTACADO_ARRIBA` trae 1 como mucho; con categoría, primero los de esa categoría y después los generales). Sin destino ni montos |
+| POST | `/anuncios/{id}/clic` | `{ destinoUrl }` (404 si no está vigente). Solo desde `app/a/[id]/route.ts` |
+| GET | `/publicidad/precios` | `PreciosPublicidad` (pesos enteros, `primerMesBonificado`, `cupoDestacadosPorDia`) |
 | POST | `/auth/login` y `/admin/...` | **todavía no existen** (etapa 5 del backend) |
 
 Detalles del contrato:

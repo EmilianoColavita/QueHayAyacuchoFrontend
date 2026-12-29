@@ -5,11 +5,11 @@ import { getCategorias, type Categoria } from "@/lib/api";
 import { FormularioPublicar } from "@/components/publicar/FormularioPublicar";
 
 export const metadata: Metadata = {
-  title: "Publicá tu evento gratis",
+  title: "Sumá tu evento gratis",
   description:
-    "¿Organizás algo en Ayacucho? Publicá tu evento gratis en la agenda cultural de la ciudad: completás el formulario, lo revisamos y sale en la agenda.",
+    "¿Organizás algo en Ayacucho? Sumá tu evento gratis a la agenda cultural de la ciudad: completás el formulario o nos mandás el flyer por WhatsApp, lo revisamos y sale en la agenda.",
   openGraph: {
-    title: "Publicá tu evento gratis en Que hay Ayacucho",
+    title: "Sumá tu evento gratis a Que hay Ayacucho",
     description: "Completás el formulario, lo revisamos y sale en la agenda cultural de Ayacucho.",
     url: "/publicar",
   },
@@ -40,7 +40,7 @@ export default async function PublicarPage() {
   if (!categorias?.length) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16">
-        <h1 className="font-display text-4xl font-bold text-bosque">Publicá tu evento</h1>
+        <h1 className="font-display text-4xl font-bold text-bosque">Sumá tu evento</h1>
         <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-red-50 px-4 py-3.5 text-red-700" role="alert">
           <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
           No pudimos cargar el formulario en este momento. Probá de nuevo en unos minutos.

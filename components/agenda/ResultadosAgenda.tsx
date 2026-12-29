@@ -11,10 +11,19 @@ import {
   POR_PAGINA,
   type FiltrosAgenda,
 } from "@/lib/agenda";
+import { anunciosSeguros, intercalarEnGrupos } from "@/lib/anuncios";
+import type { Anuncio } from "@/lib/api";
 import { TarjetaEvento } from "@/components/eventos/TarjetaEvento";
+import { AnuncioDestacado } from "@/components/anuncios/AnuncioDestacado";
+import { TarjetaAnuncio } from "@/components/anuncios/TarjetaAnuncio";
+import { Vidriera } from "@/components/anuncios/Vidriera";
 
 const SIZES_TARJETA = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
 const grilla = "grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3";
+/** Con la columna lateral de anuncios (escritorio), la grilla pasa a 3 columnas recién en xl. */
+const grillaConLateral = "grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3";
+/** Anuncios ENTRE_EVENTOS de la columna lateral (escritorio). */
+const MAX_LATERAL = 3;
 
 type Props = {
   filtros: FiltrosAgenda;
@@ -25,6 +34,12 @@ type Props = {
 /** Lista de la agenda agrupada por día, con los estados vacío y error. */
 export async function ResultadosAgenda({ filtros: f, rango, hoy }: Props) {
   let pagina;
+  const anuncios = Promise.all([
+    anunciosSeguros("DESTACADO_ARRIBA"),
+    // Con una categoría elegida, primero los comercios que apuntan a esa categoría.
+    anunciosSeguros("ENTRE_EVENTOS", f.categoria ?? undefined),
+    anunciosSeguros("VIDRIERA"),
+  ]);
   try {
     pagina = await getEventos(consultaEventos(f, rango));
   } catch (error) {
@@ -34,19 +49,24 @@ export async function ResultadosAgenda({ filtros: f, rango, hoy }: Props) {
 
   if (pagina.content.length === 0) return <VacioAgenda conFiltros={hayFiltros(f)} />;
 
+  const [[destacadoArriba], entreEventos, vidriera] = await anuncios;
   const hayMas = pagina.totalElements > pagina.content.length;
-  const dias = agruparPorDia(pagina.content, rango, hayMas);
+  const dias = intercalarEnGrupos(agruparPorDia(pagina.content, rango, hayMas), entreEventos);
   const puedeVerMas = hayMas && pagina.size >= f.pagina * POR_PAGINA;
+  const lateral = entreEventos.slice(0, MAX_LATERAL);
 
   return (
-    <>
+    <div className={lateral.length > 0 ? "lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-10" : undefined}>
+     <div>
       <p className="mb-5 text-[0.95rem] text-tinta-suave" aria-live="polite">
         <strong className="font-display mr-1 text-[1.35rem] text-bosque">{pagina.totalElements}</strong>
         {textoCantidad(pagina.totalElements, f.cuando)}
       </p>
 
+      {destacadoArriba && <AnuncioDestacado anuncio={destacadoArriba} className="mb-8" />}
+
       <div className="flex flex-col gap-10 lg:gap-13">
-        {dias.map(({ dia, eventos }) => {
+        {dias.map(({ dia, items }) => {
           const t = tituloDia(dia, hoy);
           return (
             <section key={dia} aria-labelledby={`dia-${dia}`}>
@@ -59,12 +79,19 @@ export async function ResultadosAgenda({ filtros: f, rango, hoy }: Props) {
                 )}
                 <span aria-hidden="true" className="h-px flex-1 bg-linea" />
               </div>
-              <ul className={grilla}>
-                {eventos.map((e) => (
-                  <li key={e.id}>
-                    <TarjetaEvento evento={e} sizes={SIZES_TARJETA} />
-                  </li>
-                ))}
+              <ul className={lateral.length > 0 ? grillaConLateral : grilla}>
+                {items.map((item) =>
+                  item.tipo === "evento" ? (
+                    <li key={item.evento.id}>
+                      <TarjetaEvento evento={item.evento} sizes={SIZES_TARJETA} />
+                    </li>
+                  ) : (
+                    // En escritorio los anuncios van en la columna lateral, no entre los eventos.
+                    <li key={`anuncio-${item.anuncio.id}`} className={lateral.length > 0 ? "lg:hidden" : undefined}>
+                      <TarjetaAnuncio anuncio={item.anuncio} sizes={SIZES_TARJETA} />
+                    </li>
+                  ),
+                )}
               </ul>
             </section>
           );
@@ -83,7 +110,34 @@ export async function ResultadosAgenda({ filtros: f, rango, hoy }: Props) {
           </Link>
         </div>
       )}
-    </>
+
+      <Vidriera anuncios={vidriera} className="mt-12 border-t border-linea pt-6" />
+     </div>
+
+      {lateral.length > 0 && <LateralAnuncios anuncios={lateral} />}
+    </div>
+  );
+}
+
+/** Columna lateral de escritorio con los anuncios ENTRE_EVENTOS; acompaña el scroll. */
+function LateralAnuncios({ anuncios }: { anuncios: Anuncio[] }) {
+  return (
+    <aside aria-labelledby="lateral-titulo" className="sticky top-[calc(var(--alto-barra)+1.5rem)] hidden lg:block">
+      <h2 id="lateral-titulo" className="mb-3 text-[0.78rem] font-bold tracking-[0.12em] text-tinta-suave uppercase">
+        <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 -translate-y-0.5 rounded-full bg-terracota" />
+        Auspician
+      </h2>
+      <ul className="flex flex-col gap-3">
+        {anuncios.map((a) => (
+          <li key={a.id}>
+            <TarjetaAnuncio anuncio={a} variante="compacta" />
+          </li>
+        ))}
+      </ul>
+      <Link href="/anunciar" className="mt-4 inline-block text-sm font-semibold text-terracota-600 hover:text-terracota-700 hover:underline">
+        Anunciá tu comercio acá
+      </Link>
+    </aside>
   );
 }
 
@@ -104,7 +158,7 @@ function VacioAgenda({ conFiltros }: { conFiltros: boolean }) {
         className="inline-flex min-h-12 items-center gap-2 rounded-full bg-terracota-700 px-6 font-semibold text-white transition-colors hover:bg-terracota-800"
       >
         {conFiltros && <RotateCcw className="size-4" aria-hidden="true" />}
-        {conFiltros ? "Limpiar filtros" : "Publicá tu evento"}
+        {conFiltros ? "Limpiar filtros" : "Sumá tu evento"}
       </Link>
     </div>
   );

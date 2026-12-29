@@ -18,9 +18,13 @@ import {
   mockNoticia,
   mockNoticias,
   mockSitemap,
+  mockAnuncios,
+  preciosMock,
 } from "./mocks";
 import type {
+  Anuncio,
   Categoria,
+  Espacio,
   DiaISO,
   EventoDetalle,
   EventoResumen,
@@ -30,12 +34,14 @@ import type {
   NoticiaDetalle,
   NoticiaResumen,
   Pagina,
+  PreciosPublicidad,
   Sitemap,
 } from "./types";
 
 export type * from "./types";
 export { ApiError } from "./client";
 export { enviarPropuesta, type ResultadoPropuesta } from "./propuestas";
+export { registrarClic } from "./anuncios";
 
 /** Revalidación de contenido que cambia seguido (eventos, lugares, noticias): 5 minutos. */
 const CINCO_MINUTOS = { revalidate: 300 } as const;
@@ -162,4 +168,29 @@ export async function getSitemap(): Promise<Sitemap> {
 
   if (usarMocks()) return mockSitemap(ahora());
   return apiGet<Sitemap>("/sitemap");
+}
+
+// ── Publicidad ──────────────────────────────────────────────────────────────
+
+/**
+ * Anuncios vigentes de un espacio. Con `categoria`, primero los que apuntan a esa categoría y
+ * después los generales. No traen el destino: se linkean a /a/{id} (ver app/a/[id]/route.ts).
+ */
+export async function getAnuncios(espacio: Espacio, categoria?: string): Promise<Anuncio[]> {
+  "use cache";
+  cacheLife(CINCO_MINUTOS);
+  cacheTag("anuncios");
+
+  if (usarMocks()) return mockAnuncios(espacio, categoria);
+  return apiGet<Anuncio[]>("/anuncios", { espacio, categoria });
+}
+
+/** Precios de los espacios de publicidad (página /anunciar). */
+export async function getPreciosPublicidad(): Promise<PreciosPublicidad> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("publicidad");
+
+  if (usarMocks()) return preciosMock;
+  return apiGet<PreciosPublicidad>("/publicidad/precios");
 }

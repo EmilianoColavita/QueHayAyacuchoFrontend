@@ -27,7 +27,7 @@ export function BarraWhatsapp() {
           <span>
             ¿Organizás un evento?{" "}
             <Link href="/publicar" className="underline underline-offset-3 hover:decoration-2">
-              Publicalo gratis
+              Sumalo gratis
             </Link>
           </span>
           <ChevronRight className="hidden size-5 md:block" aria-hidden="true" />

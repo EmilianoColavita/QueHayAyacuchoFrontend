@@ -188,6 +188,50 @@ export interface PropuestaRecibida {
   mensaje: string;
 }
 
+// ── Publicidad (anuncios de comercios) ──────────────────────────────────────
+
+/**
+ * Espacio de un anuncio:
+ * - DESTACADO_ARRIBA: un solo comercio por vez, arriba de la agenda y de Lugares.
+ * - ENTRE_EVENTOS: intercalado cada 3 eventos y en la columna lateral en escritorio.
+ * - VIDRIERA: tira de logos.
+ */
+export type Espacio = "DESTACADO_ARRIBA" | "ENTRE_EVENTOS" | "VIDRIERA";
+
+/**
+ * GET /anuncios?espacio=&categoria=. Solo comercios activos con abono (o bonificación) vigente.
+ * Con `categoria`, primero los que apuntan a esa categoría y después los generales.
+ * Nunca trae el destino ni montos: el link siempre es /a/{id} (lo resuelve el servidor de Next).
+ */
+export interface Anuncio {
+  id: number;
+  comercio: string;
+  rubro: string;
+  /** Máx. 60 caracteres. */
+  texto: string;
+  espacio: Espacio;
+  /** URL absoluta o null (se muestra un monograma). */
+  logoUrl: string | null;
+  /** URL absoluta o null. */
+  imagenUrl: string | null;
+}
+
+/** 200 de POST /anuncios/{id}/clic (404 si el anuncio no está vigente). */
+export interface ClicRegistrado {
+  destinoUrl: string;
+}
+
+/** GET /publicidad/precios. Montos en pesos enteros, por mes (el evento destacado, por evento). */
+export interface PreciosPublicidad {
+  destacadoArriba: number;
+  entreEventos: number;
+  vidriera: number;
+  eventoDestacado: number;
+  primerMesBonificado: boolean;
+  /** Máximo de eventos destacados por día. */
+  cupoDestacadosPorDia: number;
+}
+
 // ── Errores ─────────────────────────────────────────────────────────────────
 
 /** RFC 7807. `detail` viene en español y se puede mostrar tal cual. */

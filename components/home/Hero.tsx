@@ -25,14 +25,26 @@ const entra = "motion-safe:animate-entra";
  * recorta hacia la izquierda para que se vea la catedral. La barra superior flota encima (por eso el
  * `data-hero-home` y el padding de arriba) y al pie hay una ola crema (`ola-hero`).
  */
-export function Hero({ indice }: { indice: EntradaBusqueda[] }) {
+type HeroProps = {
+  indice: EntradaBusqueda[];
+  /**
+   * En el celular el hero va debajo del evento destacado (<DestacadoMovil />): ahí es más bajo y
+   * no necesita lugar para la barra, que flota sobre el destacado. Desde tablet no cambia nada.
+   */
+  debajoDelDestacado?: boolean;
+};
+
+export function Hero({ indice, debajoDelDestacado = false }: HeroProps) {
+  const alto = debajoDelDestacado
+    ? "h-auto min-h-120 pt-10 md:h-[88svh] md:max-h-200 md:min-h-144 md:pt-(--alto-barra)"
+    : "h-[88svh] max-h-200 min-h-144 pt-(--alto-barra)";
   return (
     <section
       aria-labelledby="hero-titulo"
       data-hero-home
       // overflow-x-clip (y no hidden): el panel de sugerencias tiene que poder salir por abajo del hero.
       // z-10: ese panel queda por encima de la sección siguiente.
-      className="ola-hero relative isolate z-10 flex h-[88svh] max-h-200 min-h-144 items-end overflow-x-clip bg-bosque-900 pt-(--alto-barra) text-white md:items-center lg:h-[76vh] lg:max-h-224 lg:min-h-152"
+      className={`ola-hero relative isolate z-10 flex ${alto} items-end overflow-x-clip bg-bosque-900 text-white md:items-center lg:h-[76vh] lg:max-h-224 lg:min-h-152`}
     >
       {/* Capas: foto de respaldo < video < velo oscuro < texto. */}
       <Image
