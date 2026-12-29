@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
-import { formatearDia, sumarDias } from "@/lib/fechas";
-import { normalizar } from "@/lib/formato";
-import type { EntradaBusqueda } from "@/lib/busqueda";
+import { formatearDiaISO, sumarDias } from "@/lib/fechas";
 import {
   getCategorias,
   getEventos,
   getLugares,
+  getEventosCuando,
   getRangoCuando,
   type Categoria,
   type EventoResumen,
-  type LugarResumen,
 } from "@/lib/api";
-import { Hero } from "@/components/home/Hero";
+import { AtajosPortada, Hero } from "@/components/home/Hero";
 import { Categorias } from "@/components/home/Categorias";
 import { EsteFinde } from "@/components/home/EsteFinde";
 import { BannerDestacado } from "@/components/home/BannerDestacado";
 import { LugaresHome } from "@/components/home/LugaresHome";
 import { Proximamente } from "@/components/home/Proximamente";
 import { BarraWhatsapp } from "@/components/home/BarraWhatsapp";
-import { DestacadoMovil } from "@/components/home/DestacadoMovil";
+import { DestacadoPortada } from "@/components/home/DestacadoPortada";
 import { AnuncioDestacado } from "@/components/anuncios/AnuncioDestacado";
 import { Vidriera } from "@/components/anuncios/Vidriera";
 import { anunciosSeguros } from "@/lib/anuncios";
@@ -55,35 +53,6 @@ async function seguro<T>(promesa: Promise<T>, respaldo: T, que: string): Promise
 
 const paginaVacia = { content: [] as EventoResumen[], page: 0, size: 0, totalElements: 0, totalPages: 0 };
 
-/** Tope de la API (`size` 1–100): el índice de la búsqueda predictiva toma los próximos 100 eventos. */
-const EVENTOS_INDICE = 100;
-
-/**
- * Índice de la búsqueda predictiva del hero. Se arma en el servidor (la API no se llama desde
- * el navegador) y viaja liviano al cliente: sólo lo que se muestra y el texto normalizado.
- */
-function armarIndice(eventos: EventoResumen[], lugares: LugarResumen[]): EntradaBusqueda[] {
-  return [
-    ...eventos.map((e) => ({
-      tipo: "evento" as const,
-      titulo: e.titulo,
-      url: `/eventos/${e.slug}`,
-      detalle: `${formatearDia(e.fechaInicio)} · ${e.lugar?.nombre ?? "Lugar a confirmar"}`,
-      texto: normalizar([e.titulo, e.categoria.nombre, e.lugar?.nombre ?? ""].join(" ")),
-    })),
-    ...lugares.map((l) => ({
-      tipo: "lugar" as const,
-      titulo: l.nombre,
-      url: `/lugares/${l.slug}`,
-      detalle:
-        l.cantidadProximosEventos > 0
-          ? `Lugar · ${l.cantidadProximosEventos} ${l.cantidadProximosEventos === 1 ? "próximo" : "próximos"}`
-          : "Lugar",
-      texto: normalizar([l.nombre, l.direccion ?? ""].join(" ")),
-    })),
-  ];
-}
-
 /** Cantidad de próximos eventos de cada categoría (totalElements de una página de 1). */
 async function conCantidades(categorias: Categoria[]) {
   return Promise.all(
@@ -96,15 +65,15 @@ async function conCantidades(categorias: Categoria[]) {
 }
 
 export default async function Home() {
-  const rangoFinde = await getRangoCuando("finde");
+  const [rangoFinde, rangoHoy] = await Promise.all([getRangoCuando("finde"), getRangoCuando("hoy")]);
 
-  const [categorias, finde, destacados, despues, lugares, proximos100, [anuncioArriba], [anuncioEntre], vidriera] = await Promise.all([
+  const [categorias, finde, destacados, despues, lugares, deHoy, [anuncioArriba], [anuncioEntre], vidriera] = await Promise.all([
     seguro(getCategorias(), [], "las categorías").then(conCantidades),
     seguro(getEventos({ ...rangoFinde, size: 12 }), paginaVacia, "los eventos del finde"),
     seguro(getEventos({ destacado: true, size: 10 }), paginaVacia, "los destacados"),
     seguro(getEventos({ desde: sumarDias(rangoFinde.hasta, 1), size: 7 }), paginaVacia, "los próximos eventos"),
     seguro(getLugares(), [], "los lugares"),
-    seguro(getEventos({ size: EVENTOS_INDICE }), paginaVacia, "el índice de búsqueda"),
+    seguro(getEventosCuando("hoy", { size: 1 }), paginaVacia, "los eventos de hoy"),
     // Publicidad, con moderación: un destacado, UN anuncio entre eventos y la vidriera.
     anunciosSeguros("DESTACADO_ARRIBA"),
     anunciosSeguros("ENTRE_EVENTOS"),
@@ -114,9 +83,10 @@ export default async function Home() {
   // Banner: el próximo destacado de varios días (una fiesta); si no hay, el próximo destacado.
   const destacado = destacados.content.find(duraMasDeUnDia) ?? destacados.content[0] ?? null;
 
-  // Celular: arriba de todo, SOLO el próximo evento destacado (el que pagó por ese lugar).
+  // Celular: el próximo evento destacado (el que pagó ese lugar) va como tarjeta dentro de la portada.
   // Si es el mismo del banner, el banner no se repite en el celular.
   const destacadoMovil = destacados.content[0] ?? null;
+  const hoy = formatearDiaISO(rangoHoy.desde);
   const bannerSoloEscritorio = destacadoMovil !== null && destacadoMovil.id === destacado?.id;
 
   // Próximamente: lo que viene después del finde, sin repetir el evento del banner.
@@ -128,8 +98,9 @@ export default async function Home() {
 
   return (
     <div className="pb-12">
-      {destacadoMovil && <DestacadoMovil evento={destacadoMovil} />}
-      <Hero indice={armarIndice(proximos100.content, lugares)} debajoDelDestacado={destacadoMovil !== null} />
+      <Hero hoy={hoy.charAt(0).toUpperCase() + hoy.slice(1)} cantidadHoy={deHoy.totalElements} conDestacado={destacadoMovil !== null} />
+      {destacadoMovil && <DestacadoPortada evento={destacadoMovil} />}
+      <AtajosPortada />
       <Categorias categorias={categorias} />
       <EsteFinde eventos={finde.content} rango={rangoFinde} />
       {anuncioArriba && (

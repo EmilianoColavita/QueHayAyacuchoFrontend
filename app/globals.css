@@ -139,35 +139,40 @@
 }
 
 /*
- * Velo del hero (maqueta v3): en el celular el texto va abajo y el degradé sólo oscurece la
- * mitad inferior (más una franja arriba para la barra); desde tablet el bloque va a la DERECHA
- * y el degradé corre de derecha a izquierda, así la catedral (a la izquierda del video) queda limpia.
+ * Velo del hero: el título va en el CENTRO (pedido del owner), así que el degradé oscurece el centro
+ * con una elipse suave, más una franja arriba para la barra y otra abajo para la ola. Los bordes
+ * (la catedral a la izquierda) quedan casi limpios.
  */
 @utility velo-hero {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-tinta) 30%, transparent) 0%,
-    transparent 16%,
-    transparent 40%,
-    color-mix(in srgb, var(--color-bosque-900) 70%, transparent) 62%,
-    color-mix(in srgb, var(--color-bosque-900) 94%, transparent) 100%
-  );
+  background:
+    radial-gradient(
+      62% 58% at 50% 54%,
+      color-mix(in srgb, var(--color-bosque-900) 72%, transparent) 0%,
+      color-mix(in srgb, var(--color-bosque-900) 42%, transparent) 55%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-tinta) 34%, transparent) 0%,
+      transparent 24%,
+      transparent 70%,
+      color-mix(in srgb, var(--color-bosque-900) 45%, transparent) 100%
+    );
 
-  @media (width >= 48rem) {
+  @media (width < 48rem) {
     background:
-      linear-gradient(
-        270deg,
-        color-mix(in srgb, var(--color-bosque-900) 92%, transparent) 0%,
-        color-mix(in srgb, var(--color-bosque-900) 80%, transparent) 30%,
-        color-mix(in srgb, var(--color-bosque-900) 30%, transparent) 55%,
-        transparent 72%
+      radial-gradient(
+        90% 55% at 50% 56%,
+        color-mix(in srgb, var(--color-bosque-900) 78%, transparent) 0%,
+        color-mix(in srgb, var(--color-bosque-900) 45%, transparent) 60%,
+        transparent 100%
       ),
-      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 30%, transparent) 0%, transparent 22%);
+      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 34%, transparent) 0%, transparent 30%);
   }
 }
 
 /*
- * Ola crema al pie del hero (maqueta v3): mismo lenguaje curvo que la barra. Máscara SVG
+ * Ola crema al pie del hero: mismo lenguaje curvo que la barra. Máscara SVG
  * estirable (preserveAspectRatio="none") sobre un bloque crema con grano.
  */
 @utility ola-hero {
@@ -181,7 +186,8 @@
     z-index: 0;
     pointer-events: none;
     background: var(--color-crema) var(--textura-grano);
-    --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 38C14 8 27 2 42 22S68 70 84 46S96 8 100 14V100H0Z'/%3E%3C/svg%3E");
+    /* Curva larga y suave, como la de la propuesta de la socia. */
+    --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 30C22 96 58 96 78 52S96 8 100 4V100H0Z'/%3E%3C/svg%3E");
     -webkit-mask: var(--ola) no-repeat 0 0 / 100% 100%;
     mask: var(--ola) no-repeat 0 0 / 100% 100%;
 
@@ -250,7 +256,8 @@ body:has([data-hero-home]) .barra {
   }
 
   /* Sobre el video quedan el menú (celular) y «Publicá tu evento»: con sombra para despegarlos de la foto. */
-  &:not([data-solida], [data-menu-abierto]) [data-boton-menu] {
+  &:not([data-solida], [data-menu-abierto]) [data-boton-menu],
+  &:not([data-solida], [data-menu-abierto]) [data-boton-buscar] {
     color: white;
     background: color-mix(in srgb, var(--color-bosque-900) 55%, transparent);
   }

@@ -39,13 +39,14 @@ La idea es simple: que cualquier vecino entre y sepa **qué hay hoy, este finde 
 
 | Ruta | Qué es |
 | --- | --- |
-| `/` | Home: hero con buscador, categorías, "Este finde", evento destacado, lugares, noticias |
+| `/` | Home: hero «¿Qué hacemos hoy?» con la fecha y la cantidad de eventos, categorías, "Este finde", evento destacado, lugares, próximamente |
 | `/agenda` | Listado con filtros (`?cuando=hoy\|finde\|mes&categoria=&q=`) |
 | `/eventos/[slug]` | Ficha del evento: foto, fecha, lugar con mapa, precio, entradas, "Agregar al calendario", "Compartir por WhatsApp" |
 | `/lugares`, `/lugares/[slug]` | Lugares de la ciudad y sus próximos eventos |
 | `/noticias`, `/noticias/[slug]` | Noticias culturales |
 | `/publicar` | «Sumá tu evento» (gratis): formulario público para proponer un evento, o el flyer por WhatsApp |
 | `/anunciar` | «Anunciá tu comercio»: precios de los espacios de publicidad (`GET /publicidad/precios`) y contacto por WhatsApp |
+| `/busqueda` | Índice JSON (próximos eventos y lugares) del buscador predictivo de la barra; cacheado 5 minutos |
 | `/a/[id]` | Clic en un anuncio: registra el clic (`POST /anuncios/{id}/clic`) y redirige 302 al comercio |
 | `/admin` | Panel de moderación (más adelante) |
 

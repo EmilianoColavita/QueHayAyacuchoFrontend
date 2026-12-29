@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { EntradaBusqueda } from "@/lib/busqueda";
-import { BuscadorPredictivo } from "./BuscadorPredictivo";
 import { HeroVideo } from "./HeroVideo";
 
 /** Foto de respaldo del hero (y lo único que se ve con movimiento reducido). */
@@ -10,41 +8,32 @@ const FOTO_HERO = "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?
 const VIDEO_HERO = "/video/hero-ayacucho.mp4";
 const VIDEO_HERO_MOVIL = "/video/hero-ayacucho-movil.mp4";
 
-const atajos = [
-  { href: "/agenda?cuando=hoy", texto: "Hoy" },
-  { href: "/agenda?cuando=finde", texto: "Este finde" },
-  { href: "/agenda?cuando=mes", texto: "Este mes" },
-] as const; // «Gratis» salió del hero en la maqueta v2: el filtro sigue en la agenda.
-
 /** Entrada escalonada: cada bloque aparece un poco después que el anterior. */
 const entra = "motion-safe:animate-entra";
 
-/**
- * Hero (maqueta v3): título, buscador predictivo y atajos en un bloque angosto a la DERECHA, así la
- * catedral (a la izquierda del video) queda limpia. En el celular el bloque queda abajo y el video se
- * recorta hacia la izquierda para que se vea la catedral. La barra superior flota encima (por eso el
- * `data-hero-home` y el padding de arriba) y al pie hay una ola crema (`ola-hero`).
- */
 type HeroProps = {
-  indice: EntradaBusqueda[];
-  /**
-   * En el celular el hero va debajo del evento destacado (<DestacadoMovil />): ahí es más bajo y
-   * no necesita lugar para la barra, que flota sobre el destacado. Desde tablet no cambia nada.
-   */
-  debajoDelDestacado?: boolean;
+  /** "Martes 29 de diciembre" (hoy, en hora de Ayacucho). */
+  hoy: string;
+  /** Eventos de hoy. */
+  cantidadHoy: number;
+  /** En el celular, la tarjeta del evento destacado se monta sobre el pie del hero: deja lugar abajo. */
+  conDestacado?: boolean;
 };
 
-export function Hero({ indice, debajoDelDestacado = false }: HeroProps) {
-  const alto = debajoDelDestacado
-    ? "h-auto min-h-120 pt-10 md:h-[88svh] md:max-h-200 md:min-h-144 md:pt-(--alto-barra)"
-    : "h-[88svh] max-h-200 min-h-144 pt-(--alto-barra)";
+/**
+ * Hero (propuesta de la socia, pedido del owner): más bajo, con el video de la ciudad y, en el
+ * CENTRO, «¿Qué hacemos hoy?» con la fecha de hoy y la cantidad de eventos. El buscador ya no va
+ * acá: está en la lupa de la barra superior, que flota encima (por eso `data-hero-home` y el padding
+ * de arriba). Al pie, la curva crema (`ola-hero`).
+ */
+export function Hero({ hoy, cantidadHoy, conDestacado = false }: HeroProps) {
   return (
     <section
       aria-labelledby="hero-titulo"
       data-hero-home
-      // overflow-x-clip (y no hidden): el panel de sugerencias tiene que poder salir por abajo del hero.
-      // z-10: ese panel queda por encima de la sección siguiente.
-      className={`ola-hero relative isolate z-10 flex ${alto} items-end overflow-x-clip bg-bosque-900 text-white md:items-center lg:h-[76vh] lg:max-h-224 lg:min-h-152`}
+      className={`ola-hero relative isolate z-10 flex h-[54svh] max-h-120 min-h-92 items-center justify-center overflow-hidden bg-bosque-900 pt-(--alto-barra) text-white md:h-[58vh] md:max-h-136 md:min-h-104 lg:h-[62vh] lg:max-h-148 lg:min-h-112 ${
+        conDestacado ? "pb-14 md:pb-0" : ""
+      }`}
     >
       {/* Capas: foto de respaldo < video < velo oscuro < texto. */}
       <Image
@@ -54,43 +43,63 @@ export function Hero({ indice, debajoDelDestacado = false }: HeroProps) {
         preload
         fetchPriority="high"
         sizes="100vw"
-        className="-z-30 object-cover object-[18%_40%] md:object-[center_40%]"
+        className="-z-30 object-cover object-[30%_40%] md:object-[center_40%]"
       />
-      <HeroVideo srcMovil={VIDEO_HERO_MOVIL} srcEscritorio={VIDEO_HERO} className="absolute inset-0 -z-20 size-full object-cover object-[18%_40%] md:object-[center_40%]" />
-      {/* Velo: oscurece sólo donde está el texto (abajo en el celular, a la derecha desde tablet). */}
+      <HeroVideo
+        srcMovil={VIDEO_HERO_MOVIL}
+        srcEscritorio={VIDEO_HERO}
+        className="absolute inset-0 -z-20 size-full object-cover object-[30%_40%] md:object-[center_40%]"
+      />
       <div aria-hidden="true" className="velo-hero absolute inset-0 -z-10" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 pt-8 pb-14 md:pt-12 md:pb-16 md:*:ml-auto md:*:w-full md:*:max-w-120 lg:gap-5 lg:px-8 lg:pt-16 lg:pb-20 lg:*:max-w-128">
+      <div className="relative z-10 flex flex-col items-center px-5 pb-10 text-center lg:pb-14">
         <p
-          className={`${entra} inline-flex items-center gap-2.5 text-[0.8rem] font-semibold tracking-[0.14em] text-crema uppercase [animation-delay:100ms] before:h-0.5 before:w-7 before:bg-terracota`}
+          className={`${entra} mb-3 inline-flex items-center gap-2.5 text-[0.78rem] font-semibold tracking-[0.14em] text-crema uppercase [animation-delay:100ms] before:h-0.5 before:w-6 before:bg-terracota after:h-0.5 after:w-6 after:bg-terracota`}
         >
           Agenda cultural de Ayacucho
         </p>
         <h1
           id="hero-titulo"
-          className={`${entra} font-display text-[clamp(2.4rem,10vw,4.5rem)] leading-[0.98] font-bold text-white [animation-delay:250ms] [text-shadow:0_2px_24px_rgb(28_27_25/0.4)]`}
+          className={`${entra} font-display text-[clamp(2.6rem,11vw,5.25rem)] leading-[0.98] font-bold text-white [animation-delay:250ms] [text-shadow:0_2px_24px_rgb(28_27_25/0.45)]`}
         >
-          ¿Qué hacemos en <em className="font-semibold text-terracota">Ayacucho</em>?
+          ¿Qué hacemos <em className="font-semibold text-terracota">hoy</em>?
         </h1>
-
-        <BuscadorPredictivo indice={indice} className={`${entra} [animation-delay:450ms]`} />
-
-        <nav aria-label="Atajos de la agenda" className={`${entra} [animation-delay:600ms]`}>
-          <ul className="sin-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {atajos.map((a) => (
-              <li key={a.href} className="shrink-0">
-                {/* Chips «de vidrio»: texto blanco sobre verde oscuro translúcido (AA sobre el velo). */}
-                <Link
-                  href={a.href}
-                  className="inline-flex min-h-10 items-center rounded-full border border-white/55 bg-bosque-900/55 px-4 font-semibold whitespace-nowrap text-white backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-bosque"
-                >
-                  {a.texto}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <p className={`${entra} mt-3.5 text-[1.05rem] font-semibold text-crema [animation-delay:400ms] [text-shadow:0_1px_12px_rgb(28_27_25/0.5)] lg:text-xl`}>
+          {hoy}
+          <span aria-hidden="true"> · </span>
+          <span className="sr-only">, </span>
+          <Link href={cantidadHoy > 0 ? "/agenda?cuando=hoy" : "/agenda"} className="underline decoration-terracota decoration-2 underline-offset-4 hover:text-white">
+            {cantidadHoy === 0 ? "Mirá lo que se viene" : `${cantidadHoy} ${cantidadHoy === 1 ? "evento" : "eventos"}`}
+          </Link>
+        </p>
       </div>
     </section>
+  );
+}
+
+const atajos = [
+  { href: "/agenda?cuando=hoy", texto: "Hoy" },
+  { href: "/agenda?cuando=finde", texto: "Este finde" },
+  { href: "/agenda?cuando=mes", texto: "Este mes" },
+  { href: "/agenda", texto: "Todo" },
+] as const;
+
+/** Atajos a la agenda debajo de la portada (en la propuesta de la socia, los filtros van ahí). */
+export function AtajosPortada() {
+  return (
+    <nav aria-label="Atajos de la agenda" className="mx-auto mt-6 max-w-7xl px-5 lg:mt-8 lg:px-8">
+      <ul className="sin-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 py-1 sm:mx-0 sm:justify-center sm:gap-2 sm:overflow-visible sm:px-0">
+        {atajos.map((a) => (
+          <li key={a.href} className="shrink-0">
+            <Link
+              href={a.href}
+              className="inline-flex min-h-11 items-center rounded-full border border-linea bg-white px-4 font-semibold whitespace-nowrap text-bosque sm:px-5 shadow-[0_1px_2px_rgb(28_27_25/0.05)] transition-colors hover:border-bosque hover:bg-bosque hover:text-crema"
+            >
+              {a.texto}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
