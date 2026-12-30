@@ -33,13 +33,13 @@ const espacios: Espacio[] = [
   {
     nombre: "Destacado arriba",
     precio: (p) => p.destacadoArriba,
-    descripcion: "Un solo comercio por vez, arriba de toda la agenda, en Lugares y en el Home.",
+    descripcion: "Un solo comercio por vez, justo debajo de los eventos destacados de la agenda y del Home, y en Lugares.",
     esquema: "arriba",
   },
   {
     nombre: "Entre eventos",
     precio: (p) => p.entreEventos,
-    descripcion: "Tu tarjeta después de los eventos de la agenda y en la columna lateral en la computadora. Si elegís categorías, salís primero en esos eventos.",
+    descripcion: "Tu tarjeta debajo de los eventos de la agenda y del Home, y en la columna lateral en la computadora. Si elegís categorías, salís primero en esos eventos.",
     esquema: "entre",
   },
   {

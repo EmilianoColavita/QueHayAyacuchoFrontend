@@ -180,18 +180,19 @@
  * estirable (preserveAspectRatio="none") sobre un bloque crema con grano.
  */
 /*
- * Velo del destacado integrado en la portada (celular): transparente arriba para que se vea el
- * video, y desde el 30 % (donde empieza el texto) al menos 82 % de bosque-900, hasta 95 % de tinta
- * al pie. Así el texto blanco/crema pasa AA sobre cualquier cuadro del video o foto del evento.
+ * Velo del destacado integrado en la portada (celular): va solo detrás del texto (la foto del
+ * evento queda nítida arriba). Sube rápido hasta 85 % de bosque-900 donde empieza la etiqueta y
+ * llega a 96 % de tinta al pie: el texto blanco/crema pasa AA sobre cualquier cuadro del video.
  */
 @utility velo-destacado-portada {
+  /* Solo detrás del texto del destacado: 85 % ya donde empieza la etiqueta (3rem), para AA sobre cualquier cuadro. */
   background: linear-gradient(
     180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-bosque-900) 48%, transparent) 17%,
-    color-mix(in srgb, var(--color-bosque-900) 82%, transparent) 30%,
-    color-mix(in srgb, var(--color-bosque-900) 88%, transparent) 60%,
-    color-mix(in srgb, var(--color-tinta) 95%, transparent) 100%
+    transparent 0,
+    color-mix(in srgb, var(--color-bosque-900) 60%, transparent) 1.5rem,
+    color-mix(in srgb, var(--color-bosque-900) 85%, transparent) 3rem,
+    color-mix(in srgb, var(--color-bosque-900) 90%, transparent) 60%,
+    color-mix(in srgb, var(--color-tinta) 96%, transparent) 100%
   );
 }
 

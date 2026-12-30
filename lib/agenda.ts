@@ -10,10 +10,22 @@ export const POR_PAGINA = 12;
 const SIZE_MAXIMO = 100;
 const PAGINAS_MAXIMAS = Math.floor(SIZE_MAXIMO / POR_PAGINA);
 
+/** Etiquetas de la barra de filtros (como en la maqueta de la socia). */
 export const ETIQUETAS_CUANDO: Record<Cuando, string> = {
   hoy: "Hoy",
-  finde: "Este finde",
-  mes: "Este mes",
+  manana: "Mañana",
+  finde: "Finde",
+  mes: "Mes",
+  "mas-adelante": "Más adelante",
+};
+
+/** Cómo se dice en una frase: "Qué hacer en Ayacucho este finde", "3 eventos · este mes". */
+export const FRASE_CUANDO: Record<Cuando, string> = {
+  hoy: "hoy",
+  manana: "mañana",
+  finde: "este finde",
+  mes: "este mes",
+  "mas-adelante": "más adelante",
 };
 
 /** Filtros de la agenda tal como viven en la URL: ?cuando=&dia=&categoria=&q=&pagina= */
@@ -174,7 +186,7 @@ export function tituloDia(dia: DiaISO, hoy: DiaISO): { texto: string; extra: str
 export function textoCantidad(total: number, f: Pick<FiltrosAgenda, "cuando" | "dia">): string {
   const base = total === 1 ? "evento" : "eventos";
   if (f.dia) return `${base} · ${formatearDiaISO(f.dia)}`;
-  return f.cuando ? `${base} · ${ETIQUETAS_CUANDO[f.cuando].toLowerCase()}` : base;
+  return f.cuando ? `${base} · ${FRASE_CUANDO[f.cuando]}` : base;
 }
 
 // ── Calendario ──────────────────────────────────────────────────────────────
@@ -213,7 +225,6 @@ export function diasConEventos(eventos: EventoResumen[], rango: { desde: DiaISO;
 
 // ── SEO ─────────────────────────────────────────────────────────────────────
 
-const FRASE_CUANDO: Record<Cuando, string> = { hoy: "hoy", finde: "este finde", mes: "este mes" };
 
 /**
  * Título y descripción de la agenda según los filtros, pensados para búsquedas como

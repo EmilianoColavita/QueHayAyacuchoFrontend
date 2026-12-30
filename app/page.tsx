@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { formatearDiaISO, sumarDias } from "@/lib/fechas";
 import { getEventos, getLugares, getEventosCuando, getRangoCuando, type EventoResumen } from "@/lib/api";
-import { AtajosPortada, Hero } from "@/components/home/Hero";
-import { EsteFinde } from "@/components/home/EsteFinde";
+import { getMesesCalendario } from "@/lib/calendario";
+import { Hero } from "@/components/home/Hero";
+import { EventosHome } from "@/components/home/EventosHome";
 import { BannerDestacado } from "@/components/home/BannerDestacado";
 import { LugaresHome } from "@/components/home/LugaresHome";
 import { Proximamente } from "@/components/home/Proximamente";
 import { BarraWhatsapp } from "@/components/home/BarraWhatsapp";
-import { AnuncioDestacado } from "@/components/anuncios/AnuncioDestacado";
 import { Vidriera } from "@/components/anuncios/Vidriera";
 import { anunciosSeguros } from "@/lib/anuncios";
 import { RevelarAlScroll } from "@/components/ui/RevelarAlScroll";
@@ -46,13 +46,14 @@ const paginaVacia = { content: [] as EventoResumen[], page: 0, size: 0, totalEle
 export default async function Home() {
   const [rangoFinde, rangoHoy] = await Promise.all([getRangoCuando("finde"), getRangoCuando("hoy")]);
 
-  const [finde, destacados, despues, lugares, deHoy, [anuncioArriba], [anuncioEntre], vidriera] = await Promise.all([
-    seguro(getEventos({ ...rangoFinde, size: 12 }), paginaVacia, "los eventos del finde"),
+  const [destacados, despues, lugares, deHoy, calendario, [anuncioArriba], [anuncioAbajo, ...otrosEntre], vidriera] = await Promise.all([
     seguro(getEventos({ destacado: true, size: 10 }), paginaVacia, "los destacados"),
     seguro(getEventos({ desde: sumarDias(rangoFinde.hasta, 1), size: 7 }), paginaVacia, "los próximos eventos"),
     seguro(getLugares(), [], "los lugares"),
     seguro(getEventosCuando("hoy", { size: 1 }), paginaVacia, "los eventos de hoy"),
-    // Publicidad, con moderación: un destacado, UN anuncio entre eventos y la vidriera.
+    getMesesCalendario(rangoHoy.desde),
+    // Publicidad, con moderación: el destacado y un anuncio entre eventos en la lista, otros
+    // ENTRE_EVENTOS al costado del calendario (escritorio) y la vidriera.
     anunciosSeguros("DESTACADO_ARRIBA"),
     anunciosSeguros("ENTRE_EVENTOS"),
     anunciosSeguros("VIDRIERA"),
@@ -77,17 +78,18 @@ export default async function Home() {
   return (
     <div className="pb-12">
       <Hero hoy={hoy.charAt(0).toUpperCase() + hoy.slice(1)} cantidadHoy={deHoy.totalElements} destacado={destacadoMovil} />
-      <AtajosPortada />
-      {/* Sin la fila de categorías (pedido del owner: en el celular molestaba). */}
-      <EsteFinde eventos={finde.content} rango={rangoFinde} hoy={rangoHoy.desde} />
-      {anuncioArriba && (
-        <div className="mx-auto max-w-7xl px-5 lg:px-8" data-revela>
-          <AnuncioDestacado anuncio={anuncioArriba} />
-        </div>
-      )}
+      {/* Sin la fila de categorías (pedido del owner: en el celular molestaba). La barra de fechas
+          va justo debajo del hero y la lista se filtra ahí mismo (como en la maqueta de la socia). */}
+      <EventosHome
+        hoy={rangoHoy.desde}
+        calendario={calendario}
+        anuncioArriba={anuncioArriba ?? null}
+        anuncioAbajo={anuncioAbajo ?? null}
+        anunciosLateral={otrosEntre.slice(0, 3)}
+      />
       {destacado && <BannerDestacado evento={destacado} soloEscritorio={bannerSoloEscritorio} />}
       <LugaresHome lugares={lugaresHome} />
-      <Proximamente eventos={proximos} hoy={rangoHoy.desde} anuncio={anuncioEntre ?? null} />
+      <Proximamente eventos={proximos} hoy={rangoHoy.desde} />
       <Vidriera anuncios={vidriera} className="mx-auto mt-10 max-w-7xl px-5 lg:px-8" />
       <BarraWhatsapp />
       <RevelarAlScroll />

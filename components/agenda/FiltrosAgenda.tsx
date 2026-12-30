@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import type { Categoria, DiaISO } from "@/lib/api";
-import { CUANDOS, formatearDiaISO } from "@/lib/fechas";
-import { ETIQUETAS_CUANDO, alternar, hayFiltros, type FiltrosAgenda as Filtros, type MesCalendario } from "@/lib/agenda";
+import { CUANDOS, formatearDiaISO, type Cuando } from "@/lib/fechas";
+import { alternar, hayFiltros, type FiltrosAgenda as Filtros, type MesCalendario } from "@/lib/agenda";
 import { IconoCategoria } from "@/components/ui/IconoCategoria";
 import { BotonCalendario } from "./CalendarioAgenda";
+import { BarraCuando } from "./BarraCuando";
 
 const chip =
   "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[0.95rem] font-semibold whitespace-nowrap transition-colors";
-const inactivo = "border-linea bg-white text-bosque hover:border-bosque hover:bg-crema-200";
 const activo = "border-bosque bg-bosque text-crema hover:bg-bosque-900";
 
 const Separador = ({ className = "" }: { className?: string }) => (
@@ -24,43 +24,30 @@ type Props = {
 };
 
 /**
- * Barra de filtros de la agenda (sticky bajo el header). Cada chip es un link a la agenda con ese
- * filtro prendido o apagado: funciona sin JavaScript y Google puede seguirlos.
+ * Barra de filtros de la agenda (sticky bajo el header), con el formato de la maqueta de la socia:
+ * la pastilla con el ícono del calendario y Hoy / Mañana / Finde / Mes / Más adelante. Cada opción
+ * es un link a la agenda con ese filtro prendido o apagado: funciona sin JavaScript y Google
+ * puede seguirlos.
  *
- * - Hoy / Este finde / Este mes. En celular y tablet, además, el chip «Calendario» que abre el mes
- *   como hoja (en escritorio el calendario está en la columna derecha).
+ * - El ícono abre el calendario: en celular y tablet, como hoja desde abajo; en escritorio lleva
+ *   a la columna derecha.
+ * - Si hay un día elegido en el calendario, se ve un chip con el día y una cruz para sacarlo.
  * - Sin fila de categorías (pedido del owner: en el celular molestaba). El filtro sigue andando por
  *   URL (?categoria=, por ejemplo desde la ficha de un evento): si está puesto, se ve un solo chip
  *   con la categoría y una cruz para sacarla.
  */
 export function FiltrosAgenda({ filtros: f, categorias, calendario, hoy }: Props) {
   const categoria = f.categoria ? categorias.find((c) => c.slug === f.categoria) : undefined;
+  const hrefs = Object.fromEntries(CUANDOS.map((c) => [c, alternar(f, "cuando", c)])) as Record<Cuando, string>;
 
   return (
     <nav aria-label="Filtros de la agenda" className="sticky top-(--alto-barra) z-30 border-b border-linea bg-crema grano">
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="sin-scrollbar -mx-5 flex h-(--alto-filtros) items-center gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
-          <BotonCalendario meses={calendario} hoy={hoy} filtros={f} className="lg:hidden" />
-          <ul aria-label="Cuándo" className="flex shrink-0 gap-2">
-            {CUANDOS.map((c) => (
-              <li key={c}>
-                <Link
-                  href={alternar(f, "cuando", c)}
-                  scroll={false}
-                  aria-current={f.cuando === c ? "true" : undefined}
-                  className={`${chip} ${f.cuando === c ? activo : inactivo}`}
-                >
-                  {ETIQUETAS_CUANDO[c]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
+      <div className="mx-auto flex h-(--alto-filtros) max-w-7xl items-center px-5 lg:px-8">
+        <BarraCuando activo={f.cuando} hrefs={hrefs} calendario={<BotonCalendario meses={calendario} hoy={hoy} filtros={f} />}>
           {(f.dia || categoria) && <Separador />}
 
-          {/* El día elegido en el calendario lateral (escritorio; en el celular ya lo dice el chip «Calendario»). */}
           {f.dia && (
-            <Link href={alternar(f, "dia", f.dia)} scroll={false} className={`${chip} ${activo} hidden lg:inline-flex`}>
+            <Link href={alternar(f, "dia", f.dia)} scroll={false} className={`${chip} ${activo}`}>
               <span className="first-letter:uppercase">{formatearDiaISO(f.dia)}</span>
               <X className="size-4" aria-hidden="true" />
               <span className="sr-only">(sacar el día)</span>
@@ -86,7 +73,7 @@ export function FiltrosAgenda({ filtros: f, categorias, calendario, hoy }: Props
               Limpiar filtros
             </Link>
           )}
-        </div>
+        </BarraCuando>
       </div>
     </nav>
   );
@@ -97,9 +84,7 @@ export function FiltrosAgendaEsqueleto() {
   return (
     <div aria-hidden="true" className="sticky top-(--alto-barra) z-30 border-b border-linea bg-crema grano">
       <div className="mx-auto flex h-(--alto-filtros) max-w-7xl items-center gap-2 overflow-hidden px-5 lg:px-8">
-        {Array.from({ length: 4 }, (_, i) => (
-          <span key={i} className="h-10 w-24 shrink-0 animate-pulse rounded-full bg-crema-200" />
-        ))}
+        <span className="h-12 w-[26rem] max-w-full shrink-0 animate-pulse rounded-full bg-crema-200" />
       </div>
     </div>
   );

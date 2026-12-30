@@ -1,43 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
-import { getCategorias, getEventos, getRangoCuando, type Categoria, type DiaISO } from "@/lib/api";
-import {
-  diasConEventos,
-  leerFiltrosAgenda,
-  mesesDelCalendario,
-  metadatosAgenda,
-  rangoAgenda,
-  urlAgenda,
-  type MesCalendario,
-} from "@/lib/agenda";
+import { getCategorias, getRangoCuando, type Categoria } from "@/lib/api";
+import { leerFiltrosAgenda, metadatosAgenda, rangoAgenda, urlAgenda } from "@/lib/agenda";
+import { getMesesCalendario } from "@/lib/calendario";
 import { BuscadorAgenda, BuscadorAgendaEsqueleto } from "@/components/agenda/BuscadorAgenda";
 import { FiltrosAgenda, FiltrosAgendaEsqueleto } from "@/components/agenda/FiltrosAgenda";
 import { ResultadosAgenda, ResultadosAgendaEsqueleto } from "@/components/agenda/ResultadosAgenda";
 
 type SearchParams = PageProps<"/agenda">["searchParams"];
-
-/** Meses que se pueden recorrer en el calendario (el de hoy y los dos siguientes). */
-const MESES_CALENDARIO = 3;
-
-/**
- * Días con eventos de cada mes del calendario (con la categoría elegida por URL, si hay).
- * Una consulta cacheada por mes, de hasta 100 eventos: alcanza para marcar los días de una
- * ciudad como Ayacucho. Si el backend falla, el mes queda sin días marcados.
- */
-async function mesesCalendario(hoy: DiaISO, categoria: string | null): Promise<MesCalendario[]> {
-  return Promise.all(
-    mesesDelCalendario(hoy, MESES_CALENDARIO).map(async ({ mes, desde, hasta }) => {
-      try {
-        const pagina = await getEventos({ desde, hasta, categoria: categoria ?? undefined, size: 100 });
-        return { mes, dias: diasConEventos(pagina.content, { desde, hasta }) };
-      } catch (error) {
-        console.error(`[agenda] No se pudieron cargar los días con eventos de ${mes}:`, error);
-        return { mes, dias: [] };
-      }
-    }),
-  );
-}
 
 /** Si el backend no responde, la agenda igual se arma (sin el nombre de la categoría elegida). */
 async function categoriasSeguras(): Promise<Categoria[]> {
@@ -119,7 +90,7 @@ async function FiltrosYResultados({ searchParams }: { searchParams: SearchParams
   // Un día del calendario, hoy / finde / mes, o (sin nada) la agenda completa: de hoy en adelante.
   const [rangoCuando, calendario] = await Promise.all([
     filtros.cuando && !filtros.dia ? getRangoCuando(filtros.cuando) : null,
-    mesesCalendario(hoy, filtros.categoria),
+    getMesesCalendario(hoy, filtros.categoria),
   ]);
   const rango = rangoAgenda(filtros, rangoCuando, hoy);
 

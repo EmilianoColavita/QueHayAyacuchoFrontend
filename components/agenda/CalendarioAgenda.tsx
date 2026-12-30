@@ -24,11 +24,9 @@ function tituloMes(mes: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** Chip corto del día elegido: "Sáb 2 ene". */
-function diaCorto(dia: DiaISO): string {
-  const [nombre, numero, , mes] = formatearDiaISO(dia).split(" ");
-  return `${nombre.charAt(0).toUpperCase()}${nombre.slice(1, 3)} ${numero} ${mes.slice(0, 3)}`;
-}
+/** id de la tarjeta del calendario en la columna derecha (escritorio). */
+const ID_LATERAL = "calendario-lateral";
+const ESCRITORIO = "(min-width: 1024px)";
 
 /**
  * Calendario de la agenda (formato de la maqueta de la socia): un mes por vez, con los días que
@@ -122,34 +120,50 @@ function Calendario({ meses, hoy, filtros: f, alElegir }: Props & { alElegir?: (
 /** Escritorio: tarjeta en la columna derecha de la agenda, arriba de los anuncios. */
 export function CalendarioLateral(props: Props) {
   return (
-    <section aria-label="Calendario" className="rounded-card border border-linea bg-white p-4 shadow-card">
+    <section
+      id={ID_LATERAL}
+      tabIndex={-1}
+      aria-label="Calendario"
+      className="rounded-card border border-linea bg-white p-4 shadow-card transition-shadow focus:ring-2 focus:ring-terracota-700 focus:outline-none"
+    >
       <Calendario {...props} />
     </section>
   );
 }
 
 /**
- * Celular y tablet: el calendario no ocupa lugar en la página. Es un chip más de la barra de
- * filtros («Calendario», o el día elegido) que abre el mes como una hoja desde abajo, como en la
- * maqueta de la socia. Al elegir un día, la hoja se cierra y la lista muestra ese día.
+ * Ícono de calendario a la izquierda de la barra Hoy / Mañana / Finde… (como en la maqueta de la socia).
+ * - Celular y tablet: abre el mes como una hoja desde abajo. Al elegir un día, la hoja se cierra
+ *   y la agenda muestra ese día.
+ * - Escritorio: el calendario ya está a la derecha; el ícono lleva el foco ahí.
+ * Con un día elegido, el ícono queda resaltado (bosque).
  */
 export function BotonCalendario({ className = "", ...props }: Props & { className?: string }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const cerrar = () => dialogo.current?.close();
   const elegido = props.filtros.dia;
+  const abrir = () => {
+    const lateral = document.getElementById(ID_LATERAL);
+    if (lateral && lateral.offsetParent !== null && window.matchMedia(ESCRITORIO).matches) {
+      lateral.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      lateral.focus({ preventScroll: true });
+      return;
+    }
+    dialogo.current?.showModal();
+  };
 
   return (
     <>
       <button
         type="button"
-        onClick={() => dialogo.current?.showModal()}
+        onClick={abrir}
         aria-haspopup="dialog"
-        className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[0.95rem] font-semibold whitespace-nowrap transition-colors ${
-          elegido ? "border-bosque bg-bosque text-crema hover:bg-bosque-900" : "border-linea bg-white text-bosque hover:border-bosque hover:bg-crema-200"
+        aria-label={elegido ? `Calendario (elegido: ${formatearDiaISO(elegido)})` : "Abrir el calendario"}
+        className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors ${
+          elegido ? "bg-bosque text-crema hover:bg-bosque-900" : "text-bosque hover:bg-crema-200"
         } ${className}`}
       >
-        <CalendarDays className="size-4" aria-hidden="true" />
-        {elegido ? diaCorto(elegido) : "Calendario"}
+        <CalendarDays className="size-5" aria-hidden="true" />
       </button>
       {/* Clic en el fondo (fuera de la hoja) la cierra; Escape la cierra de por sí. */}
       <dialog

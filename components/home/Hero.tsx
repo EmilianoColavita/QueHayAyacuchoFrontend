@@ -93,7 +93,7 @@ export function Hero({ hoy, cantidadHoy, destacado = null }: HeroProps) {
         <>
           <DestacadoPortada evento={destacado} />
           <a
-            href="#atajos"
+            href="#eventos"
             aria-label="Bajar para ver la agenda"
             className="absolute bottom-3 left-1/2 z-20 grid size-11 -translate-x-1/2 place-items-center rounded-full text-crema transition-colors hover:text-white motion-safe:animate-bounce md:hidden"
           >
@@ -102,32 +102,5 @@ export function Hero({ hoy, cantidadHoy, destacado = null }: HeroProps) {
         </>
       )}
     </section>
-  );
-}
-
-const atajos = [
-  { href: "/agenda?cuando=hoy", texto: "Hoy" },
-  { href: "/agenda?cuando=finde", texto: "Este finde" },
-  { href: "/agenda?cuando=mes", texto: "Este mes" },
-  { href: "/agenda", texto: "Todo" },
-] as const;
-
-/** Atajos a la agenda debajo de la portada (en la propuesta de la socia, los filtros van ahí). */
-export function AtajosPortada() {
-  return (
-    <nav id="atajos" aria-label="Atajos de la agenda" className="mx-auto mt-6 max-w-7xl scroll-mt-(--alto-barra) px-5 lg:mt-8 lg:px-8">
-      <ul className="sin-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 py-1 sm:mx-0 sm:justify-center sm:gap-2 sm:overflow-visible sm:px-0">
-        {atajos.map((a) => (
-          <li key={a.href} className="shrink-0">
-            <Link
-              href={a.href}
-              className="inline-flex min-h-11 items-center rounded-full border border-linea bg-white px-4 font-semibold whitespace-nowrap text-bosque sm:px-5 shadow-[0_1px_2px_rgb(28_27_25/0.05)] transition-colors hover:border-bosque hover:bg-bosque hover:text-crema"
-            >
-              {a.texto}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
