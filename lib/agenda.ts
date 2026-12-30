@@ -2,7 +2,7 @@
 // y agrupación de los eventos por día. La vista solo muestra lo que sale de acá.
 
 import type { Categoria, DiaISO, EventoResumen, FiltrosEventos } from "@/lib/api/types";
-import { diaISO, esCuando, formatearDiaISO, sumarDias, type Cuando } from "@/lib/fechas";
+import { diaISO, esCuando, formatearDiaISO, sumarDias, ultimoDiaDelMes, type Cuando } from "@/lib/fechas";
 
 /** Eventos por "página" de la agenda. "Ver más" pide la siguiente tanda. */
 export const POR_PAGINA = 12;
@@ -16,16 +16,26 @@ export const ETIQUETAS_CUANDO: Record<Cuando, string> = {
   mes: "Este mes",
 };
 
-/** Filtros de la agenda tal como viven en la URL: ?cuando=&categoria=&q=&pagina= */
+/** Filtros de la agenda tal como viven en la URL: ?cuando=&dia=&categoria=&q=&pagina= */
 export interface FiltrosAgenda {
   cuando: Cuando | null;
+  /** Un día puntual elegido en el calendario ("yyyy-MM-dd"). Si está, reemplaza a `cuando`. */
+  dia: DiaISO | null;
   categoria: string | null;
   q: string;
   /** Cuántas tandas de POR_PAGINA se muestran (1 = la primera). */
   pagina: number;
 }
 
-export const FILTROS_VACIOS: FiltrosAgenda = { cuando: null, categoria: null, q: "", pagina: 1 };
+export const FILTROS_VACIOS: FiltrosAgenda = { cuando: null, dia: null, categoria: null, q: "", pagina: 1 };
+
+/** "2026-12-30" válido (una fecha que existe en el calendario). */
+export function esDiaISO(valor: unknown): valor is DiaISO {
+  if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const [y, m, d] = valor.split("-").map(Number);
+  const fecha = new Date(Date.UTC(y, m - 1, d));
+  return fecha.getUTCFullYear() === y && fecha.getUTCMonth() === m - 1 && fecha.getUTCDate() === d;
+}
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -37,11 +47,14 @@ const primero = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] :
  */
 export function leerFiltrosAgenda(sp: SearchParams, categorias: Pick<Categoria, "slug">[]): FiltrosAgenda {
   const cuando = primero(sp.cuando);
+  const dia = primero(sp.dia);
   const categoria = primero(sp.categoria);
   const pagina = Number.parseInt(primero(sp.pagina) ?? "1", 10);
 
   return {
-    cuando: esCuando(cuando) ? cuando : null,
+    // Un día puntual reemplaza a hoy / finde / mes: son dos formas de elegir la fecha.
+    cuando: esCuando(cuando) && !esDiaISO(dia) ? cuando : null,
+    dia: esDiaISO(dia) ? dia : null,
     categoria: categoria && categorias.some((c) => c.slug === categoria) ? categoria : null,
     q: (primero(sp.q) ?? "").trim().slice(0, 100),
     pagina: Number.isFinite(pagina) ? Math.min(Math.max(pagina, 1), PAGINAS_MAXIMAS) : 1,
@@ -51,7 +64,8 @@ export function leerFiltrosAgenda(sp: SearchParams, categorias: Pick<Categoria, 
 /** URL de la agenda con esos filtros (sin los parámetros vacíos, en orden estable). */
 export function urlAgenda(f: Partial<FiltrosAgenda>): string {
   const p = new URLSearchParams();
-  if (f.cuando) p.set("cuando", f.cuando);
+  if (f.dia) p.set("dia", f.dia);
+  else if (f.cuando) p.set("cuando", f.cuando);
   if (f.categoria) p.set("categoria", f.categoria);
   if (f.q?.trim()) p.set("q", f.q.trim());
   if (f.pagina && f.pagina > 1) p.set("pagina", String(f.pagina));
@@ -59,17 +73,32 @@ export function urlAgenda(f: Partial<FiltrosAgenda>): string {
   return qs ? `/agenda?${qs}` : "/agenda";
 }
 
-/** Prende o apaga un filtro (los chips funcionan como toggle) y vuelve a la primera tanda. */
-export function alternar<K extends "cuando" | "categoria">(
+/**
+ * Prende o apaga un filtro (los chips funcionan como toggle) y vuelve a la primera tanda.
+ * `cuando` y `dia` se excluyen: prender uno apaga el otro.
+ */
+export function alternar<K extends "cuando" | "dia" | "categoria">(
   f: FiltrosAgenda,
   clave: K,
   valor: FiltrosAgenda[K],
 ): string {
-  const nuevo = { ...f, pagina: 1, [clave]: f[clave] === valor ? FILTROS_VACIOS[clave] : valor };
+  const nuevo: FiltrosAgenda = { ...f, pagina: 1, [clave]: f[clave] === valor ? FILTROS_VACIOS[clave] : valor };
+  if (clave === "cuando" && nuevo.cuando) nuevo.dia = null;
+  if (clave === "dia" && nuevo.dia) nuevo.cuando = null;
   return urlAgenda(nuevo);
 }
 
-export const hayFiltros = (f: FiltrosAgenda) => Boolean(f.cuando || f.categoria || f.q);
+export const hayFiltros = (f: FiltrosAgenda) => Boolean(f.cuando || f.dia || f.categoria || f.q);
+
+/** Rango de la consulta: el día del calendario, el de hoy / finde / mes, o (sin nada) de hoy en adelante. */
+export function rangoAgenda(
+  f: Pick<FiltrosAgenda, "dia">,
+  rangoCuando: { desde: DiaISO; hasta: DiaISO } | null,
+  hoy: DiaISO,
+): { desde: DiaISO; hasta?: DiaISO } {
+  if (f.dia) return { desde: f.dia, hasta: f.dia };
+  return rangoCuando ?? { desde: hoy };
+}
 
 /** Parámetros de GET /eventos para esos filtros. `rango` es el desde/hasta del `cuando` (o desde = hoy). */
 export function consultaEventos(f: FiltrosAgenda, rango: { desde: DiaISO; hasta?: DiaISO }): FiltrosEventos {
@@ -141,10 +170,45 @@ export function tituloDia(dia: DiaISO, hoy: DiaISO): { texto: string; extra: str
   return { texto: mayuscula(formatearDiaISO(dia)), extra };
 }
 
-/** Lo que va después del número: "eventos · este finde" (8 eventos · este finde). */
-export function textoCantidad(total: number, cuando: Cuando | null): string {
+/** Lo que va después del número: "eventos · este finde" / "eventos · sábado 2 de enero". */
+export function textoCantidad(total: number, f: Pick<FiltrosAgenda, "cuando" | "dia">): string {
   const base = total === 1 ? "evento" : "eventos";
-  return cuando ? `${base} · ${ETIQUETAS_CUANDO[cuando].toLowerCase()}` : base;
+  if (f.dia) return `${base} · ${formatearDiaISO(f.dia)}`;
+  return f.cuando ? `${base} · ${ETIQUETAS_CUANDO[f.cuando].toLowerCase()}` : base;
+}
+
+// ── Calendario ──────────────────────────────────────────────────────────────
+
+/** Días de un mes ("2026-12") en los que hay al menos un evento. */
+export interface MesCalendario {
+  mes: string;
+  dias: DiaISO[];
+}
+
+/** Primer y último día del mes de `dia`. */
+export function rangoDelMes(dia: DiaISO): { desde: DiaISO; hasta: DiaISO } {
+  const desde = `${dia.slice(0, 7)}-01`;
+  return { desde, hasta: ultimoDiaDelMes(desde) };
+}
+
+/**
+ * Los `cantidad` meses del calendario a partir del de hoy, con el rango a consultar de cada uno
+ * (el primero arranca hoy: GET /eventos solo trae los que no terminaron).
+ */
+export function mesesDelCalendario(hoy: DiaISO, cantidad: number): { mes: string; desde: DiaISO; hasta: DiaISO }[] {
+  const meses = [];
+  let inicio = rangoDelMes(hoy).desde;
+  for (let i = 0; i < cantidad; i++) {
+    const { hasta } = rangoDelMes(inicio);
+    meses.push({ mes: inicio.slice(0, 7), desde: i === 0 ? hoy : inicio, hasta });
+    inicio = sumarDias(hasta, 1);
+  }
+  return meses;
+}
+
+/** Días con eventos dentro de [desde, hasta] (un evento de varios días marca cada día que abarca). */
+export function diasConEventos(eventos: EventoResumen[], rango: { desde: DiaISO; hasta: DiaISO }): DiaISO[] {
+  return agruparPorDia(eventos, rango, false).map((d) => d.dia);
 }
 
 // ── SEO ─────────────────────────────────────────────────────────────────────
@@ -156,14 +220,14 @@ const FRASE_CUANDO: Record<Cuando, string> = { hoy: "hoy", finde: "este finde", 
  * "qué hacer en Ayacucho este finde" o "teatro en Ayacucho".
  */
 export function metadatosAgenda(f: FiltrosAgenda, categoria: Pick<Categoria, "nombre"> | null) {
-  const cuando = f.cuando ? ` ${FRASE_CUANDO[f.cuando]}` : "";
+  const cuando = f.dia ? ` el ${formatearDiaISO(f.dia)}` : f.cuando ? ` ${FRASE_CUANDO[f.cuando]}` : "";
   let titulo: string;
   if (categoria) titulo = `${categoria.nombre} en Ayacucho${cuando}`;
-  else if (f.cuando) titulo = `Qué hacer en Ayacucho${cuando}`;
+  else if (f.cuando || f.dia) titulo = `Qué hacer en Ayacucho${cuando}`;
   else titulo = "Agenda: qué hacer en Ayacucho hoy, este finde y este mes";
 
   const que = categoria ? categoria.nombre.toLowerCase() : "shows, teatro, ferias, deportes, gastronomía y mucho más";
-  const descripcion = f.cuando
+  const descripcion = f.cuando || f.dia
     ? `Todo lo que hay para hacer en Ayacucho${cuando}: ${que}. Fechas, horarios, lugares y precios.`
     : `Agenda cultural de Ayacucho: ${que}. Filtrá por hoy, este finde o este mes y armá el plan.`;
 
@@ -171,8 +235,8 @@ export function metadatosAgenda(f: FiltrosAgenda, categoria: Pick<Categoria, "no
     titulo,
     descripcion,
     /** Canonical: sin búsqueda libre ni paginación. */
-    canonical: urlAgenda({ cuando: f.cuando, categoria: f.categoria }),
-    /** Las búsquedas por texto no se indexan (contenido duplicado y casi infinito). */
-    indexable: !f.q,
+    canonical: urlAgenda({ cuando: f.cuando, dia: f.dia, categoria: f.categoria }),
+    /** Las búsquedas por texto y los días sueltos del calendario no se indexan (casi infinitos). */
+    indexable: !f.q && !f.dia,
   };
 }

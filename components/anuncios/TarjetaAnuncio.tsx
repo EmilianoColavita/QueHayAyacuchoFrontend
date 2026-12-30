@@ -7,12 +7,12 @@ import { EtiquetaAuspicia, LogoComercio } from "./Auspicia";
 type Props = {
   anuncio: Anuncio;
   /**
-   * "grilla": del mismo alto que una TarjetaEvento, para intercalarla cada 3 eventos.
+   * "grilla": del mismo alto que una TarjetaEvento (tarjeta con foto).
    * "compacta": fila horizontal chica (columna lateral en escritorio, «Para completar la salida»).
    */
   variante?: "grilla" | "compacta";
   sizes?: string;
-  /** "blanco" para secciones con fondo crema-200 (Próximamente), donde el crema no se despegaría. */
+  /** "blanco" para secciones con fondo crema-200 (Próximamente), donde el crema no se despegaría. Vale para las dos variantes. */
   fondo?: "crema" | "blanco";
 };
 
@@ -33,7 +33,7 @@ export function TarjetaAnuncio({
         href={urlAnuncio(a.id)}
         target="_blank"
         rel={REL_ANUNCIO}
-        className="group flex items-center gap-3.5 rounded-card border border-linea bg-crema-200 p-3.5 transition-colors hover:border-bosque/40 hover:bg-white"
+        className={`group flex items-center gap-3.5 rounded-card border border-linea p-3.5 transition-colors hover:border-bosque/40 ${colorFondo}`}
       >
         <LogoComercio anuncio={a} className="size-12 text-sm" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">

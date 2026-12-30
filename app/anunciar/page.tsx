@@ -39,7 +39,7 @@ const espacios: Espacio[] = [
   {
     nombre: "Entre eventos",
     precio: (p) => p.entreEventos,
-    descripcion: "Tu tarjeta cada 3 eventos de la agenda y en la columna lateral en la computadora. Si elegís categorías, salís primero en esos eventos.",
+    descripcion: "Tu tarjeta después de los eventos de la agenda y en la columna lateral en la computadora. Si elegís categorías, salís primero en esos eventos.",
     esquema: "entre",
   },
   {

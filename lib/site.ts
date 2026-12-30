@@ -11,6 +11,8 @@ export const site = {
   // TODO: número de WhatsApp del equipo (solo dígitos, con 549 + característica, p. ej. 5492296…).
   // Vacío, wa.me abre el selector de contactos de WhatsApp con el mensaje armado.
   whatsappEquipo: "",
+  /** Empresa dueña del sitio (footer: «Un proyecto de Sintelnet»). TODO: URL y logo cuando los tengamos. */
+  empresa: { nombre: "Sintelnet", url: null as string | null },
 } as const;
 
 /** Chat de WhatsApp con el equipo, con el mensaje ya escrito ("Sumá tu evento", "Anunciá tu comercio"). */

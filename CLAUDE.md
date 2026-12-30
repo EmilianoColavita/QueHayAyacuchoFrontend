@@ -57,13 +57,14 @@ Referencia visual vigente: la maqueta `maqueta/borradores/v3` (la app quedó con
 - **Tipografía (buscamos originalidad, que no parezca "otra web más"):**
   - **Fraunces**: títulos, logo y números destacados, con la clase `font-display`. Es una serif "blanda" con los ejes variables `SOFT` 100 y `WONK` 1, que le dan un aire editorial y cálido. La cursiva (`<em>`) se usa como acento, por ejemplo en naranja.
   - **Outfit**: texto, botones, chips y menú, con `font-sans`, que es el default. Sans geométrica redondeada, muy legible en mobile.
-- **Logo** (propuesta de la socia, con nuestra paleta): «Qué hay» arriba con un destello terracota y «AYACUCHO» en un cartel rectangular apenas inclinado. Es HTML/CSS + un SVG chico, sin imagen raster, medido en `em` (el tamaño sale de una clase de texto), con `fondo="claro"` (barra) u `"oscuro"` (footer) ([components/layout/Logo.tsx](components/layout/Logo.tsx)). Favicon: `app/icon.svg` (la «Q» con el destello) y `app/apple-icon.tsx`.
+- **Logo** (maqueta actualizada de la socia, con nuestra paleta; marca «QUE HAY - ayacucho»): «Qué hay» protagonista en un bloque redondeado apenas inclinado (bosque con letras crema; en el footer, crema con letras bosque) y «AYACUCHO» más chico en una pastilla terracota montada sobre la esquina inferior derecha. Es HTML/CSS, sin imagen raster, medido en `em` (el tamaño sale de una clase de texto), con `fondo="claro"` (barra) u `"oscuro"` (footer) ([components/layout/Logo.tsx](components/layout/Logo.tsx)). Favicon: `app/icon.svg` (el bloque con la «Q» y la pastilla, dibujados sin texto) y `app/apple-icon.tsx`.
 - **Tokens de Tailwind v4:** se definen en `app/globals.css` con `@theme`, porque no hay `tailwind.config`.
   - Colores: `crema`, `crema-200`, `linea`, `bosque`, `bosque-900`, `bosque-claro`, `terracota`, `terracota-600`, `terracota-700`, `terracota-800`, `terracota-claro`, `tinta`, `tinta-suave`.
   - **Texto blanco sobre naranja:** usar `bg-terracota-700` (hover `terracota-800`). El `terracota` de marca da 3,4:1 con blanco y no llega a AA.
   - Formas: `rounded-card`, `shadow-card`, `shadow-card-hover`.
   - **Grano de papel** (maqueta v3): utilidad `grano` (`--textura-grano`, ruido SVG en data URI) **solo sobre fondos de color liso**: body crema, barra, menú, filtros de la agenda, «Próximamente», barra de WhatsApp y footer. Fotos, tarjetas y video quedan limpios.
   - `--alto-barra` (4,75rem; 5,75rem desde `lg`): alto de la barra superior, para los `sticky` y el menú del celular.
+  - `--alto-filtros` (4rem; 4,5rem desde `lg`): alto de la barra de filtros de la agenda, para la columna del calendario y la franja fija del destacado.
 - **Componentes:**
   - tarjetas con bordes redondeados y sombra suave
   - chips de filtro tipo pastilla (el activo, en verde lleno)
@@ -71,32 +72,39 @@ Referencia visual vigente: la maqueta `maqueta/borradores/v3` (la app quedó con
   - etiqueta de precio ("Gratis" en verde claro, "$5.000" en naranja claro)
   - etiqueta "Destacado" naranja con estrella
   - títulos de sección con una línea fina y "Ver más →" en naranja
+- **Evento destacado vs normal** (regla del owner; lo decide el admin con el flag `destacado` del backend), en la home y en la agenda:
+  - **Destacado** (pago): `TarjetaDestacada`, con foto, fecha, lugar, precio y acceso a «Cómo llegar» y «Entradas» (el resumen no los trae: se piden a la ficha cacheada con `getEvento`).
+  - **Normal** (gratis): `FilasEventos`, una lista tipo tabla FECHA | EVENTO | LUGAR con filas separadas por líneas finas; en el celular la fecha va en un bloque a la izquierda y el título y el lugar al lado, sin scroll horizontal. Cada fila linkea a la ficha.
+  - **Celular:** mientras se baja por la sección de eventos, el primer destacado queda fijo arriba como una franja compacta (`DestacadoFijo`, `sticky` dentro de la sección: se suelta al terminar y queda debajo de la barra y de los filtros).
 - **Diferencias con el mockup:**
   - Hero más alto (~70vh en desktop) con la foto a sangre.
-  - Las tarjetas de "Este finde" son más grandes y verticales: la foto ocupa toda la tarjeta y el título y el lugar van en blanco sobre un degradé oscuro. En mobile son un carrusel horizontal con scroll snap.
   - El banner de la fiesta destacada va a todo el ancho.
 
 ### Home (de arriba hacia abajo)
 
 1. **Header** (maqueta v3): logo (cartel) con Agenda y Lugares pegados a la izquierda (punto terracota en la página actual); a la derecha la **lupa** (`BuscadorBarra`: abre debajo de la barra el buscador predictivo; el índice se pide a `GET /busqueda` la primera vez) y, separados, "Anunciá tu comercio" (crema, secundario) y "Sumá tu evento" (terracota, gratis); en mobile, la lupa y el menú. En el Home flota fija sobre el video como un panel crema con grano cuyo borde baja en una ola y se funde con el video hacia la derecha; apenas se hace scroll (`data-solida`, `BarraAlScroll`) o con el menú abierto pasa a la barra crema entera. Se activa con `body:has([data-hero-home])`; estilos en `.barra` de `app/globals.css`.
 2. **Hero** (propuesta de la socia, pedido del owner): más bajo (~55–62vh), con el video de la ciudad en loop (`public/video/hero-ayacucho.mp4`, con la foto como respaldo y sin video con movimiento reducido o ahorro de datos) y, en el **centro**, "¿Qué hacemos hoy?" con la fecha de hoy y la cantidad de eventos ("Martes 29 de diciembre · 2 eventos", link a `/agenda?cuando=hoy`). El velo (`velo-hero`) oscurece el centro; al pie, una curva crema larga (`ola-hero`). El buscador predictivo (`BuscadorPredictivo`, combobox ARIA 1.2, lógica en `lib/busqueda.ts`, índice en `lib/indice-busqueda.ts`) ya no va en el hero sino en la lupa de la barra.
-   - **Celular:** el próximo evento destacado (el que pagó ese lugar) es parte de la portada: una tarjeta blanca montada sobre el pie del hero (`DestacadoPortada`) con la foto, la etiqueta «Destacado», el título, el día y el lugar. Desde tablet no se muestra (queda el banner).
+   - **Celular:** con un evento destacado vigente (el que pagó ese lugar), la portada ocupa la pantalla entera (100svh): el título al centro (sin la fecha, que no entra) y el destacado integrado abajo (`DestacadoPortada`: etiqueta «Destacado», título en Fraunces blanco, fecha · hora y lugar; la foto del evento se funde con el video), con una flecha para bajar. Detrás del texto hay un degradé bosque/tinta de al menos 82 % (`velo-destacado-portada`) para que pase AA sobre cualquier cuadro del video. Todo el bloque linkea a la ficha. Sin destacado, la portada es solo el título centrado. Desde tablet no cambia (queda el banner).
    - Debajo, los atajos Hoy / Este finde / Este mes / Todo a `/agenda` (`AtajosPortada`).
-3. **Categorías** («Explorá por categoría»): tarjetas con foto (`public/img/categorias/<slug>.webp`) y borde blanco de «papel», ícono, nombre y cantidad de próximos eventos (también «Otros»; créditos en el README). Una categoría nueva sin foto va con fondo de color. Carrusel en celular y tablet, 6 columnas en escritorio, con entrada escalonada (sin animaciones con movimiento reducido).
-4. **"Este finde":** tarjetas grandes de eventos y "Ver más →".
+3. **Sin fila de categorías** (pedido del owner: en el celular molestaba). Se sacó de la home y de la agenda; el filtro `?categoria=` sigue andando por URL (por ejemplo, desde la ficha de un evento). Las fotos de `public/img/categorias/` quedaron sin uso.
+4. **"Este finde":** los destacados en tarjeta y los demás en filas, con la franja fija del destacado en el celular, y "Ver más →".
 5. **Banner** del evento destacado.
 6. **"Lugares":** tarjetas con foto y cantidad de próximos eventos.
-7. **"Próximamente en la agenda":** tarjetas de los eventos que vienen después del finde (reemplaza a "Noticias", según la maqueta aprobada en `maqueta/`).
+7. **"Próximamente en la agenda":** los eventos que vienen después del finde, destacados en tarjeta y los demás en filas (reemplaza a "Noticias", según la maqueta aprobada en `maqueta/`).
 8. **Barra naranja:** "Recibí la agenda del finde por WhatsApp" con el botón "Sumate", y "¿Organizás un evento? Publicalo gratis".
-   - **Publicidad** («Auspicia», con moderación): el anuncio `DESTACADO_ARRIBA` después de «Este finde», UN anuncio `ENTRE_EVENTOS` en «Próximamente» y la `Vidriera` antes de la barra naranja. Detalle en el README.
-9. **Footer** verde oscuro: logo, links, Instagram, "Hecho en Ayacucho ♥".
+   - **Publicidad** («Auspicia», con moderación, **sin cortar las listas**): el anuncio `DESTACADO_ARRIBA` después de «Este finde», UN anuncio `ENTRE_EVENTOS` después de la lista de «Próximamente» y la `Vidriera` antes de la barra naranja. Detalle en el README.
+9. **Footer** verde oscuro: logo, links, Instagram, "Hecho en Ayacucho ♥" y «Un proyecto de Sintelnet» (`MarcaEmpresa`, datos en `site.empresa`; acepta un `logo` cuando lo tengamos).
+
+### Agenda
+
+Formato de la maqueta de la socia: en escritorio, los eventos a la izquierda y a la derecha el **calendario** (`CalendarioAgenda`, un mes por vez, el de hoy y los dos siguientes, con los días que tienen eventos marcados) con los anuncios `ENTRE_EVENTOS` debajo; la columna acompaña el scroll. Cada día marcado lleva a `/agenda?dia=yyyy-MM-dd` (reemplaza a `cuando`; no se indexa). En celular y tablet el calendario es un chip más de la barra de filtros («Calendario», o el día elegido) que lo abre como una hoja desde abajo. Arriba de la lista, `DESTACADO_ARRIBA`; después de la lista, los `ENTRE_EVENTOS` (celular) y la `Vidriera`.
 
 ## Rutas
 
 ```text
 app/
 ├── page.tsx                   Home
-├── agenda/page.tsx            Filtros por query params: ?cuando=hoy|finde|mes&categoria=&q=
+├── agenda/page.tsx            Filtros por query params: ?cuando=hoy|finde|mes | ?dia=yyyy-MM-dd, &categoria=&q=
 ├── eventos/[slug]/page.tsx    Ficha: foto grande, fecha/hora, lugar con mapa, precio, link de entradas,
 │                              "Agregar al calendario" (.ics), "Compartir por WhatsApp"
 ├── lugares/page.tsx  ·  lugares/[slug]/page.tsx

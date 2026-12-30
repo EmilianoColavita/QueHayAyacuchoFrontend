@@ -193,7 +193,7 @@ export interface PropuestaRecibida {
 /**
  * Espacio de un anuncio:
  * - DESTACADO_ARRIBA: un solo comercio por vez, arriba de la agenda y de Lugares.
- * - ENTRE_EVENTOS: intercalado cada 3 eventos y en la columna lateral en escritorio.
+ * - ENTRE_EVENTOS: después de la lista de eventos (no la corta) y en la columna lateral en escritorio.
  * - VIDRIERA: tira de logos.
  */
 export type Espacio = "DESTACADO_ARRIBA" | "ENTRE_EVENTOS" | "VIDRIERA";

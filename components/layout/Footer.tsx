@@ -4,6 +4,7 @@ import { Heart } from "lucide-react";
 import { navegacion, site } from "@/lib/site";
 import { InstagramIcon } from "@/components/ui/BrandIcons";
 import { Logo } from "./Logo";
+import { MarcaEmpresa } from "./MarcaEmpresa";
 
 export async function Footer() {
   // Cacheado: el año (new Date) se calcula una vez y se reutiliza (requisito de Cache Components).
@@ -53,9 +54,13 @@ export async function Footer() {
       </div>
 
       <div className="border-t border-crema/15">
-        <p className="mx-auto max-w-7xl px-5 py-5 text-xs text-crema/60 lg:px-8">
-          © {new Date().getFullYear()} {site.nombre}
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+          <p className="text-xs text-crema/60">
+            © {new Date().getFullYear()} {site.nombre}
+          </p>
+          {/* Lugar para el logo de Sintelnet: <MarcaEmpresa logo={...} /> cuando lo tengamos. */}
+          <MarcaEmpresa />
+        </div>
       </div>
     </footer>
   );
