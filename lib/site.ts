@@ -1,3 +1,5 @@
+import type { Cuando } from "@/lib/fechas";
+
 /** Configuración global del sitio. */
 export const site = {
   nombre: "Que hay Ayacucho",
@@ -24,3 +26,11 @@ export const navegacion = [
   { href: "/agenda", label: "Agenda" },
   { href: "/lugares", label: "Lugares" },
 ] as const;
+
+/**
+ * Con qué fecha abren la home y la agenda sin ?cuando=: la primera opción de la lista que tenga
+ * eventos (si ninguna tiene, la primera). Hoy, con pocos eventos cargados, el owner prefiere
+ * «Mes» y, si el mes ya no tiene nada, «Más adelante». Para volver a Hoy cuando haya más
+ * eventos: ["hoy", "manana", "finde"].
+ */
+export const CUANDO_POR_DEFECTO: readonly [Cuando, ...Cuando[]] = ["mes", "mas-adelante"];

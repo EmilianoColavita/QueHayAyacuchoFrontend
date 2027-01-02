@@ -52,7 +52,7 @@ export function ColumnaCalendario({
           <ul className="flex flex-col gap-3">
             {anuncios.map((a) => (
               <li key={a.id}>
-                <TarjetaAnuncio anuncio={a} variante="compacta" />
+                <TarjetaAnuncio anuncio={a} />
               </li>
             ))}
           </ul>

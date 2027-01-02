@@ -39,13 +39,13 @@ const espacios: Espacio[] = [
   {
     nombre: "Entre eventos",
     precio: (p) => p.entreEventos,
-    descripcion: "Tu tarjeta debajo de los eventos de la agenda y del Home, y en la columna lateral en la computadora. Si elegís categorías, salís primero en esos eventos.",
+    descripcion: "Tu tarjeta con logo y botón a tu WhatsApp, Instagram o web, debajo de los eventos de la agenda y del Home, y en la columna lateral en la computadora. Si elegís categorías, salís primero en esos eventos.",
     esquema: "entre",
   },
   {
-    nombre: "Vidriera",
+    nombre: "Comercios que auspician",
     precio: (p) => p.vidriera,
-    descripcion: "Tu logo en la tira de comercios de la agenda, de Lugares y del Home.",
+    descripcion: "Tu logo, tu rubro y tu WhatsApp, Instagram o web en la grilla de comercios al pie del Home, de la agenda y de Lugares.",
     esquema: "vidriera",
   },
 ];

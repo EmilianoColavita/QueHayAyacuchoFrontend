@@ -2,10 +2,12 @@
 // - Solo los activos con abono vigente (acá todos, salvo uno vencido a propósito).
 // - Con categoría: primero los que apuntan a esa categoría, después los generales (sin categorías).
 //   Los que apuntan a OTRAS categorías no aparecen.
-// - El destino y las categorías son internos: nunca salen en la respuesta pública.
+// - El destino y las categorías son internos: nunca salen en la respuesta pública. El tipo de
+//   destino (destinoTipo: WHATSAPP, INSTAGRAM o WEB) sí, para el ícono del botón (a confirmar).
 // Los comercios son inventados.
 
 import type { Anuncio, ClicRegistrado, Espacio, PreciosPublicidad } from "../types";
+import { logosMock } from "./logos";
 
 const img = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=75`;
 
@@ -14,112 +16,109 @@ type ComercioMock = Anuncio & { destinoUrl: string; categorias: string[]; vigent
 const wa = (numero: string, texto: string) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 const desdeLaWeb = "Hola, te encontré en Que hay Ayacucho.";
 
+type Base = Omit<ComercioMock, "espacio" | "vigente" | "imagenUrl" | "categorias"> &
+  Partial<Pick<ComercioMock, "imagenUrl" | "categorias" | "vigente">>;
+const en = (espacio: Espacio, c: Base): ComercioMock => ({ imagenUrl: null, categorias: [], vigente: true, ...c, espacio });
+
 const comerciosMock: ComercioMock[] = [
-  {
+  en("DESTACADO_ARRIBA", {
     id: 1,
     comercio: "Almacén El Rodeo",
     rubro: "Almacén de campo",
     texto: "Picadas, quesos y vinos para el finde. Pedí por WhatsApp.",
-    espacio: "DESTACADO_ARRIBA",
-    logoUrl: null,
+    logoUrl: logosMock.elRodeo,
     imagenUrl: img("1414235077428-338989a2e8c0"),
+    destinoTipo: "WHATSAPP",
     destinoUrl: wa("5492296400001", desdeLaWeb),
-    categorias: [],
-    vigente: true,
-  },
-  {
+  }),
+  // ENTRE_EVENTOS: el primero general es el que va debajo de la lista; los demás, al costado.
+  en("ENTRE_EVENTOS", {
     id: 2,
-    comercio: "Remises Ayacucho",
-    rubro: "Remís",
-    texto: "Te llevamos y te traemos. Las 24 horas, todos los días.",
-    espacio: "ENTRE_EVENTOS",
-    logoUrl: null,
-    imagenUrl: null,
+    comercio: "Ferretería El Ancla",
+    rubro: "Hogar y construcción",
+    texto: "Todo para la construcción y el hogar en el centro. Consultá ofertas.",
+    logoUrl: logosMock.elAncla,
+    destinoTipo: "WHATSAPP",
     destinoUrl: wa("5492296400002", desdeLaWeb),
-    categorias: ["musica", "teatro"],
-    vigente: true,
-  },
-  {
+  }),
+  en("ENTRE_EVENTOS", {
     id: 3,
-    comercio: "Cervecería La Tranquera",
-    rubro: "Cervecería",
+    comercio: "Remís Ya",
+    rubro: "Remises y traslados",
+    texto: "Te llevamos y te traemos. Las 24 horas, todos los días.",
+    logoUrl: logosMock.remisYa,
+    destinoTipo: "WHATSAPP",
+    destinoUrl: wa("5492296400003", desdeLaWeb),
+    categorias: ["musica", "teatro"],
+  }),
+  en("ENTRE_EVENTOS", {
+    id: 4,
+    comercio: "Cervecería Pampa Fría",
+    rubro: "Gastronomía",
     texto: "Birra artesanal y hamburguesas para después del show.",
-    espacio: "ENTRE_EVENTOS",
-    logoUrl: null,
-    imagenUrl: img("1514525253161-7a46d19cd819"),
+    logoUrl: logosMock.pampaFria,
+    destinoTipo: "INSTAGRAM",
     destinoUrl: "https://www.instagram.com/",
     categorias: ["musica"],
-    vigente: true,
-  },
-  {
-    id: 4,
+  }),
+  en("ENTRE_EVENTOS", {
+    // Sin logo a propósito: se ve el bloque con las iniciales.
+    id: 5,
     comercio: "Parrilla El Fogón",
     rubro: "Restaurante",
     texto: "Asado al asador y mesa para la familia. Reservá tu lugar.",
-    espacio: "ENTRE_EVENTOS",
     logoUrl: null,
-    imagenUrl: img("1504674900247-0877df9cc836"),
-    destinoUrl: wa("5492296400004", desdeLaWeb),
-    categorias: ["gastronomia", "teatro"],
-    vigente: true,
-  },
-  {
-    id: 5,
-    comercio: "Heladería Del Centro",
-    rubro: "Heladería",
-    texto: "Helado artesanal frente a la plaza. Abierto hasta la 1.",
-    espacio: "ENTRE_EVENTOS",
-    logoUrl: null,
-    imagenUrl: null,
+    destinoTipo: "WHATSAPP",
     destinoUrl: wa("5492296400005", desdeLaWeb),
-    categorias: [],
-    vigente: true,
-  },
-  {
+    categorias: ["gastronomia", "teatro"],
+  }),
+  en("ENTRE_EVENTOS", {
     id: 6,
     comercio: "Deportes La Cancha",
     rubro: "Artículos deportivos",
     texto: "Botines, pelotas y camisetas. 10 % off con tu entrada.",
-    espacio: "ENTRE_EVENTOS",
     logoUrl: null,
-    imagenUrl: null,
+    destinoTipo: "WEB",
     destinoUrl: "https://example.com/",
     categorias: ["deportes"],
-    vigente: true,
-  },
-  {
+  }),
+  en("ENTRE_EVENTOS", {
     id: 7,
     comercio: "Kiosco 24",
     rubro: "Kiosco",
     texto: "Abono vencido: no tiene que aparecer en ningún lado.",
-    espacio: "ENTRE_EVENTOS",
     logoUrl: null,
-    imagenUrl: null,
+    destinoTipo: "WEB",
     destinoUrl: "https://example.com/",
-    categorias: [],
     vigente: false,
-  },
+  }),
+  // VIDRIERA: «Comercios que auspician».
   ...(
     [
-      [8, "Ferretería San Martín", "Ferretería"],
-      [9, "Óptica Mirada", "Óptica"],
-      [10, "Librería Rayuela", "Librería"],
-      [11, "Vivero Las Acacias", "Vivero"],
-      [12, "Veterinaria Patitas", "Veterinaria"],
-      [13, "Panadería La Espiga", "Panadería"],
+      [8, "Pizzería Don Tano", "Gastronomía", logosMock.donTano, "WHATSAPP"],
+      [9, "Ferretería El Ancla", "Hogar y construcción", logosMock.elAncla, "WHATSAPP"],
+      [10, "Remís Ya", "Remises y traslados", logosMock.remisYa, "WHATSAPP"],
+      [11, "Cervecería Pampa Fría", "Gastronomía", logosMock.pampaFria, "INSTAGRAM"],
+      [12, "Vestite Bien", "Indumentaria", logosMock.vestiteBien, "INSTAGRAM"],
+      [13, "Heladería Polo Sur", "Heladería", logosMock.poloSur, "WHATSAPP"],
+      [14, "La Parada", "Kiosco", logosMock.laParada, "WHATSAPP"],
+      [15, "Raíz Estudio", "Diseño y deco", logosMock.raiz, "INSTAGRAM"],
+      [16, "Óptica Centro", "Salud visual", logosMock.opticaCentro, "WEB"],
     ] as const
-  ).map(
-    ([id, comercio, rubro]): ComercioMock => ({
+  ).map(([id, comercio, rubro, logoUrl, destinoTipo]) =>
+    en("VIDRIERA", {
       id,
       comercio,
       rubro,
       texto: `${rubro} en Ayacucho.`,
-      espacio: "VIDRIERA",
-      logoUrl: null,
-      imagenUrl: null,
-      destinoUrl: wa(`54922964000${id}`, desdeLaWeb),
-      categorias: [],
-      vigente: true,
+      logoUrl,
+      destinoTipo,
+      destinoUrl:
+        destinoTipo === "WHATSAPP"
+          ? wa(`54922964000${id}`, desdeLaWeb)
+          : destinoTipo === "INSTAGRAM"
+            ? "https://www.instagram.com/"
+            : "https://example.com/",
     }),
   ),
 ];

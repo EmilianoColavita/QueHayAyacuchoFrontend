@@ -5,7 +5,7 @@ import { consultaEventos, hayFiltros, textoCantidad, urlAgenda, POR_PAGINA, type
 import { anunciosSeguros } from "@/lib/anuncios";
 import { FilasEventosEsqueleto } from "@/components/eventos/FilasEventos";
 import { ListaEventos } from "@/components/eventos/ListaEventos";
-import { Vidriera } from "@/components/anuncios/Vidriera";
+import { ComerciosAuspician } from "@/components/anuncios/ComerciosAuspician";
 import { ColumnaCalendario, ConLateral } from "./ColumnaCalendario";
 
 /** Anuncios ENTRE_EVENTOS de la columna lateral (escritorio), además del que va debajo de la lista. */
@@ -84,7 +84,7 @@ export async function ResultadosAgenda({ filtros: f, rango, hoy, calendario }: P
         }
       />
 
-      <Vidriera anuncios={vidriera} className="mt-12 border-t border-linea pt-6" />
+      <ComerciosAuspician anuncios={vidriera} className="mt-12" />
     </ConLateral>
   );
 }

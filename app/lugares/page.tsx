@@ -6,7 +6,7 @@ import { Antetitulo } from "@/components/ui/Antetitulo";
 import { EstadoVacio } from "@/components/ui/EstadoVacio";
 import { TarjetaLugarGrande } from "@/components/lugares/TarjetaLugarGrande";
 import { AnuncioDestacado } from "@/components/anuncios/AnuncioDestacado";
-import { Vidriera } from "@/components/anuncios/Vidriera";
+import { ComerciosAuspician } from "@/components/anuncios/ComerciosAuspician";
 import { anunciosSeguros } from "@/lib/anuncios";
 
 const descripcion =
@@ -116,7 +116,7 @@ export default async function LugaresPage() {
         )}
       </section>
 
-      <Vidriera anuncios={vidriera} className="mx-auto mt-12 max-w-7xl border-t border-linea px-5 pt-6 lg:px-8" />
+      <ComerciosAuspician anuncios={vidriera} className="mx-auto mt-12 max-w-7xl px-5 lg:px-8" />
     </div>
   );
 }

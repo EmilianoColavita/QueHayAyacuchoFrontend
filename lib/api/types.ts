@@ -214,7 +214,15 @@ export interface Anuncio {
   logoUrl: string | null;
   /** URL absoluta o null. */
   imagenUrl: string | null;
+  /**
+   * Canal del destino, para el ícono y el texto del botón («WhatsApp», «Instagram», «Web»).
+   * Todavía no está en el contrato (consulta al backend): si no viene, se muestra como WEB.
+   */
+  destinoTipo?: DestinoTipo | null;
 }
+
+/** Tipo del destino de un anuncio (sin la URL, que nunca sale en la respuesta pública). */
+export type DestinoTipo = "WHATSAPP" | "INSTAGRAM" | "WEB";
 
 /** 200 de POST /anuncios/{id}/clic (404 si el anuncio no está vigente). */
 export interface ClicRegistrado {

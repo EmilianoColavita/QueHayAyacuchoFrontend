@@ -5,7 +5,7 @@ import type { Cuando } from "@/lib/fechas";
 import { BarraCuando } from "@/components/agenda/BarraCuando";
 
 type Props = {
-  /** La opción con la que arranca (la primera que tiene eventos: hoy, mañana o el finde). */
+  /** La opción con la que arranca (la primera de CUANDO_POR_DEFECTO que tiene eventos). */
   inicial: Cuando;
   /** La lista ya armada en el servidor para cada opción. */
   paneles: Record<Cuando, ReactNode>;

@@ -7,13 +7,11 @@ import { FILTROS_VACIOS, FRASE_CUANDO, textoCantidad, urlAgenda, type MesCalenda
 import { ListaEventos } from "@/components/eventos/ListaEventos";
 import { BotonCalendario } from "@/components/agenda/CalendarioAgenda";
 import { ColumnaCalendario } from "@/components/agenda/ColumnaCalendario";
+import { CUANDO_POR_DEFECTO } from "@/lib/site";
 import { FiltroHome } from "./FiltroHome";
 
 /** Eventos por opción en la home; el resto, en la agenda. */
 const POR_OPCION = 12;
-/** Si hoy no hay nada, la home arranca en la primera de estas que tenga eventos. */
-const PREFERIDAS: Cuando[] = ["hoy", "manana", "finde"];
-
 const vacia: Pagina<EventoResumen> = { content: [], page: 0, size: 0, totalElements: 0, totalPages: 0 };
 
 type Props = {
@@ -29,8 +27,8 @@ type Props = {
 /**
  * Eventos de la home, como en la maqueta de la socia: la barra Hoy / Mañana / Finde / Mes / Más
  * adelante justo debajo del hero y la lista filtrada (sin título de sección); en escritorio, el
- * calendario a la derecha, igual que en la agenda. Arranca en Hoy; si hoy no hay eventos, en
- * Mañana o en el Finde (y se ve cuál está activa).
+ * calendario a la derecha, igual que en la agenda. Arranca en la primera opción de
+ * CUANDO_POR_DEFECTO (lib/site.ts) que tenga eventos (por ahora, Mes y, si el mes ya no tiene nada, Más adelante).
  */
 export async function EventosHome({ hoy, calendario, anuncioArriba, anuncioAbajo, anunciosLateral }: Props) {
   const paginas = await Promise.all(
@@ -44,8 +42,7 @@ export async function EventosHome({ hoy, calendario, anuncioArriba, anuncioAbajo
     }),
   );
   const porCuando = Object.fromEntries(CUANDOS.map((c, i) => [c, paginas[i]])) as Record<Cuando, Pagina<EventoResumen>>;
-  const inicial =
-    PREFERIDAS.find((c) => porCuando[c].content.length > 0) ?? CUANDOS.find((c) => porCuando[c].content.length > 0) ?? "hoy";
+  const inicial = CUANDO_POR_DEFECTO.find((c) => porCuando[c].content.length > 0) ?? CUANDO_POR_DEFECTO[0];
 
   const paneles = Object.fromEntries(
     CUANDOS.map((c) => {

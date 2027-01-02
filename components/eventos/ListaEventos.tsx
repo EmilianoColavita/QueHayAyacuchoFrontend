@@ -78,7 +78,7 @@ export function ListaEventos({ eventos, hoy, id, anuncioArriba = null, anuncioAb
 
       {anuncioAbajo && (
         <div className="mt-10">
-          <TarjetaAnuncio anuncio={anuncioAbajo} variante="compacta" />
+          <TarjetaAnuncio anuncio={anuncioAbajo} />
         </div>
       )}
     </>

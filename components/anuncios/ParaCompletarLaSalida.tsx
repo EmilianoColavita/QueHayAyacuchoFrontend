@@ -19,7 +19,7 @@ export function ParaCompletarLaSalida({ anuncios }: { anuncios: Anuncio[] }) {
       <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
         {anuncios.slice(0, 3).map((a) => (
           <li key={a.id}>
-            <TarjetaAnuncio anuncio={a} variante="compacta" />
+            <TarjetaAnuncio anuncio={a} />
           </li>
         ))}
       </ul>

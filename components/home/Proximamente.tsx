@@ -28,7 +28,7 @@ export function Proximamente({ eventos, hoy, anuncio = null }: { eventos: Evento
         {anuncio && (
           <div className="mt-8 max-w-2xl">
             {/* Sobre el fondo crema-200 de la sección, el anuncio va en blanco para despegarse. */}
-            <TarjetaAnuncio anuncio={anuncio} variante="compacta" fondo="blanco" />
+            <TarjetaAnuncio anuncio={anuncio} />
           </div>
         )}
       </div>

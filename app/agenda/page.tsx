@@ -4,6 +4,7 @@ import { CalendarDays } from "lucide-react";
 import { getCategorias, getRangoCuando, type Categoria } from "@/lib/api";
 import { leerFiltrosAgenda, metadatosAgenda, rangoAgenda, urlAgenda } from "@/lib/agenda";
 import { getMesesCalendario } from "@/lib/calendario";
+import { cuandoPorDefecto } from "@/lib/cuando-por-defecto";
 import { BuscadorAgenda, BuscadorAgendaEsqueleto } from "@/components/agenda/BuscadorAgenda";
 import { FiltrosAgenda, FiltrosAgendaEsqueleto } from "@/components/agenda/FiltrosAgenda";
 import { ResultadosAgenda, ResultadosAgendaEsqueleto } from "@/components/agenda/ResultadosAgenda";
@@ -85,9 +86,13 @@ const Resultados = ({ children }: { children: ReactNode }) => (
 
 async function FiltrosYResultados({ searchParams }: { searchParams: SearchParams }) {
   const [sp, categorias, rangoHoy] = await Promise.all([searchParams, categoriasSeguras(), getRangoCuando("hoy")]);
-  const filtros = leerFiltrosAgenda(sp, categorias);
+  const leidos = leerFiltrosAgenda(sp, categorias);
+  // Sin ?cuando= (ni día ni búsqueda), la agenda abre como la home: en la opción por defecto
+  // (CUANDO_POR_DEFECTO de lib/site.ts). El título y el canonical siguen siendo los de /agenda.
+  const filtros =
+    leidos.cuando || leidos.dia || leidos.q ? leidos : { ...leidos, cuando: await cuandoPorDefecto(leidos.categoria) };
   const hoy = rangoHoy.desde;
-  // Un día del calendario, hoy / finde / mes, o (sin nada) la agenda completa: de hoy en adelante.
+  // Un día del calendario, una de las opciones de fecha o (con una búsqueda) de hoy en adelante.
   const [rangoCuando, calendario] = await Promise.all([
     filtros.cuando && !filtros.dia ? getRangoCuando(filtros.cuando) : null,
     getMesesCalendario(hoy, filtros.categoria),

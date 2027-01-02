@@ -8,16 +8,21 @@ import { BannerDestacado } from "@/components/home/BannerDestacado";
 import { LugaresHome } from "@/components/home/LugaresHome";
 import { Proximamente } from "@/components/home/Proximamente";
 import { BarraWhatsapp } from "@/components/home/BarraWhatsapp";
-import { Vidriera } from "@/components/anuncios/Vidriera";
+import { ComerciosAuspician } from "@/components/anuncios/ComerciosAuspician";
 import { anunciosSeguros } from "@/lib/anuncios";
 import { RevelarAlScroll } from "@/components/ui/RevelarAlScroll";
+import { SumaTuParte } from "@/components/home/SumaTuParte";
+import { CUANDO_POR_DEFECTO } from "@/lib/site";
+
+// Título y descripción según la opción con la que abre la lista (CUANDO_POR_DEFECTO): con «Mes»
+// no se promete lo de «hoy». El título del hero («¿Qué hacemos hoy?») no cambia.
+const enFoco = CUANDO_POR_DEFECTO[0] === "hoy" ? "hoy, este finde y este mes" : "este mes y este finde";
 
 export const metadata: Metadata = {
-  title: { absolute: "Qué hacer en Ayacucho hoy, este finde y este mes · Que hay Ayacucho" },
-  description:
-    "Qué hacer en Ayacucho hoy, este finde y este mes: shows, teatro, ferias, deportes, actividades para chicos y gastronomía. La agenda cultural de la ciudad, en un solo lugar.",
+  title: { absolute: `Qué hacer en Ayacucho ${enFoco} · Que hay Ayacucho` },
+  description: `Qué hacer en Ayacucho ${enFoco}: shows, teatro, ferias, deportes, actividades para chicos y gastronomía. La agenda cultural de la ciudad, en un solo lugar.`,
   openGraph: {
-    title: "Qué hacer en Ayacucho hoy, este finde y este mes",
+    title: `Qué hacer en Ayacucho ${enFoco}`,
     description: "La agenda cultural de Ayacucho: eventos, shows, ferias y más.",
     url: "/",
   },
@@ -53,7 +58,7 @@ export default async function Home() {
     seguro(getEventosCuando("hoy", { size: 1 }), paginaVacia, "los eventos de hoy"),
     getMesesCalendario(rangoHoy.desde),
     // Publicidad, con moderación: el destacado y un anuncio entre eventos en la lista, otros
-    // ENTRE_EVENTOS al costado del calendario (escritorio) y la vidriera.
+    // ENTRE_EVENTOS al costado del calendario (escritorio) y «Comercios que auspician».
     anunciosSeguros("DESTACADO_ARRIBA"),
     anunciosSeguros("ENTRE_EVENTOS"),
     anunciosSeguros("VIDRIERA"),
@@ -90,8 +95,9 @@ export default async function Home() {
       {destacado && <BannerDestacado evento={destacado} soloEscritorio={bannerSoloEscritorio} />}
       <LugaresHome lugares={lugaresHome} />
       <Proximamente eventos={proximos} hoy={rangoHoy.desde} />
-      <Vidriera anuncios={vidriera} className="mx-auto mt-10 max-w-7xl px-5 lg:px-8" />
+      <ComerciosAuspician anuncios={vidriera} className="mx-auto mt-10 max-w-7xl px-5 lg:px-8" />
       <BarraWhatsapp />
+      <SumaTuParte />
       <RevelarAlScroll />
     </div>
   );
