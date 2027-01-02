@@ -5,6 +5,9 @@ import { ordenarPorActividad, proximosPorLugar, totalProximosEventos } from "@/l
 import { Antetitulo } from "@/components/ui/Antetitulo";
 import { EstadoVacio } from "@/components/ui/EstadoVacio";
 import { TarjetaLugarGrande } from "@/components/lugares/TarjetaLugarGrande";
+import { AnuncioDestacado } from "@/components/anuncios/AnuncioDestacado";
+import { ComerciosAuspician } from "@/components/anuncios/ComerciosAuspician";
+import { anunciosSeguros } from "@/lib/anuncios";
 
 const descripcion =
   "Teatros, bares, plazas y predios de Ayacucho donde pasan las cosas, con sus próximos eventos, dirección y cómo llegar.";
@@ -39,7 +42,11 @@ async function cargar(): Promise<Datos> {
 }
 
 export default async function LugaresPage() {
-  const datos = await cargar();
+  const [datos, [anuncioArriba], vidriera] = await Promise.all([
+    cargar(),
+    anunciosSeguros("DESTACADO_ARRIBA"),
+    anunciosSeguros("VIDRIERA"),
+  ]);
 
   return (
     <div className="pb-14">
@@ -69,6 +76,12 @@ export default async function LugaresPage() {
         )}
       </header>
 
+      {anuncioArriba && (
+        <div className="mx-auto max-w-7xl px-5 pt-2 pb-4 lg:px-8">
+          <AnuncioDestacado anuncio={anuncioArriba} />
+        </div>
+      )}
+
       <section aria-label="Listado de lugares" className="mx-auto max-w-7xl px-5 pt-4 lg:px-8">
         {datos === null ? (
           <EstadoVacio
@@ -84,7 +97,7 @@ export default async function LugaresPage() {
             Icono={MapPinOff}
             titulo="Todavía no hay lugares cargados"
             recuadro
-            acciones={[{ href: "/publicar", texto: "Publicá tu evento", estilo: "terracota" }]}
+            acciones={[{ href: "/publicar", texto: "Sumá tu evento", estilo: "terracota" }]}
           >
             <p>Los lugares aparecen cuando tienen al menos un evento publicado. ¿Organizás algo? Cargalo gratis.</p>
           </EstadoVacio>
@@ -102,6 +115,8 @@ export default async function LugaresPage() {
           </ul>
         )}
       </section>
+
+      <ComerciosAuspician anuncios={vidriera} className="mx-auto mt-12 max-w-7xl px-5 lg:px-8" />
     </div>
   );
 }

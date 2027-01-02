@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import type { EventoDetalle, EventoResumen } from "@/lib/api";
+import type { Anuncio, EventoDetalle, EventoResumen } from "@/lib/api";
 import { formatearDia, formatearRangoEvento } from "@/lib/fechas";
 import { urlComoLlegar, urlInstagram } from "@/lib/formato";
 import {
@@ -22,6 +22,7 @@ import {
   urlCompartirWhatsapp,
   urlMapaEmbed,
 } from "@/lib/evento";
+import { ParaCompletarLaSalida } from "@/components/anuncios/ParaCompletarLaSalida";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { IconoCategoria } from "@/components/ui/IconoCategoria";
 import { Imagen } from "@/components/ui/Imagen";
@@ -42,10 +43,16 @@ const urlAgendaCategoria = (slug: string) => `/agenda?categoria=${encodeURICompo
 
 export type Relacionados = { titulo: ReactNode; href: string; eventos: EventoResumen[] };
 
-type Props = { evento: EventoDetalle; pasado: boolean; relacionados: Relacionados | null };
+type Props = {
+  evento: EventoDetalle;
+  pasado: boolean;
+  relacionados: Relacionados | null;
+  /** Anuncios afines a la categoría («Para completar la salida»). No se muestran si el evento ya pasó. */
+  anuncios?: Anuncio[];
+};
 
 /** Ficha completa del evento (diseño: maqueta/borradores/v2/evento.html). */
-export function FichaEvento({ evento: e, pasado, relacionados }: Props) {
+export function FichaEvento({ evento: e, pasado, relacionados, anuncios = [] }: Props) {
   const compartir = urlCompartirWhatsapp(e);
 
   return (
@@ -164,6 +171,8 @@ export function FichaEvento({ evento: e, pasado, relacionados }: Props) {
 
         <BarraMobile evento={e} pasado={pasado} compartir={compartir} />
       </article>
+
+      {!pasado && <ParaCompletarLaSalida anuncios={anuncios} />}
 
       {relacionados && relacionados.eventos.length > 0 && (
         <section aria-labelledby="relacionados-titulo" className="mx-auto max-w-7xl px-5 pt-6 pb-12 lg:px-8 lg:pb-16">

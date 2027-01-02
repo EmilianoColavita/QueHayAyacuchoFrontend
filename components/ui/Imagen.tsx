@@ -12,13 +12,18 @@ type ImagenProps = {
   variante?: "claro" | "oscuro";
   /** Precarga la imagen (solo para la foto principal de la página, la que define el LCP). */
   preload?: boolean;
+  /**
+   * Carga inmediata y prioridad alta, pero sin <link rel="preload">: para una foto principal que
+   * solo se ve en algunos anchos (el destacado del Home en el celular), así no se precarga en todos.
+   */
+  inmediata?: boolean;
 };
 
 /**
  * Imagen que llena su contenedor (que tiene que ser `relative` y tener alto, p. ej. con
  * `aspect-*`) con `object-cover`. Si no hay URL, muestra un placeholder punteado.
  */
-export function Imagen({ src, alt, sizes, className = "", variante = "claro", preload = false }: ImagenProps) {
+export function Imagen({ src, alt, sizes, className = "", variante = "claro", preload = false, inmediata = false }: ImagenProps) {
   if (!src) {
     return (
       <div
@@ -38,7 +43,8 @@ export function Imagen({ src, alt, sizes, className = "", variante = "claro", pr
       fill
       sizes={sizes}
       preload={preload}
-      fetchPriority={preload ? "high" : undefined}
+      fetchPriority={preload || inmediata ? "high" : undefined}
+      loading={inmediata ? "eager" : undefined}
       className={`object-cover ${className}`}
     />
   );

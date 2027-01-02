@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { getCategorias, getRangoCuando, type Categoria } from "@/lib/api";
-import { leerFiltrosAgenda, metadatosAgenda, urlAgenda } from "@/lib/agenda";
+import { leerFiltrosAgenda, metadatosAgenda, rangoAgenda, urlAgenda } from "@/lib/agenda";
+import { getMesesCalendario } from "@/lib/calendario";
+import { cuandoPorDefecto } from "@/lib/cuando-por-defecto";
 import { BuscadorAgenda, BuscadorAgendaEsqueleto } from "@/components/agenda/BuscadorAgenda";
 import { FiltrosAgenda, FiltrosAgendaEsqueleto } from "@/components/agenda/FiltrosAgenda";
 import { ResultadosAgenda, ResultadosAgendaEsqueleto } from "@/components/agenda/ResultadosAgenda";
 
 type SearchParams = PageProps<"/agenda">["searchParams"];
 
-/** Si el backend no responde, la agenda igual se arma (sin chips de categoría). */
+/** Si el backend no responde, la agenda igual se arma (sin el nombre de la categoría elegida). */
 async function categoriasSeguras(): Promise<Categoria[]> {
   try {
     return await getCategorias();
@@ -84,19 +86,27 @@ const Resultados = ({ children }: { children: ReactNode }) => (
 
 async function FiltrosYResultados({ searchParams }: { searchParams: SearchParams }) {
   const [sp, categorias, rangoHoy] = await Promise.all([searchParams, categoriasSeguras(), getRangoCuando("hoy")]);
-  const filtros = leerFiltrosAgenda(sp, categorias);
+  const leidos = leerFiltrosAgenda(sp, categorias);
+  // Sin ?cuando= (ni día ni búsqueda), la agenda abre como la home: en la opción por defecto
+  // (CUANDO_POR_DEFECTO de lib/site.ts). El título y el canonical siguen siendo los de /agenda.
+  const filtros =
+    leidos.cuando || leidos.dia || leidos.q ? leidos : { ...leidos, cuando: await cuandoPorDefecto(leidos.categoria) };
   const hoy = rangoHoy.desde;
-  // Sin "cuando", la agenda completa: de hoy en adelante.
-  const rango = filtros.cuando ? await getRangoCuando(filtros.cuando) : { desde: hoy };
+  // Un día del calendario, una de las opciones de fecha o (con una búsqueda) de hoy en adelante.
+  const [rangoCuando, calendario] = await Promise.all([
+    filtros.cuando && !filtros.dia ? getRangoCuando(filtros.cuando) : null,
+    getMesesCalendario(hoy, filtros.categoria),
+  ]);
+  const rango = rangoAgenda(filtros, rangoCuando, hoy);
 
   return (
     <>
-      <FiltrosAgenda filtros={filtros} categorias={categorias} />
+      <FiltrosAgenda filtros={filtros} categorias={categorias} calendario={calendario} hoy={hoy} />
       <Resultados>
         {/* La key hace que, al cambiar un filtro, se vea el esqueleto mientras llega la lista nueva.
             No incluye la página: con "Ver más" la lista actual queda a la vista hasta que llega la tanda. */}
         <Suspense key={urlAgenda({ ...filtros, pagina: 1 })} fallback={<ResultadosAgendaEsqueleto />}>
-          <ResultadosAgenda filtros={filtros} rango={rango} hoy={hoy} />
+          <ResultadosAgenda filtros={filtros} rango={rango} hoy={hoy} calendario={calendario} />
         </Suspense>
       </Resultados>
     </>

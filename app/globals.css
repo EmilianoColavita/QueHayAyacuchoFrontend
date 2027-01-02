@@ -79,13 +79,17 @@
  * 5,89:1, blanco sobre terracota-700 5,08:1, crema sobre bosque 8,01:1.
  *
  * --alto-barra: alto de la barra superior (crece en la v3 para que «AYACUCHO» del logo se lea).
+ * --alto-filtros: alto de la barra de filtros de la agenda (sticky debajo de la barra superior);
+ *   lo usan la columna del calendario y la franja fija del destacado para quedar debajo.
  */
 :root {
   --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='o'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.5 0 0 0 0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23o)'/%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
   --alto-barra: 4.75rem;
+  --alto-filtros: 4rem;
 
   @media (width >= 64rem) {
     --alto-barra: 5.75rem;
+    --alto-filtros: 4.5rem;
   }
 }
 
@@ -139,37 +143,59 @@
 }
 
 /*
- * Velo del hero (maqueta v3): en el celular el texto va abajo y el degradé sólo oscurece la
- * mitad inferior (más una franja arriba para la barra); desde tablet el bloque va a la DERECHA
- * y el degradé corre de derecha a izquierda, así la catedral (a la izquierda del video) queda limpia.
+ * Velo del hero: el título va en el CENTRO (pedido del owner), así que el degradé oscurece el centro
+ * con una elipse suave, más una franja arriba para la barra y otra abajo para la ola. Los bordes
+ * (la catedral a la izquierda) quedan casi limpios.
  */
 @utility velo-hero {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-tinta) 30%, transparent) 0%,
-    transparent 16%,
-    transparent 40%,
-    color-mix(in srgb, var(--color-bosque-900) 70%, transparent) 62%,
-    color-mix(in srgb, var(--color-bosque-900) 94%, transparent) 100%
-  );
+  background:
+    radial-gradient(
+      62% 58% at 50% 54%,
+      color-mix(in srgb, var(--color-bosque-900) 72%, transparent) 0%,
+      color-mix(in srgb, var(--color-bosque-900) 42%, transparent) 55%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-tinta) 34%, transparent) 0%,
+      transparent 24%,
+      transparent 70%,
+      color-mix(in srgb, var(--color-bosque-900) 45%, transparent) 100%
+    );
 
-  @media (width >= 48rem) {
+  @media (width < 48rem) {
     background:
-      linear-gradient(
-        270deg,
-        color-mix(in srgb, var(--color-bosque-900) 92%, transparent) 0%,
-        color-mix(in srgb, var(--color-bosque-900) 80%, transparent) 30%,
-        color-mix(in srgb, var(--color-bosque-900) 30%, transparent) 55%,
-        transparent 72%
+      radial-gradient(
+        90% 55% at 50% 56%,
+        color-mix(in srgb, var(--color-bosque-900) 78%, transparent) 0%,
+        color-mix(in srgb, var(--color-bosque-900) 45%, transparent) 60%,
+        transparent 100%
       ),
-      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 30%, transparent) 0%, transparent 22%);
+      linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 34%, transparent) 0%, transparent 30%);
   }
 }
 
 /*
- * Ola crema al pie del hero (maqueta v3): mismo lenguaje curvo que la barra. Máscara SVG
+ * Ola crema al pie del hero: mismo lenguaje curvo que la barra. Máscara SVG
  * estirable (preserveAspectRatio="none") sobre un bloque crema con grano.
  */
+/*
+ * Velo del destacado integrado en la portada (celular): va solo detrás del texto (la foto del
+ * evento queda nítida arriba). Sube rápido hasta 85 % de bosque-900 donde empieza la etiqueta y
+ * llega a 96 % de tinta al pie: el texto blanco/crema pasa AA sobre cualquier cuadro del video.
+ */
+@utility velo-destacado-portada {
+  /* Solo detrás del texto del destacado: 85 % ya donde empieza la etiqueta (3rem), para AA sobre cualquier cuadro. */
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    color-mix(in srgb, var(--color-bosque-900) 60%, transparent) 1.5rem,
+    color-mix(in srgb, var(--color-bosque-900) 85%, transparent) 3rem,
+    color-mix(in srgb, var(--color-bosque-900) 90%, transparent) 60%,
+    color-mix(in srgb, var(--color-tinta) 96%, transparent) 100%
+  );
+}
+
 @utility ola-hero {
   &::after {
     content: "";
@@ -181,7 +207,8 @@
     z-index: 0;
     pointer-events: none;
     background: var(--color-crema) var(--textura-grano);
-    --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 38C14 8 27 2 42 22S68 70 84 46S96 8 100 14V100H0Z'/%3E%3C/svg%3E");
+    /* Curva larga y suave, como la de la propuesta de la socia. */
+    --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 30C22 96 58 96 78 52S96 8 100 4V100H0Z'/%3E%3C/svg%3E");
     -webkit-mask: var(--ola) no-repeat 0 0 / 100% 100%;
     mask: var(--ola) no-repeat 0 0 / 100% 100%;
 
@@ -250,7 +277,8 @@ body:has([data-hero-home]) .barra {
   }
 
   /* Sobre el video quedan el menú (celular) y «Publicá tu evento»: con sombra para despegarlos de la foto. */
-  &:not([data-solida], [data-menu-abierto]) [data-boton-menu] {
+  &:not([data-solida], [data-menu-abierto]) [data-boton-menu],
+  &:not([data-solida], [data-menu-abierto]) [data-boton-buscar] {
     color: white;
     background: color-mix(in srgb, var(--color-bosque-900) 55%, transparent);
   }
@@ -275,25 +303,25 @@ body:has([data-hero-home]) .barra {
   }
 }
 
-/*
- * Categorías: entrada escalonada de las tarjetas cuando la sección aparece al hacer scroll
- * (usa el mismo data-revela de <RevelarAlScroll />; cada <li> trae su índice en --i).
- */
+/* Calendario de la agenda en el celular: la hoja sube desde abajo al abrirse. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-revela] [data-escalonado] > li {
-    transition:
-      opacity 0.6s ease,
-      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+  .hoja-calendario[open] {
+    animation: hoja 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  [data-revela="oculto"] [data-escalonado] > li {
+  .hoja-calendario[open]::backdrop {
+    animation: velo 0.24s ease;
+  }
+}
+
+@keyframes hoja {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes velo {
+  from {
     opacity: 0;
-    transform: translateY(1.75rem) scale(0.96);
-  }
-
-  /* La sección en sí no se desplaza: el movimiento lo hacen las tarjetas. */
-  [data-revela]:has([data-escalonado]) {
-    transform: none !important;
   }
 }

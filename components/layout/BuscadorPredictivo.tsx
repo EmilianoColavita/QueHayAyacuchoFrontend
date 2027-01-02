@@ -22,7 +22,7 @@ const estiloIcono: Record<Opcion["tipo"], string> = {
 };
 
 /**
- * Buscador del hero con búsqueda predictiva (patrón «combobox con listbox» de ARIA 1.2).
+ * Buscador de la barra superior con búsqueda predictiva (patrón «combobox con listbox» de ARIA 1.2).
  *
  * - Sugiere desde 2 letras, sin distinguir mayúsculas ni tildes, sobre el índice de próximos
  *   eventos y lugares que arma el servidor (la API se llama sólo desde el servidor de Next).
@@ -32,7 +32,14 @@ const estiloIcono: Record<Opcion["tipo"], string> = {
  *   busca en la agenda), Escape cierra (con la lista cerrada, borra el texto), Tab cierra.
  * - Sin JS sigue funcionando: es un form GET a /agenda?q=.
  */
-export function BuscadorPredictivo({ indice, className = "" }: { indice: EntradaBusqueda[]; className?: string }) {
+type Props = {
+  indice: EntradaBusqueda[];
+  className?: string;
+  /** Enfoca el campo al aparecer (el buscador se abre desde la lupa de la barra). */
+  autoFocus?: boolean;
+};
+
+export function BuscadorPredictivo({ indice, className = "", autoFocus = false }: Props) {
   const router = useRouter();
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -151,14 +158,9 @@ export function BuscadorPredictivo({ indice, className = "" }: { indice: Entrada
           setAbierta(true);
           setActiva(-1);
         }}
-        onFocus={() => {
-          // En el celular el buscador está abajo del hero: se sube para que entren las sugerencias.
-          if (window.matchMedia("(max-width: 767px)").matches) {
-            const suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            formRef.current?.scrollIntoView({ block: "start", behavior: suave ? "smooth" : "auto" });
-          }
-          setAbierta(true);
-        }}
+        // Se abre a pedido, desde la lupa: el foco va directo al campo.
+        autoFocus={autoFocus}
+        onFocus={() => setAbierta(true)}
         onKeyDown={onKeyDown}
         className="min-h-12 min-w-0 flex-1 bg-transparent px-3 text-base placeholder:text-tinta-suave focus:outline-none [&::-webkit-search-cancel-button]:cursor-pointer"
       />

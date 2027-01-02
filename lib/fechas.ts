@@ -10,8 +10,11 @@ import type { DiaISO, FechaISO } from "@/lib/api/types";
 export const ZONA = "America/Argentina/Buenos_Aires";
 const LOCALE = "es-AR";
 
-export type Cuando = "hoy" | "finde" | "mes";
-export const CUANDOS: readonly Cuando[] = ["hoy", "finde", "mes"];
+export type Cuando = "hoy" | "manana" | "finde" | "mes" | "mas-adelante";
+export const CUANDOS: readonly Cuando[] = ["hoy", "manana", "finde", "mes", "mas-adelante"];
+
+/** Hasta dónde mira «Más adelante» (el backend pide un rango cerrado): un año desde que empieza. */
+const DIAS_MAS_ADELANTE = 365;
 
 export function esCuando(valor: unknown): valor is Cuando {
   return typeof valor === "string" && (CUANDOS as readonly string[]).includes(valor);
@@ -59,9 +62,11 @@ export function isoAyacucho(dia: DiaISO, hora: string): FechaISO {
 
 /**
  * Rango desde/hasta (inclusive) para los filtros rápidos, según el contrato:
- * - hoy:   HOY → HOY
- * - finde: VIERNES → DOMINGO (si hoy ya es viernes, sábado o domingo, desde = HOY)
- * - mes:   HOY → último día del mes
+ * - hoy:          HOY → HOY
+ * - manana:       MAÑANA → MAÑANA
+ * - finde:        VIERNES → DOMINGO (si hoy ya es viernes, sábado o domingo, desde = HOY)
+ * - mes:          HOY → último día del mes
+ * - mas-adelante: el 1 del mes que viene → un año después (lo que queda más allá del mes en curso)
  */
 export function rangoCuando(cuando: Cuando, instante: Date = ahora()): { desde: DiaISO; hasta: DiaISO } {
   const hoy = diaISO(instante);
@@ -69,6 +74,11 @@ export function rangoCuando(cuando: Cuando, instante: Date = ahora()): { desde: 
   switch (cuando) {
     case "hoy":
       return { desde: hoy, hasta: hoy };
+
+    case "manana": {
+      const manana = sumarDias(hoy, 1);
+      return { desde: manana, hasta: manana };
+    }
 
     case "finde": {
       const dow = diaDeSemana(hoy);
@@ -79,6 +89,11 @@ export function rangoCuando(cuando: Cuando, instante: Date = ahora()): { desde: 
 
     case "mes":
       return { desde: hoy, hasta: ultimoDiaDelMes(hoy) };
+
+    case "mas-adelante": {
+      const desde = sumarDias(ultimoDiaDelMes(hoy), 1);
+      return { desde, hasta: sumarDias(desde, DIAS_MAS_ADELANTE - 1) };
+    }
   }
 }
 

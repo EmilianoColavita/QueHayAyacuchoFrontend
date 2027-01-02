@@ -17,6 +17,8 @@ export default function robots(): MetadataRoute.Robots {
         "/admin", // panel de moderación (más adelante)
         "/dev", // páginas de diagnóstico de desarrollo
         "/eventos/*/calendario", // descarga del .ics de "Agregar al calendario"
+        "/busqueda", // índice JSON del buscador de la barra
+        "/a/", // clics en anuncios (cuentan el clic y redirigen al comercio)
       ],
     },
     sitemap: new URL("/sitemap.xml", site.url).toString(),

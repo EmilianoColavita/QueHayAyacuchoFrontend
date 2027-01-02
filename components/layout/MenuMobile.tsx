@@ -67,7 +67,14 @@ export function MenuMobile() {
               onClick={cerrar}
               className="mt-6 flex h-12 items-center justify-center rounded-full bg-terracota-700 font-semibold text-white transition-colors hover:bg-terracota-800"
             >
-              Publicá tu evento
+              Sumá tu evento gratis
+            </Link>
+            <Link
+              href="/anunciar"
+              onClick={cerrar}
+              className="mt-3 flex h-12 items-center justify-center rounded-full border-[1.5px] border-bosque font-semibold text-bosque transition-colors hover:bg-bosque hover:text-crema"
+            >
+              Anunciá tu comercio
             </Link>
           </nav>
         </>

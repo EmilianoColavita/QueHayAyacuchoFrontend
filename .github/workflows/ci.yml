@@ -62,7 +62,7 @@ jobs:
       - name: Smoke test
         run: |
           set -e
-          for ruta in / /agenda /lugares /noticias /publicar /robots.txt /sitemap.xml /video/hero-ayacucho.mp4; do
+          for ruta in / /agenda /lugares /noticias /publicar /anunciar /robots.txt /sitemap.xml /video/hero-ayacucho.mp4; do
             codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$ruta")
             echo "$ruta → $codigo"
             test "$codigo" = "200"
@@ -70,10 +70,17 @@ jobs:
           curl -fsS http://localhost:3000/robots.txt | tee robots.txt
           grep -q '^Sitemap: https://quehayayacucho.com.ar/sitemap.xml' robots.txt
           grep -q '^Disallow: /dev' robots.txt
+          grep -q '^Disallow: /a/' robots.txt
           curl -fsS http://localhost:3000/sitemap.xml > sitemap.xml
           grep -q '<loc>https://quehayayacucho.com.ar/eventos/' sitemap.xml
           grep -q '<loc>https://quehayayacucho.com.ar/lugares/' sitemap.xml
           grep -q '<loc>https://quehayayacucho.com.ar/noticias/' sitemap.xml
+          grep -q '<loc>https://quehayayacucho.com.ar/anunciar</loc>' sitemap.xml
+          # Clic en un anuncio de los mocks: 302 al destino; uno vencido o inexistente vuelve al Home
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/a/2)" = "302"
+          curl -s -o /dev/null -w '%{redirect_url}' http://localhost:3000/a/2 | grep -q '^https://wa.me/'
+          curl -s -D - -o /dev/null http://localhost:3000/a/7 | grep -qi '^location: /\s*$'
+
           # La ficha de un evento de los mocks, con su JSON-LD
           slug=$(grep -o '/eventos/[a-z0-9-]*' sitemap.xml | head -1)
           curl -fsS "http://localhost:3000$slug" | grep -q 'application/ld+json'

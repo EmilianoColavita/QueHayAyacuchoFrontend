@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { EntradaBusqueda } from "@/lib/busqueda";
-import { BuscadorPredictivo } from "./BuscadorPredictivo";
+import { ChevronDown } from "lucide-react";
+import type { EventoResumen } from "@/lib/api";
 import { HeroVideo } from "./HeroVideo";
+import { DestacadoPortada } from "./DestacadoPortada";
 
 /** Foto de respaldo del hero (y lo único que se ve con movimiento reducido). */
 const FOTO_HERO = "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2000&q=75";
@@ -10,29 +11,39 @@ const FOTO_HERO = "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?
 const VIDEO_HERO = "/video/hero-ayacucho.mp4";
 const VIDEO_HERO_MOVIL = "/video/hero-ayacucho-movil.mp4";
 
-const atajos = [
-  { href: "/agenda?cuando=hoy", texto: "Hoy" },
-  { href: "/agenda?cuando=finde", texto: "Este finde" },
-  { href: "/agenda?cuando=mes", texto: "Este mes" },
-] as const; // «Gratis» salió del hero en la maqueta v2: el filtro sigue en la agenda.
-
 /** Entrada escalonada: cada bloque aparece un poco después que el anterior. */
 const entra = "motion-safe:animate-entra";
 
+type HeroProps = {
+  /** "Martes 29 de diciembre" (hoy, en hora de Ayacucho). */
+  hoy: string;
+  /** Eventos de hoy. */
+  cantidadHoy: number;
+  /**
+   * Celular: el próximo evento destacado va integrado en la parte baja de la portada, que pasa a
+   * ocupar la pantalla entera (100svh). Sin destacado, la portada es solo el título centrado.
+   */
+  destacado?: EventoResumen | null;
+};
+
 /**
- * Hero (maqueta v3): título, buscador predictivo y atajos en un bloque angosto a la DERECHA, así la
- * catedral (a la izquierda del video) queda limpia. En el celular el bloque queda abajo y el video se
- * recorta hacia la izquierda para que se vea la catedral. La barra superior flota encima (por eso el
- * `data-hero-home` y el padding de arriba) y al pie hay una ola crema (`ola-hero`).
+ * Hero (propuesta de la socia, pedido del owner): más bajo, con el video de la ciudad y, en el
+ * CENTRO, «¿Qué hacemos hoy?» con la fecha de hoy y la cantidad de eventos. El buscador ya no va
+ * acá: está en la lupa de la barra superior, que flota encima (por eso `data-hero-home` y el padding
+ * de arriba). Al pie, la curva crema (`ola-hero`).
+ *
+ * Celular con destacado (referencia 7.png del owner): pantalla completa, el título arriba del
+ * centro, el destacado integrado abajo y una flecha que invita a bajar (sin la curva crema).
  */
-export function Hero({ indice }: { indice: EntradaBusqueda[] }) {
+export function Hero({ hoy, cantidadHoy, destacado = null }: HeroProps) {
+  const conDestacado = destacado !== null;
   return (
     <section
       aria-labelledby="hero-titulo"
       data-hero-home
-      // overflow-x-clip (y no hidden): el panel de sugerencias tiene que poder salir por abajo del hero.
-      // z-10: ese panel queda por encima de la sección siguiente.
-      className="ola-hero relative isolate z-10 flex h-[88svh] max-h-200 min-h-144 items-end overflow-x-clip bg-bosque-900 pt-(--alto-barra) text-white md:items-center lg:h-[76vh] lg:max-h-224 lg:min-h-152"
+      className={`ola-hero relative isolate z-10 flex h-[54svh] max-h-120 min-h-92 flex-col items-center justify-center overflow-hidden bg-bosque-900 pt-(--alto-barra) text-white md:h-[58vh] md:max-h-136 md:min-h-104 lg:h-[62vh] lg:max-h-148 lg:min-h-112 ${
+        conDestacado ? "max-md:h-svh max-md:max-h-none max-md:min-h-[40rem] max-md:justify-end max-md:after:hidden" : ""
+      }`}
     >
       {/* Capas: foto de respaldo < video < velo oscuro < texto. */}
       <Image
@@ -42,43 +53,54 @@ export function Hero({ indice }: { indice: EntradaBusqueda[] }) {
         preload
         fetchPriority="high"
         sizes="100vw"
-        className="-z-30 object-cover object-[18%_40%] md:object-[center_40%]"
+        className="-z-30 object-cover object-[30%_40%] md:object-[center_40%]"
       />
-      <HeroVideo srcMovil={VIDEO_HERO_MOVIL} srcEscritorio={VIDEO_HERO} className="absolute inset-0 -z-20 size-full object-cover object-[18%_40%] md:object-[center_40%]" />
-      {/* Velo: oscurece sólo donde está el texto (abajo en el celular, a la derecha desde tablet). */}
+      <HeroVideo
+        srcMovil={VIDEO_HERO_MOVIL}
+        srcEscritorio={VIDEO_HERO}
+        className="absolute inset-0 -z-20 size-full object-cover object-[30%_40%] md:object-[center_40%]"
+      />
       <div aria-hidden="true" className="velo-hero absolute inset-0 -z-10" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-4 px-5 pt-8 pb-14 md:pt-12 md:pb-16 md:*:ml-auto md:*:w-full md:*:max-w-120 lg:gap-5 lg:px-8 lg:pt-16 lg:pb-20 lg:*:max-w-128">
+      <div
+        className={`relative z-10 flex flex-col items-center px-5 pb-10 text-center lg:pb-14 ${conDestacado ? "max-md:flex-1 max-md:justify-center max-md:pb-0" : ""}`}
+      >
         <p
-          className={`${entra} inline-flex items-center gap-2.5 text-[0.8rem] font-semibold tracking-[0.14em] text-crema uppercase [animation-delay:100ms] before:h-0.5 before:w-7 before:bg-terracota`}
+          className={`${entra} mb-3 inline-flex items-center gap-2.5 text-[0.78rem] font-semibold tracking-[0.14em] text-crema uppercase [animation-delay:100ms] before:h-0.5 before:w-6 before:bg-terracota after:h-0.5 after:w-6 after:bg-terracota`}
         >
           Agenda cultural de Ayacucho
         </p>
         <h1
           id="hero-titulo"
-          className={`${entra} font-display text-[clamp(2.4rem,10vw,4.5rem)] leading-[0.98] font-bold text-white [animation-delay:250ms] [text-shadow:0_2px_24px_rgb(28_27_25/0.4)]`}
+          className={`${entra} font-display text-[clamp(2.6rem,11vw,5.25rem)] leading-[0.98] font-bold text-white [animation-delay:250ms] [text-shadow:0_2px_24px_rgb(28_27_25/0.45)]`}
         >
-          ¿Qué hacemos en <em className="font-semibold text-terracota">Ayacucho</em>?
+          ¿Qué hacemos <em className="font-semibold text-terracota">hoy</em>?
         </h1>
-
-        <BuscadorPredictivo indice={indice} className={`${entra} [animation-delay:450ms]`} />
-
-        <nav aria-label="Atajos de la agenda" className={`${entra} [animation-delay:600ms]`}>
-          <ul className="sin-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {atajos.map((a) => (
-              <li key={a.href} className="shrink-0">
-                {/* Chips «de vidrio»: texto blanco sobre verde oscuro translúcido (AA sobre el velo). */}
-                <Link
-                  href={a.href}
-                  className="inline-flex min-h-10 items-center rounded-full border border-white/55 bg-bosque-900/55 px-4 font-semibold whitespace-nowrap text-white backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-bosque"
-                >
-                  {a.texto}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {/* Con el destacado en la portada del celular, la fecha y la cantidad no entran: quedan desde tablet. */}
+        <p
+          className={`${entra} mt-3.5 text-[1.05rem] font-semibold text-crema [animation-delay:400ms] [text-shadow:0_1px_12px_rgb(28_27_25/0.5)] lg:text-xl ${conDestacado ? "max-md:hidden" : ""}`}
+        >
+          {hoy}
+          <span aria-hidden="true"> · </span>
+          <span className="sr-only">, </span>
+          <Link href={cantidadHoy > 0 ? "/agenda?cuando=hoy" : "/agenda"} className="underline decoration-terracota decoration-2 underline-offset-4 hover:text-white">
+            {cantidadHoy === 0 ? "Mirá lo que se viene" : `${cantidadHoy} ${cantidadHoy === 1 ? "evento" : "eventos"}`}
+          </Link>
+        </p>
       </div>
+
+      {destacado && (
+        <>
+          <DestacadoPortada evento={destacado} />
+          <a
+            href="#eventos"
+            aria-label="Bajar para ver la agenda"
+            className="absolute bottom-3 left-1/2 z-20 grid size-11 -translate-x-1/2 place-items-center rounded-full text-crema transition-colors hover:text-white motion-safe:animate-bounce md:hidden"
+          >
+            <ChevronDown className="size-8" strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </>
+      )}
     </section>
   );
 }

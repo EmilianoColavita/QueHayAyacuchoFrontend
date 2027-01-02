@@ -10,7 +10,7 @@ import { Imagen } from "@/components/ui/Imagen";
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Banner a todo el ancho con el evento destacado (foto a sangre, texto sobre degradé verde). */
-export function BannerDestacado({ evento: e }: { evento: EventoResumen }) {
+export function BannerDestacado({ evento: e, soloEscritorio = false }: { evento: EventoResumen; soloEscritorio?: boolean }) {
   const datos = [
     { Icono: CalendarDays, texto: mayuscula(formatearRangoEvento(e)) },
     { Icono: MapPin, texto: nombreLugar(e) },
@@ -20,7 +20,7 @@ export function BannerDestacado({ evento: e }: { evento: EventoResumen }) {
   return (
     <section
       aria-label="Evento destacado"
-      className="relative isolate my-6 flex min-h-104 items-end overflow-hidden bg-bosque-900 text-white md:my-10 md:min-h-120 md:items-center"
+      className={`relative isolate my-6 ${soloEscritorio ? "hidden md:flex" : "flex"} min-h-104 items-end overflow-hidden bg-bosque-900 text-white md:my-10 md:min-h-120 md:items-center`}
       data-revela
     >
       <Imagen src={e.imagenUrl} alt={e.titulo} sizes="100vw" className="-z-20" />

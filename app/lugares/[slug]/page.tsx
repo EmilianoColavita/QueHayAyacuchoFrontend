@@ -181,7 +181,7 @@ export default async function LugarPage({ params }: PageProps<"/lugares/[slug]">
                 nivel="h3"
                 recuadro
                 acciones={[
-                  { href: "/publicar", texto: "Publicá tu evento", Icono: Plus, estilo: "terracota" },
+                  { href: "/publicar", texto: "Sumá tu evento", Icono: Plus, estilo: "terracota" },
                   { href: "/agenda", texto: "Ver la agenda", estilo: "borde" },
                 ]}
               >

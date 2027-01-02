@@ -40,34 +40,3 @@ export function TarjetaEvento({ evento: e, sizes }: { evento: EventoResumen; siz
     </Link>
   );
 }
-
-/** Tarjeta póster: la foto ocupa toda la tarjeta y el texto va en blanco sobre un degradé oscuro. */
-export function TarjetaPoster({ evento: e, sizes }: { evento: EventoResumen; sizes: string }) {
-  return (
-    <Link
-      href={urlEvento(e.slug)}
-      className="group relative isolate block aspect-3/4 overflow-hidden rounded-card text-white shadow-card lg:aspect-4/5"
-    >
-      <Imagen
-        src={e.imagenUrl}
-        alt={e.titulo}
-        sizes={sizes}
-        className="-z-10 transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      />
-      {/* Degradé para que el texto blanco tenga contraste sobre cualquier foto. */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-b from-transparent from-35% to-tinta/85" />
-      <BadgeFecha fecha={e.fechaInicio} className="absolute top-3.5 left-3.5" />
-      {e.destacado && <EtiquetaDestacado className="absolute top-3.5 right-3.5" />}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-5 lg:p-6">
-        <h3 className="font-display text-2xl leading-[1.05] font-bold text-balance lg:text-[1.85rem]">{e.titulo}</h3>
-        <p className="flex items-center gap-1.5 text-sm text-white/90">
-          <MapPin className="size-4 shrink-0" aria-hidden="true" />
-          {nombreLugar(e)}
-        </p>
-        <div>
-          <EtiquetaPrecio precio={e.precio} gratis={e.gratis} />
-        </div>
-      </div>
-    </Link>
-  );
-}

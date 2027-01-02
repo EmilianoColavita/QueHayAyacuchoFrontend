@@ -38,6 +38,8 @@ import {
   type ValoresPropuesta,
 } from "@/lib/propuesta";
 import type { Categoria } from "@/lib/api/types";
+import { urlWhatsappEquipo } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/ui/BrandIcons";
 import { ariaCampo, CajaCheck, Campo, CLASE_INPUT, CLASE_INPUT_ERROR, MensajeError, Paso } from "./Campos";
 import { CampoLugar } from "./CampoLugar";
 import { VistaPrevia, type DatosPrevia } from "./VistaPrevia";
@@ -724,30 +726,53 @@ function enfocar(campo: CampoPropuesta, sinScroll = false) {
   if (!sinScroll) el.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
+/** Mensaje armado para mandar el flyer por WhatsApp (la otra vía para sumar un evento). */
+const MENSAJE_FLYER = "¡Hola! Quiero sumar un evento a Que hay Ayacucho. Les mando el flyer con la fecha, la hora y el lugar.";
+
 function Cabecera() {
   return (
     <header className="border-b border-linea bg-[radial-gradient(60rem_22rem_at_100%_0%,var(--color-terracota-claro),transparent_70%),radial-gradient(40rem_18rem_at_0%_100%,var(--color-bosque-claro),transparent_70%)]">
-      <div className="mx-auto max-w-7xl px-5 pt-9 pb-7 lg:px-8 lg:pt-14 lg:pb-11">
-        <p className="mb-3 text-xs font-bold tracking-[0.08em] text-terracota-700 uppercase">Agenda abierta a todos</p>
-        <h1 className="font-display text-[clamp(2.6rem,11vw,5rem)] leading-[0.95] font-bold text-bosque">
-          Publicá tu <em className="font-medium text-terracota">evento</em>
-        </h1>
-        <p className="mt-3.5 max-w-160 text-lg text-tinta-suave">
-          Es gratis. Lo revisamos y, si está todo bien, lo publicamos en la agenda.
-        </p>
-        <ol className="mt-6 flex flex-wrap gap-2">
-          {["Completás el formulario", "Lo revisamos", "Sale en la agenda"].map((paso, i) => (
-            <li
-              key={paso}
-              className="inline-flex items-center gap-2 rounded-full border border-linea bg-white py-1.5 pr-3.5 pl-1.5 text-sm font-semibold text-bosque"
-            >
-              <span aria-hidden="true" className="grid size-6.5 place-items-center rounded-full bg-bosque font-display text-sm text-crema">
-                {i + 1}
-              </span>
-              {paso}
-            </li>
-          ))}
-        </ol>
+      <div className="mx-auto max-w-7xl px-5 pt-9 pb-7 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end lg:gap-12 lg:px-8 lg:pt-14 lg:pb-11 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-16">
+        <div>
+          <p className="mb-3 text-xs font-bold tracking-[0.08em] text-terracota-700 uppercase">Agenda abierta a todos · Gratis</p>
+          <h1 className="font-display text-[clamp(2.6rem,11vw,5rem)] leading-[0.95] font-bold text-bosque">
+            Sumá tu <em className="font-medium text-terracota">evento</em>
+          </h1>
+          <p className="mt-3.5 max-w-160 text-lg text-tinta-suave">
+            Es gratis. Completá el formulario o mandanos el flyer por WhatsApp: lo revisamos y, si está todo bien, sale en la
+            agenda.
+          </p>
+          <ol className="mt-6 flex flex-wrap gap-2">
+            {["Completás el formulario", "Lo revisamos", "Sale en la agenda"].map((paso, i) => (
+              <li
+                key={paso}
+                className="inline-flex items-center gap-2 rounded-full border border-linea bg-white py-1.5 pr-3.5 pl-1.5 text-sm font-semibold text-bosque"
+              >
+                <span aria-hidden="true" className="grid size-6.5 place-items-center rounded-full bg-bosque font-display text-sm text-crema">
+                  {i + 1}
+                </span>
+                {paso}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* La vía rápida: el flyer por WhatsApp. El equipo lo carga y pasa por la misma moderación. */}
+        <aside aria-labelledby="flyer-titulo" className="mt-7 rounded-card border border-linea bg-white p-5 shadow-card lg:mt-0">
+          <h2 id="flyer-titulo" className="font-display text-xl leading-tight font-bold text-bosque">
+            ¿Tenés el flyer listo?
+          </h2>
+          <p className="mt-1.5 text-[0.95rem] text-tinta-suave">Mandalo por WhatsApp con la fecha y el lugar, y lo cargamos nosotros.</p>
+          <a
+            href={urlWhatsappEquipo(MENSAJE_FLYER)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-bosque px-5 font-semibold text-crema transition-colors hover:bg-bosque-900"
+          >
+            <WhatsAppIcon className="size-4.5" />
+            Mandar el flyer
+          </a>
+        </aside>
       </div>
     </header>
   );

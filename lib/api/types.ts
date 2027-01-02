@@ -188,6 +188,58 @@ export interface PropuestaRecibida {
   mensaje: string;
 }
 
+// ── Publicidad (anuncios de comercios) ──────────────────────────────────────
+
+/**
+ * Espacio de un anuncio:
+ * - DESTACADO_ARRIBA: un solo comercio por vez, justo debajo de los eventos destacados (home y agenda) y arriba de Lugares.
+ * - ENTRE_EVENTOS: el primero, debajo de los eventos normales (no corta la lista); los demás, en la columna lateral en escritorio.
+ * - VIDRIERA: tira de logos.
+ */
+export type Espacio = "DESTACADO_ARRIBA" | "ENTRE_EVENTOS" | "VIDRIERA";
+
+/**
+ * GET /anuncios?espacio=&categoria=. Solo comercios activos con abono (o bonificación) vigente.
+ * Con `categoria`, primero los que apuntan a esa categoría y después los generales.
+ * Nunca trae el destino ni montos: el link siempre es /a/{id} (lo resuelve el servidor de Next).
+ */
+export interface Anuncio {
+  id: number;
+  comercio: string;
+  rubro: string;
+  /** Máx. 60 caracteres. */
+  texto: string;
+  espacio: Espacio;
+  /** URL absoluta o null (se muestra un monograma). */
+  logoUrl: string | null;
+  /** URL absoluta o null. */
+  imagenUrl: string | null;
+  /**
+   * Canal del destino, para el ícono y el texto del botón («WhatsApp», «Instagram», «Web»).
+   * Todavía no está en el contrato (consulta al backend): si no viene, se muestra como WEB.
+   */
+  destinoTipo?: DestinoTipo | null;
+}
+
+/** Tipo del destino de un anuncio (sin la URL, que nunca sale en la respuesta pública). */
+export type DestinoTipo = "WHATSAPP" | "INSTAGRAM" | "WEB";
+
+/** 200 de POST /anuncios/{id}/clic (404 si el anuncio no está vigente). */
+export interface ClicRegistrado {
+  destinoUrl: string;
+}
+
+/** GET /publicidad/precios. Montos en pesos enteros, por mes (el evento destacado, por evento). */
+export interface PreciosPublicidad {
+  destacadoArriba: number;
+  entreEventos: number;
+  vidriera: number;
+  eventoDestacado: number;
+  primerMesBonificado: boolean;
+  /** Máximo de eventos destacados por día. */
+  cupoDestacadosPorDia: number;
+}
+
 // ── Errores ─────────────────────────────────────────────────────────────────
 
 /** RFC 7807. `detail` viene en español y se puede mostrar tal cual. */
